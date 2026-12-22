@@ -54,7 +54,7 @@ function flow(used,on,n){$('flow').innerHTML=Object.entries(P).map(([k,d])=>`<pa
 function hull(p){p=p.map(q=>[...q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=q=>{const r=[];for(const v of q){while(r.length>1&&(r.at(-1)[0]-r.at(-2)[0])*(v[1]-r.at(-2)[1])-(r.at(-1)[1]-r.at(-2)[1])*(v[0]-r.at(-2)[0])<=0)r.pop();r.push(v)}r.pop();return r};return[...h(p),...h(p.reverse())]}
 function line(x){const w=x.item!=null?`<b>${esc(x.item)}번</b> ${face[x.face]||''} `:'';
 if(x.tool==='get_scene')return'사진과 박스 목록 받음';
-if(x.tool==='check_grasp')return w+'검사: '+(x.ok?'<span class="good">가능</span>':'<span class="bad">불가</span> '+esc(x.error?'(대상 아님)':x.hits?`(패드가 ${[].concat(x.hits).join(', ').replace('container','컨테이너')}에 걸림)`:x.arm?.length?`(팔이 ${x.arm.join(', ').replace('container','컨테이너')}에 걸림)`:'(팔이 닿지 않음)'));
+if(x.tool==='check_grasp')return w+'검사: '+(x.ok?'<span class="good">가능</span>':'<span class="bad">불가</span> '+esc(x.error?'(대상 아님)':x.hits?`(패드가 ${[].concat(x.hits).join(', ').replace(/container\w*/g,'컨테이너')}에 걸림)`:x.arm?.length?`(팔이 ${x.arm.join(', ').replace(/container\w*/g,'컨테이너')}에 걸림)`:'(팔이 닿지 않음)'));
 if(x.tool==='preview_grasp')return w+'미리보기: '+(x.result?`<span class="${x.result==='picked'?'good':'bad'}">${res[x.result]||esc(x.result)}</span>, `+(x.fall?.length?`<span class="bad">${esc(x.fall.join(', '))}번 떨어짐</span>`:'떨어지는 박스 없음'):'<span class="bad">실행 불가</span>');
 if(x.tool==='execute_grasp')return w+(x.ok?'집기로 결정':'<span class="bad">집기 거부됨</span>');
 if(x.tool==='hand_off')return w+'사람에게 넘기기로 결정';return'종료'}
