@@ -1847,6 +1847,8 @@ if args.agent:
     AG_FAILS = _co.Counter()
     name = f"agent_{args.agent}" + os.environ.get("U1_TAG", "")
     errs = 0
+    if ARM:
+        wait_still(None)
     for t in range(args.max_picks or 160):
         tab = live_table_cl()
         tab = [r for r in tab if r["id"] not in HANDED]
