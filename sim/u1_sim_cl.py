@@ -65,6 +65,8 @@ B = WALL["boxes"]
 PAD = (0.36, 0.30, 0.06)
 LIMIT = 1500.0  # U1 isolates ORDER reasoning: suction limit set high on purpose (stated on the card)
 CAM_EYE, CAM_TGT, FOCAL = np.array([0.0, -3.3, 1.30]), np.array([0.0, 0.3, 1.22]), 12.5
+if os.environ.get("U1_VISION") == "1":  # camera on the left door post, looking in past the robot
+    CAM_EYE, CAM_TGT, FOCAL = np.array([-1.0, -2.0, 2.0]), np.array([0.15, 0.3, 1.18]), 10.0
 if os.environ.get("U1_CAM"):  # "ex,ey,ez,tx,ty,tz,focal" for --frames recordings
     _c = [float(v) for v in os.environ["U1_CAM"].split(",")]
     CAM_EYE, CAM_TGT, FOCAL = np.array(_c[:3]), np.array(_c[3:6]), _c[6]
