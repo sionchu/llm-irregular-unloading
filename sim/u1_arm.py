@@ -16,6 +16,7 @@ JOINTS = [f"joint_a{i}" for i in range(1, 7)]
 VMAX = np.radians([123.0, 115.0, 112.0, 179.0, 172.0, 219.0])  # asset joint limits (KUKA data sheet speeds)
 SPEED = 0.8  # share of the joint speed limit a trajectory may use
 BASE_Z, BASE_V = 0.62, 0.5  # arm foot height (m), base speed (m/s)
+HOME = np.array([0.0, -0.65, 1.0, 0.0, -0.35, 0.0])  # tucked: pad 1.43 m in front of the base axis, facing the wall
 SEEDS = [np.array(v) for v in ([0.0, -0.6, 0.9, 0.0, 0.6, 0.0], [0.0, -1.0, 1.4, 0.0, -0.4, 0.0], [0.0, -0.3, 0.3, 0.0, 1.2, 0.0],
                                [0.8, -0.6, 0.9, 0.0, 0.6, 0.0], [-0.8, -0.6, 0.9, 0.0, 0.6, 0.0],
                                [0.0, -0.6, 0.9, 1.5, 0.6, -1.5], [0.0, -0.6, 0.9, -1.5, 0.6, 1.5])]
@@ -164,14 +165,6 @@ class Arm:
             Q.append(q)
         return Q
 
-    def home(self, y):
-        """Pad tucked in front of the base, facing the wall."""
-        for s in SEEDS:
-            q = self.ik(np.array([0.0, y + 1.25, 1.9]), Rotation.from_euler("x", -90, degrees=True), s, y)
-            if q is not None:
-                return q
-        raise RuntimeError("no IK for the home pose")
-
     def plan_pick(self, y, R, first, path, retreat, secs):
         """-> dict(pre, segs) or None. pre: joint moves (and a base move) up to `first`; segs: one trajectory per later waypoint."""
         moved = abs(y - self.y) > 1e-3
@@ -180,10 +173,9 @@ class Arm:
             Q = self.line(self.q, first, R)
             if Q is not None:
                 cand.append((Q[-1], [Q], False))
-        h0, h1 = self.home(self.y), self.home(y)
-        sols = [q for q in (self.ik(first, R, s, y) for s in [h1] + SEEDS) if q is not None]
-        for q in sorted(sols, key=lambda q: np.linalg.norm(q - h1)):
-            cand.append((q, [[self.q, h0], [h1, q]], True))
+        sols = [q for q in (self.ik(first, R, s, y) for s in [HOME] + SEEDS) if q is not None]
+        for q in sorted(sols, key=lambda q: np.linalg.norm(q - HOME)):
+            cand.append((q, [[self.q, HOME], [HOME, q]], True))
         for q, pre, via_home in cand:
             segs, qc = [], q
             for p_, s_ in zip(list(path) + list(retreat), secs):
@@ -194,5 +186,5 @@ class Arm:
                 qc = Q[-1]
             else:
                 pre_t = [self._timed(P, 0.6) for P in pre]
-                return dict(pre=pre_t, segs=segs, base=(y, h1) if via_home else None)
+                return dict(pre=pre_t, segs=segs, base=(y, HOME) if via_home else None)
         return None
