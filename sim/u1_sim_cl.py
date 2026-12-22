@@ -274,7 +274,7 @@ if os.environ.get("U1_ARM", "") == "1":  # physical KR210 carries the pad (u1_ar
     if args.show or not args.agent:
         raise SystemExit("U1_ARM=1 works with --agent and without --show (record with --frames)")
     _sys0.path.insert(0, HERE)
-    from u1_arm import BASE_V, HOME, Arm
+    from u1_arm import BASE_V, HOME, PHOTO, Arm
 
     ARM = Arm(st, -2.8)
 
@@ -1643,7 +1643,7 @@ def vision_image(t):
     from PIL import Image, ImageDraw, ImageFont
 
     if ARM:  # the arm leaves the view first, as a real cell would do
-        arm_play(ARM._timed([ARM.q, HOME], 0.6))
+        arm_play(ARM._timed([ARM.q, HOME, PHOTO], 0.8))
         wait_still(None)
     for _ in range(3):
         app.update()  # FAST steps physics only; bring the renderer up to date

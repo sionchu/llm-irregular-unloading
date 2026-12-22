@@ -18,6 +18,7 @@ LINKS = [f"link_{i}" for i in range(1, 7)]
 SPEED = 0.8  # share of the joint speed limit a trajectory may use
 BASE_Z, BASE_V = 0.62, 0.5  # arm foot height (m), base speed (m/s)
 HOME = np.array([0.0, -0.65, 1.0, 0.0, -0.35, 0.0])  # tucked: pad 1.43 m in front of the base axis, facing the wall
+PHOTO = HOME + np.radians([float(os.environ.get("U1_PHOTO", "55")), 0, 0, 0, 0, 0])  # arm swung aside so the door camera sees the wall
 SEEDS = [np.array(v) for v in ([0.0, -0.6, 0.9, 0.0, 0.6, 0.0], [0.0, -1.0, 1.4, 0.0, -0.4, 0.0], [0.0, -0.3, 0.3, 0.0, 1.2, 0.0],
                                [0.8, -0.6, 0.9, 0.0, 0.6, 0.0], [-0.8, -0.6, 0.9, 0.0, 0.6, 0.0],
                                [0.0, -0.6, 0.9, 1.5, 0.6, -1.5], [0.0, -0.6, 0.9, -1.5, 0.6, 1.5])]
