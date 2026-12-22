@@ -5,6 +5,8 @@ import os
 import shutil
 import sys
 
+from PIL import Image
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 method, out = sys.argv[1], sys.argv[2]
 seeds = sys.argv[3:] or ["300", "301", "302", "303", "304"]
@@ -22,7 +24,7 @@ for s in seeds:
         marks = {}
         if img:
             src = os.path.join(ROOT, "data", "agent_img", f"{method}_{s}", img)
-            shutil.copy(src, os.path.join(out, "img", f"{s}_{img}"))
+            Image.open(src).save(os.path.join(out, "img", f"{s}_{img}"), quality=60)
             marks = {k: v["corners"] for k, v in json.load(open(src.replace(".jpg", ".json"))).items()}
         calls = []
         note = {}
