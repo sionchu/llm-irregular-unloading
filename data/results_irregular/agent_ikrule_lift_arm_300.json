@@ -2,76 +2,73 @@
  "seed": 300,
  "method": "agent_ikrule_lift_arm",
  "n_boxes": 44,
- "picked": 20,
- "collapse_events": 7,
- "boxes_fell": 22,
+ "picked": 13,
+ "collapse_events": 6,
+ "boxes_fell": 19,
  "left": [
+  1,
   2,
+  3,
   4,
   5,
   7,
+  8,
   10,
   11,
+  12,
+  13,
+  15,
   16,
+  17,
   20,
-  22,
+  21,
+  23,
   24,
   25,
   26,
-  27,
   28,
+  30,
   31,
   32,
   33,
   34,
   35,
   36,
-  37,
   38,
   40,
-  42
+  44
  ],
  "on_floor": [
+  3,
+  12,
   16,
-  22,
+  17,
+  21,
+  23,
   25,
   26,
-  27,
   28,
-  31,
+  30,
   32,
   33,
-  37,
+  36,
   40,
-  42
+  44
  ],
  "log": [
   {
    "id": 39,
    "result": "picked",
    "disturbed": [
-    44
-   ],
-   "fell": [],
-   "kind": "box",
-   "grip_model": null,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8,
-   "motion_s": 4.7,
-   "arm_err_mm": 2.7
-  },
-  {
-   "id": 29,
-   "result": "picked",
-   "disturbed": [
     17,
     19,
     21,
     23,
+    25,
     28,
+    29,
     30,
+    31,
     32,
     33,
     36,
@@ -84,6 +81,7 @@
    "fell": [
     21,
     28,
+    29,
     32,
     33,
     37,
@@ -98,152 +96,65 @@
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.8,
-   "motion_s": 4.5,
-   "arm_err_mm": 4.3
+   "motion_s": 9.7,
+   "arm_err_mm": 2.7
   },
   {
-   "id": 33,
-   "result": "no_grip",
+   "id": 42,
+   "result": "picked",
    "disturbed": [
-    25,
-    37,
-    40,
-    43
-   ],
-   "fell": [
-    25,
+    23,
+    30,
+    31,
+    36,
     37,
     43
    ],
+   "fell": [],
    "kind": "box",
    "grip_model": null,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.8,
-   "motion_s": 4.2,
+   "motion_s": 10.3,
    "arm_err_mm": 1.5
   },
   {
-   "id": 40,
+   "id": 37,
    "result": "no_grip",
    "disturbed": [
-    43
-   ],
-   "fell": [],
-   "kind": "box",
-   "grip_model": null,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8,
-   "motion_s": 4.2,
-   "arm_err_mm": 1.3
-  },
-  {
-   "id": 43,
-   "result": "picked",
-   "disturbed": [],
-   "fell": [],
-   "kind": "box",
-   "grip_model": null,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8,
-   "motion_s": 4.2,
-   "arm_err_mm": 1.6
-  },
-  {
-   "id": 31,
-   "result": "no_grip",
-   "disturbed": [],
-   "fell": [],
-   "kind": "cyl_h",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 10.2,
-   "arm_err_mm": 242.2
-  },
-  {
-   "id": 31,
-   "result": "no_grip",
-   "disturbed": [],
-   "fell": [],
-   "kind": "cyl_h",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 7.0,
-   "arm_err_mm": 242.7
-  },
-  {
-   "id": 44,
-   "result": "no_grip",
-   "disturbed": [
-    6,
-    8,
-    12,
-    16,
-    17,
-    22,
-    26,
-    27,
-    28,
-    33,
-    37,
-    40,
-    41,
-    42
+    21,
+    23,
+    30,
+    36
    ],
    "fell": [
-    16,
-    17,
-    22,
-    26,
-    27,
-    40,
-    41,
-    42
-   ],
-   "kind": "box",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 7.2,
-   "arm_err_mm": 351.3
-  },
-  {
-   "id": 12,
-   "result": "picked",
-   "disturbed": [
-    8,
-    17,
     23,
-    33
+    30,
+    36
    ],
-   "fell": [],
    "kind": "box",
    "grip_model": null,
-   "face": "top",
+   "face": "front",
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.8,
-   "motion_s": 10.5,
-   "arm_err_mm": 0.9
+   "motion_s": 7.5,
+   "arm_err_mm": 3.3
   },
   {
-   "id": 17,
+   "id": 37,
    "result": "picked",
-   "disturbed": [],
-   "fell": [],
+   "disturbed": [
+    14,
+    17,
+    19,
+    41
+   ],
+   "fell": [
+    17
+   ],
    "kind": "box",
    "grip_model": null,
    "face": "front",
@@ -251,69 +162,74 @@
    "dv": 0.0,
    "base_y": -2.8,
    "motion_s": 5.2,
-   "arm_err_mm": 1.3
+   "arm_err_mm": 5.6
   },
   {
-   "id": 8,
+   "id": 43,
    "result": "picked",
    "disturbed": [
-    6,
-    33,
-    37
+    40
    ],
-   "fell": [
-    6
-   ],
+   "fell": [],
    "kind": "box",
    "grip_model": null,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.8,
-   "motion_s": 5.6,
-   "arm_err_mm": 3.7
+   "base_y": -2.3,
+   "motion_s": 9.8,
+   "arm_err_mm": 3.6
   },
   {
-   "id": 14,
+   "id": 41,
    "result": "picked",
    "disturbed": [
-    31,
-    41
+    22,
+    26,
+    27,
+    40
    ],
    "fell": [
-    31
+    22,
+    26,
+    40
    ],
-   "kind": "box",
+   "kind": "bag",
    "grip_model": null,
-   "face": "front",
+   "face": "top",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.8,
-   "motion_s": 4.3,
-   "arm_err_mm": 3.5
+   "base_y": -2.3,
+   "motion_s": 7.0,
+   "arm_err_mm": 4.0
   },
   {
    "id": 19,
    "result": "picked",
-   "disturbed": [
-    9,
-    23,
-    30,
-    36
-   ],
-   "fell": [
-    23,
-    30,
-    36
-   ],
+   "disturbed": [],
+   "fell": [],
    "kind": "box",
    "grip_model": null,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.8,
-   "motion_s": 4.2,
-   "arm_err_mm": 4.4
+   "motion_s": 7.8,
+   "arm_err_mm": 1.9
+  },
+  {
+   "id": 14,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 4.5,
+   "arm_err_mm": 1.9
   },
   {
    "id": 9,
@@ -325,23 +241,9 @@
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 9.3,
-   "arm_err_mm": 3.1
-  },
-  {
-   "id": 23,
-   "result": "picked",
-   "disturbed": [],
-   "fell": [],
-   "kind": "box",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
    "base_y": -2.8,
-   "motion_s": 9.1,
-   "arm_err_mm": 7.5
+   "motion_s": 12.0,
+   "arm_err_mm": 5.0
   },
   {
    "id": 18,
@@ -354,11 +256,11 @@
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.3,
-   "motion_s": 8.9,
-   "arm_err_mm": 4.3
+   "motion_s": 9.9,
+   "arm_err_mm": 3.8
   },
   {
-   "id": 30,
+   "id": 22,
    "result": "picked",
    "disturbed": [],
    "fell": [],
@@ -368,11 +270,11 @@
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.8,
-   "motion_s": 7.4,
-   "arm_err_mm": 3.4
+   "motion_s": 8.0,
+   "arm_err_mm": 3.5
   },
   {
-   "id": 13,
+   "id": 29,
    "result": "picked",
    "disturbed": [],
    "fell": [],
@@ -381,127 +283,70 @@
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 8.9,
-   "arm_err_mm": 4.1
+   "base_y": -2.8,
+   "motion_s": 5.2,
+   "arm_err_mm": 3.0
   },
   {
    "id": 6,
    "result": "picked",
-   "disturbed": [],
-   "fell": [],
-   "kind": "box",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8,
-   "motion_s": 7.6,
-   "arm_err_mm": 3.2
-  },
-  {
-   "id": 41,
-   "result": "picked",
-   "disturbed": [],
-   "fell": [],
-   "kind": "bag",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 8.9,
-   "arm_err_mm": 4.4
-  },
-  {
-   "id": 3,
-   "result": "picked",
    "disturbed": [
-    15
+    12,
+    16,
+    21,
+    27,
+    44
    ],
    "fell": [
-    15
+    12,
+    16,
+    27,
+    44
    ],
    "kind": "box",
    "grip_model": null,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 6.7,
-   "arm_err_mm": 3.5
+   "base_y": -2.8,
+   "motion_s": 10.2,
+   "arm_err_mm": 7.1
   },
   {
-   "id": 1,
-   "result": "grip_lost",
+   "id": 27,
+   "result": "no_grip",
    "disturbed": [
-    31
+    12,
+    16
    ],
-   "fell": [],
-   "kind": "bag",
-   "grip_model": "model_drop",
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 7.2,
-   "arm_err_mm": 3.9
-  },
-  {
-   "id": 1,
-   "result": "picked",
-   "disturbed": [],
-   "fell": [],
-   "kind": "bag",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 5.6,
-   "arm_err_mm": 3.8
-  },
-  {
-   "id": 44,
-   "result": "picked",
-   "disturbed": [],
    "fell": [],
    "kind": "box",
    "grip_model": null,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.3,
-   "motion_s": 6.6,
-   "arm_err_mm": 2.0
-  },
-  {
-   "id": 21,
-   "result": "picked",
-   "disturbed": [],
-   "fell": [],
-   "kind": "bag",
-   "grip_model": null,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
    "base_y": -2.8,
-   "motion_s": 8.8,
-   "arm_err_mm": 4.2
+   "motion_s": 5.3,
+   "arm_err_mm": 41.9
   },
   {
-   "id": 15,
+   "id": 27,
    "result": "picked",
-   "disturbed": [],
-   "fell": [],
+   "disturbed": [
+    12,
+    16
+   ],
+   "fell": [
+    16
+   ],
    "kind": "box",
    "grip_model": null,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.8,
-   "motion_s": 4.8,
-   "arm_err_mm": 3.1
+   "base_y": -2.3,
+   "motion_s": 9.5,
+   "arm_err_mm": 3.9
   }
  ],
  "agent": "ikrule",
