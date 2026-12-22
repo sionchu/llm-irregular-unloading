@@ -1659,14 +1659,17 @@ def preview_grasp(bid, face="front", du=0.0, dv=0.0, base_y=None):
         e = dict(LOG[-1])
     finally:
         GRNG = real_rng
+    live = [k for k in range(len(ids)) if ids[k] not in snap[4] and ids[k] not in HANDED]
+    for try_ in range(5):  # a restore sometimes throws an item (up to 0.7 m seen); repeat until the wall is really back
         _restore(snap)
-    step(10, snap[2][0])
-    P = boxes.get_world_poses()[0].numpy()
-    live = [k for k in range(len(ids)) if ids[k] not in gone]
-    drift = float(max(np.linalg.norm(P[k] - snap[0][k]) for k in live)) if live else 0.0
+        step(10, snap[2][0])
+        P = boxes.get_world_poses()[0].numpy()
+        far = max(live, key=lambda k: np.linalg.norm(P[k] - snap[0][k]))
+        drift = float(np.linalg.norm(P[far] - snap[0][far]))
+        if drift < 0.01:
+            break
     PREV_DRIFT.append(round(drift, 4))
-    _restore(snap)
-    print(f"[u1] preview {bid} {face}: {e['result']} fell={e['fell']} drift={drift:.4f}", flush=True)
+    print(f"[u1] preview {bid} {face}: {e['result']} fell={e['fell']} drift={drift:.4f} item {ids[far]} {np.round(P[far] - snap[0][far], 3).tolist()} tries {try_ + 1}", flush=True)
     return dict(ok=True, item=bid, face=face, du=r["du"], dv=r["dv"], base_y=r["ik"]["base_y"], result=e["result"],
                 would_fall=e["fell"], would_disturb=e["disturbed"],
                 note="simulated outcome on the current state; real grip of bags/tubes is uncertain")
