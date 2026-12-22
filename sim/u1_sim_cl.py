@@ -1202,7 +1202,10 @@ def _sweep_hits(path, Rg, skip_k):
     for a, b_ in zip(path[:-1], path[1:]):
         for u in np.linspace(0, 1, 10):
             pts.append(Rg.apply(_PADPTS) + (a + (b_ - a) * u))
-    P = np.concatenate(pts)
+    return _point_hits(np.concatenate(pts), skip_k)
+
+
+def _point_hits(P, skip_k):
     hits = []
     for j in range(len(ids)):
         if j == skip_k or ids[j] in gone or ids[j] in HANDED:
@@ -1272,6 +1275,12 @@ def grasp_plan(bid, face, du=0.0, dv=0.0):
     return dict(k=k, face=face, du=du, dv=dv, point=pt, normal=n, R=Rg, path=path, retreat=retreat, cover=cover, ext=ext)
 
 
+def arm_plan(g, base_y):
+    first = g["path"][0] + np.array([0, -0.25, 0]) if g["face"] == "top" else g["path"][0]
+    secs = [0.5] * (len(g["path"]) - 1) + [0.4] + [0.6] * (len(g["retreat"]) - 1) + [2.4 if "slow" in RETREAT else 0.9]
+    return ARM.plan_pick(ARM.y if base_y is None else base_y, g["R"], first, g["path"], g["retreat"], secs, lambda P: _point_hits(P, g["k"]))
+
+
 def _loads_on(k):
     c, R, h = _obb(k)
     top = c[2] + float(np.abs(R.as_matrix()) @ h @ np.array([0, 0, 1]))
@@ -1314,6 +1323,9 @@ def _check_grasp0(bid, face="front", du=0.0, dv=0.0, base_y=None):
         y = float(np.clip(y, -2.8, -1.8))
         r = [_ik(p_, g["R"], y) for p_ in g["path"] + g["retreat"]]
         if all(r):
+            if ARM and not hits and arm_plan(g, y) is None:
+                ik = dict(base_y=y, ok=False, failed=["arm_path"], arm_hits=ARM.why)
+                continue
             ik = dict(base_y=y, ok=True)
             break
         ik = dict(base_y=y, ok=False, failed=[nm for nm, ok_ in zip((["stage"] if face == "top" else []) + ["pre", "contact"] +
@@ -1374,8 +1386,7 @@ def pick_g(g, name):
     _ph("approach", bid)
     f0_, err_ = fcount[0], 0.0
     if ARM:
-        plan_ = ARM.plan_pick(ARM.y if g.get("base_y") is None else g["base_y"], g["R"], first, path, g["retreat"],
-                              [0.5] * (len(path) - 1) + [0.4] + [0.6] * (len(g["retreat"]) - 1) + [2.4 if "slow" in RETREAT else 0.9])
+        plan_ = arm_plan(g, g.get("base_y"))
         if plan_ is None:
             R_GRASP = None
             LOG.append(dict(id=bid, result="no_path", disturbed=[], fell=[], kind=B[k].get("kind", "box"), grip_model=None, face=g["face"],

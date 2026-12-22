@@ -14,6 +14,7 @@ USD = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Is
 LULA = r"C:\isaacsim\extsDeprecated\isaacsim.robot_motion.motion_generation\motion_policy_configs\Kuka\kr210"
 JOINTS = [f"joint_a{i}" for i in range(1, 7)]
 VMAX = np.radians([123.0, 115.0, 112.0, 179.0, 172.0, 219.0])  # asset joint limits (KUKA data sheet speeds)
+LINKS = [f"link_{i}" for i in range(1, 7)]
 SPEED = 0.8  # share of the joint speed limit a trajectory may use
 BASE_Z, BASE_V = 0.62, 0.5  # arm foot height (m), base speed (m/s)
 HOME = np.array([0.0, -0.65, 1.0, 0.0, -0.35, 0.0])  # tucked: pad 1.43 m in front of the base axis, facing the wall
@@ -54,6 +55,14 @@ class Arm:
                 d.CreateTypeAttr("acceleration")
                 d.CreateStiffnessAttr(1.0e4 * np.pi / 180)  # USD angular gains are per degree
                 d.CreateDampingAttr(200.0 * np.pi / 180)
+        # link surface points (collision mesh vertices, link frame) for the clearance check
+        self.pts, rng = {}, np.random.default_rng(0)
+        for ln in LINKS:
+            m = UsdGeom.Mesh(st.GetPrimAtPath(f"/World/Arm/{ln}/collisions"))
+            P = np.array(m.GetPointsAttr().Get(), float)
+            L = np.array(UsdGeom.Xformable(m).GetLocalTransformation()).T
+            P = P @ L[:3, :3].T + L[:3, 3]
+            self.pts[ln] = P[rng.choice(len(P), 400, replace=False)] if len(P) > 400 else P
         # base axis: world -(fixed)- rail -(prismatic, local x = world +y)- base_link
         rail = UsdGeom.Xform.Define(st, "/World/Arm/rail")
         UsdPhysics.RigidBodyAPI.Apply(rail.GetPrim())
@@ -136,6 +145,15 @@ class Arm:
         n = seed + (q - seed + np.pi) % (2 * np.pi) - np.pi
         return n if np.all(np.abs(n[[3, 5]]) < 6.1) else q
 
+    def surface(self, q, y=None):
+        """Points on the arm links (world) at joints q."""
+        out = []
+        for ln, P in self.pts.items():
+            p, R = self.ks.compute_forward_kinematics(ln, np.asarray(q, float))
+            M = self._B(y) @ _T(np.asarray(R), np.asarray(p))
+            out.append(P @ M[:3, :3].T + M[:3, 3])
+        return np.concatenate(out)
+
     # ---- trajectories: arrays of joint positions, one row per 1/60 s ----
     def _timed(self, Q, secs):
         """Smooth start/stop over the joint polyline Q, stretched until every joint stays inside SPEED * VMAX."""
@@ -165,8 +183,10 @@ class Arm:
             Q.append(q)
         return Q
 
-    def plan_pick(self, y, R, first, path, retreat, secs):
-        """-> dict(pre, segs) or None. pre: joint moves (and a base move) up to `first`; segs: one trajectory per later waypoint."""
+    def plan_pick(self, y, R, first, path, retreat, secs, hits):
+        """-> dict(pre, segs) or None. pre: joint moves (and a base move) up to `first`; segs: one trajectory per later waypoint.
+        hits(points) -> list of what the points run into; a plan whose arm links hit anything is dropped."""
+        self.why = []
         moved = abs(y - self.y) > 1e-3
         cand = []
         if not moved:
@@ -186,5 +206,11 @@ class Arm:
                 qc = Q[-1]
             else:
                 pre_t = [self._timed(P, 0.6) for P in pre]
+                ys = [self.y, y] if via_home else [y]
+                bad = [h for T_, y_ in list(zip(pre_t, ys)) + [(T_, y) for T_ in segs]
+                       for h in hits(np.concatenate([self.surface(q_, y_) for q_ in np.vstack([T_[::8], T_[-1:]])]))]
+                if bad:
+                    self.why = sorted(set(map(str, bad)))
+                    continue
                 return dict(pre=pre_t, segs=segs, base=(y, HOME) if via_home else None)
         return None
