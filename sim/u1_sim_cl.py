@@ -264,6 +264,17 @@ att.GetPrim().CreateAttribute(robot_schema.Attributes.CLEARANCE_OFFSET.name, rob
 sgp = robot_schema.CreateSurfaceGripper(st, "/World/SG")
 sgp.GetRelationship(robot_schema.Relations.ATTACHMENT_POINTS.name).SetTargets(["/World/Attach"])
 
+ARM = None
+if os.environ.get("U1_ARM", "") == "1":  # physical KR210 carries the pad (u1_arm.py)
+    import sys as _sys0
+
+    if args.show or not args.agent:
+        raise SystemExit("U1_ARM=1 works with --agent and without --show (record with --frames)")
+    _sys0.path.insert(0, HERE)
+    from u1_arm import BASE_V, Arm
+
+    ARM = Arm(st, -2.8)
+
 # camera
 cam = UsdGeom.Camera.Define(st, "/World/Cam")
 cam.CreateClippingRangeAttr(Gf.Vec2f(0.05, 100))
@@ -641,9 +652,12 @@ if SHOW:
                 x.ClearXformOpOrder()
                 x.AddTransformOp().Set(Gf.Matrix4d(_T(np.asarray(RR), np.asarray(pp)).T.tolist()))
 
-eoat.set_world_poses(*pose7(PARK))
+if not ARM:
+    eoat.set_world_poses(*pose7(PARK))
 app_utils.play()
 app.update()
+if ARM:
+    ARM.start()
 tl = omni.timeline.get_timeline_interface()
 t0 = tl.get_current_time()
 frames_dir = args.frames
@@ -746,16 +760,25 @@ def catch_update():
         boxes.set_velocities(linear_velocities=np.zeros((1, 3)), angular_velocities=np.zeros((1, 3)), indices=[k])
 
 
-def step(n=1, target=None):
+def step(n=1, target=None, arm_to=None):
+    """n x 1/60 s. arm_to = (joints, base y) for a physical arm step; without it the arm holds its last command."""
     for _ in range(n):
-        if target is not None:
+        if ARM:
+            q0_, y0_ = ARM.state()
+            q1_, y1_ = arm_to if arm_to is not None else (q0_, y0_)
+            ARM.q, ARM.y = np.array(q1_, float), float(y1_)
+        elif target is not None:
             servo_to(target)
         if CATCH:
             catch_update()
         if FAST:  # physics only (no Hydra render) when no images are needed: 2 x 1/120 s = one 1/60 s update
-            SimulationManager.step()
-            SimulationManager.step()
+            for u_ in (0.5, 1.0):
+                if ARM:
+                    ARM.send(q0_ + (ARM.q - q0_) * u_, y0_ + (ARM.y - y0_) * u_, (ARM.q - q0_) * 60, (ARM.y - y0_) * 60)
+                SimulationManager.step()
         else:
+            if ARM:
+                ARM.send(ARM.q, ARM.y, (ARM.q - q0_) * 60, (ARM.y - y0_) * 60)
             app.update()
         every = args.show_every if SHOW else 2
         if frames_dir and fcount[0] % every == 0:
@@ -791,6 +814,16 @@ def move(a, b, secs, R_end=None):
         if sl_ is not None:
             SHOW["R_cmd"] = sl_(u)
         step(1, a + (b - a) * u)
+
+
+def arm_play(traj):
+    """Run a joint trajectory; returns the largest pad position error on the way (m)."""
+    err = 0.0
+    for i_, q_ in enumerate(traj):
+        step(1, arm_to=(q_, ARM.y))
+        if i_ % 6 == 5:
+            err = max(err, ARM.error())
+    return max(err, ARM.error())
 
 
 def drive_base(y, secs=1.0):
@@ -1048,7 +1081,7 @@ def live_table_cl():
 def _snapshot():
     P = boxes.get_world_poses()
     E = eoat.get_world_poses()
-    return P[0].numpy().copy(), P[1].numpy().copy(), E[0].numpy().copy(), E[1].numpy().copy(), set(gone), len(LOG)
+    return P[0].numpy().copy(), P[1].numpy().copy(), E[0].numpy().copy(), E[1].numpy().copy(), set(gone), len(LOG), ARM.state() if ARM else None
 
 
 def _restore(s):
@@ -1056,8 +1089,11 @@ def _restore(s):
     grip.apply_gripper_action([-0.5])
     boxes.set_world_poses(positions=s[0], orientations=s[1])
     boxes.set_velocities(linear_velocities=np.zeros((len(ids), 3)), angular_velocities=np.zeros((len(ids), 3)))
-    eoat.set_world_poses(positions=s[2], orientations=s[3])
-    eoat.set_velocities(linear_velocities=np.zeros((1, 3)), angular_velocities=np.zeros((1, 3)))
+    if ARM:
+        ARM.teleport(*s[6])
+    else:
+        eoat.set_world_poses(positions=s[2], orientations=s[3])
+        eoat.set_velocities(linear_velocities=np.zeros((1, 3)), angular_velocities=np.zeros((1, 3)))
     gone.clear()
     gone.update(s[4])
     del LOG[s[5]:]
@@ -1330,17 +1366,42 @@ def pick_g(g, name):
     standing = {ids[j] for j in range(len(ids)) if in_wall(j)}
     cur = eoat.get_world_poses()[0].numpy()[0]
     R_GRASP = g["R"]
-    if g.get("base_y") is not None:
+    if not ARM and g.get("base_y") is not None:
         drive_base(g["base_y"])
         cur = eoat.get_world_poses()[0].numpy()[0]
     path = g["path"]
     first = path[0] + np.array([0, -0.25, 0]) if g["face"] == "top" else path[0]
     _ph("approach", bid)
-    move_q(first, g["R"], float(os.environ.get("U1_APPROACH_S", "0.6")))
+    f0_, err_ = fcount[0], 0.0
+    if ARM:
+        plan_ = ARM.plan_pick(ARM.y if g.get("base_y") is None else g["base_y"], g["R"], first, path, g["retreat"],
+                              [0.5] * (len(path) - 1) + [0.4] + [0.6] * (len(g["retreat"]) - 1) + [2.4 if "slow" in RETREAT else 0.9])
+        if plan_ is None:
+            R_GRASP = None
+            LOG.append(dict(id=bid, result="no_path", disturbed=[], fell=[], kind=B[k].get("kind", "box"), grip_model=None, face=g["face"],
+                            du=g["du"], dv=g["dv"], base_y=g.get("base_y")))
+            print(f"[u1] {name} pick {bid} {g['face']}: no_path disturbed=[] fell=[]", flush=True)
+            return
+        err_ = arm_play(plan_["pre"][0])
+        if plan_["base"]:
+            y1_, q1_ = plan_["base"]
+            q0_, y0_ = ARM.state()
+            n_ = max(1, int(abs(y1_ - y0_) / BASE_V * 60 * 1.5))
+            for i_ in range(1, n_ + 1):
+                u_ = i_ / n_
+                u_ = u_ * u_ * (3 - 2 * u_)
+                step(1, arm_to=(q0_ + (q1_ - q0_) * u_, y0_ + (y1_ - y0_) * u_))
+            err_ = max(err_, arm_play(plan_["pre"][1]))
+        segs_ = iter(plan_["segs"])
+        go = lambda a_, b_, secs_, R_: ERRS_.append(arm_play(next(segs_)))
+    else:
+        move_q(first, g["R"], float(os.environ.get("U1_APPROACH_S", "0.6")))
+        go = move
+    ERRS_ = [err_]
     step(20, first)  # let the pad turn
     prev = first
     for p_ in path:
-        move(prev, p_, 0.5 if p_ is not path[-1] else 0.4, g["R"])
+        go(prev, p_, 0.5 if p_ is not path[-1] else 0.4, g["R"])
         prev = p_
     _ph("grip", bid)
     grip.apply_gripper_action([0.5])
@@ -1359,7 +1420,7 @@ def pick_g(g, name):
     before = boxes.get_world_poses()[0].numpy().copy()
     _ph("lift" if "lift" in RETREAT else "pull", bid)
     for i_, p_ in enumerate(g["retreat"]):
-        move(prev, p_, (2.4 if "slow" in RETREAT else 0.9) if i_ == len(g["retreat"]) - 1 else 0.6, g["R"])
+        go(prev, p_, (2.4 if "slow" in RETREAT else 0.9) if i_ == len(g["retreat"]) - 1 else 0.6, g["R"])
         if gm == "model_drop" and i_ == 0:
             grip.apply_gripper_action([-0.5])
         prev = p_
@@ -1425,8 +1486,11 @@ def pick_g(g, name):
     moved = [ids[j] for j in range(len(ids)) if ids[j] in standing and ids[j] not in gone and ids[j] != bid and np.linalg.norm(Pa[j] - before[j]) > 0.05]
     fell = [j for j in moved if Pa[ids.index(j)][2] < before[ids.index(j)][2] - 0.10]
     LOG.append(dict(id=bid, result="picked" if held_after else ("grip_lost" if held else "no_grip"), disturbed=moved, fell=fell,
-                    kind=B[k].get("kind", "box"), grip_model=gm, face=g["face"], du=g["du"], dv=g["dv"], base_y=g.get("base_y")))
-    print(f"[u1] {name} pick {bid} {g['face']}: {LOG[-1]['result']} disturbed={moved} fell={fell}", flush=True)
+                    kind=B[k].get("kind", "box"), grip_model=gm, face=g["face"], du=g["du"], dv=g["dv"], base_y=g.get("base_y"), motion_s=round((fcount[0] - f0_) / 60, 1)))
+    if ARM:
+        LOG[-1]["arm_err_mm"] = round(max(ERRS_) * 1000, 1)
+    print(f"[u1] {name} pick {bid} {g['face']}: {LOG[-1]['result']} disturbed={moved} fell={fell}"
+          + (f" motion {LOG[-1]['motion_s']}s arm_err {LOG[-1]['arm_err_mm']}mm" if ARM else ""), flush=True)
 
 
 _EVS = []
