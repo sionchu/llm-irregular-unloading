@@ -274,7 +274,7 @@ if os.environ.get("U1_ARM", "") == "1":  # physical KR210 carries the pad (u1_ar
     if args.show or not args.agent:
         raise SystemExit("U1_ARM=1 works with --agent and without --show (record with --frames)")
     _sys0.path.insert(0, HERE)
-    from u1_arm import BASE_V, Arm
+    from u1_arm import BASE_V, HOME, Arm
 
     ARM = Arm(st, -2.8)
 
@@ -666,12 +666,16 @@ t0 = tl.get_current_time()
 frames_dir = args.frames
 fcount = [0]
 rgb = None
-if frames_dir or args.obs or args.datagen or args.vla or SHOW:
+VISION = args.agent == "opus" and os.environ.get("U1_VISION", "") == "1"  # the LLM also gets a camera image every turn
+if frames_dir or args.obs or args.datagen or args.vla or SHOW or VISION:
     import omni.replicator.core as rep
 
     rp = rep.create.render_product("/World/ShowCam" if SHOW else "/World/Cam", resolution=RES)
     rgb = rep.AnnotatorRegistry.get_annotator("rgb")
     rgb.attach(rp)
+    if VISION:
+        depth = rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
+        depth.attach(rp)
     rgb_pip = None
     if SHOW and os.environ.get("U1_PIP"):  # close-up camera that follows the pad (picture-in-picture)
         pcam = UsdGeom.Camera.Define(st, "/World/PadCam")
@@ -1623,8 +1627,58 @@ would_fall / would_disturb, then restores the wall. Use it on your best 1-3 pass
 against the target, then execute the one with the fewest would_fall."""
 
 
+AG_VISION_NOTE = """
+get_scene also returns a camera photo of the wall with item numbers drawn on the visible items (no number = hidden from the camera).
+Look at it before choosing: what leans, what is wedged, gaps, what sits on the edge. The table gives sizes and positions.
+execute_grasp and hand_off need image_note (what you saw in the photo that matters here) and reason (why this action),
+each one short sentence in Korean."""
+
+
 def _agp():
-    return _agp0() + (AG_PREVIEW_NOTE if PREVIEW else "")
+    return _agp0() + (AG_PREVIEW_NOTE if PREVIEW else "") + (AG_VISION_NOTE if VISION else "")
+
+
+def vision_image(t):
+    """Camera photo of this turn with item numbers on what the camera can see. Saved with the item outlines (pixels)."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    if ARM:  # the arm leaves the view first, as a real cell would do
+        arm_play(ARM._timed([ARM.q, HOME], 0.6))
+        wait_still(None)
+    for _ in range(3):
+        app.update()  # FAST steps physics only; bring the renderer up to date
+    for _ in range(3):
+        img = snap()
+    D = np.asarray(depth.get_data()).reshape(RES[1], RES[0])
+    im = Image.fromarray(img)
+    dr, fnt = ImageDraw.Draw(im), ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 20)
+    inv, marks = np.linalg.inv(CM), {}
+    for k in range(len(ids)):
+        if not in_wall(k) or ids[k] in HANDED:
+            continue
+        _, _, wc = _corners(k)
+        best = None
+        for f in ("front", "top"):
+            c = pick_point(k) if f == "front" else np.array([wc[:, 0].mean(), wc[:, 1].mean(), wc[:, 2].max()])
+            c = np.asarray(c[0] if isinstance(c, tuple) else c, float)
+            u, v = project(c)
+            z = -(inv @ np.r_[c, 1.0])[2]
+            if 0 <= u < RES[0] and 0 <= v < RES[1] and D[int(v), int(u)] > z - 0.08:
+                best = (u, v)
+                break
+        marks[ids[k]] = dict(px=[round(best[0]), round(best[1])] if best else None,
+                             corners=[[round(float(a)) for a in project(q)] for q in wc])
+        if best:
+            tx = str(ids[k])
+            w = dr.textlength(tx, font=fnt)
+            dr.rounded_rectangle((best[0] - w / 2 - 4, best[1] - 12, best[0] + w / 2 + 4, best[1] + 12), 5, fill=(255, 255, 255), outline=(20, 20, 20))
+            dr.text((best[0] - w / 2, best[1] - 11), tx, font=fnt, fill=(10, 10, 10))
+    d = os.path.join(os.path.abspath(DATA), "agent_img", f"agent_{args.agent}{os.environ.get('U1_TAG', '')}_{args.seed}")
+    os.makedirs(d, exist_ok=True)
+    Image.fromarray(img).save(os.path.join(d, f"t{t:03d}_raw.jpg"), quality=88)
+    im.save(os.path.join(d, f"t{t:03d}.jpg"), quality=88)
+    json.dump(marks, open(os.path.join(d, f"t{t:03d}.json"), "w"))
+    return os.path.join(d, f"t{t:03d}.jpg")
 
 
 def _agp0():
@@ -1713,7 +1767,7 @@ def ruleprev_decide(tab):
     return dict(action="handoff", item=order[0], reason="no safe grasp on any item"), calls
 
 
-def opus_decide(t):
+def opus_decide(t, tries=0):
     import subprocess as _sp
     import time as _time
     io_dir = os.path.join(os.path.abspath(DATA), "agent_io", f"{SC or 'base'}_{args.seed}")
@@ -1724,12 +1778,12 @@ def opus_decide(t):
         except OSError:
             pass
     cfg = os.path.join(io_dir, "..", f"mcp_{SC or 'base'}_{args.seed}.json")
-    json.dump({"mcpServers": {"cell": {"command": "python", "args": [os.path.join(HERE, "u1_mcp.py"), io_dir] + (["preview"] if PREVIEW else [])}}}, open(cfg, "w"))
+    json.dump({"mcpServers": {"cell": {"command": "python", "args": [os.path.join(HERE, "u1_mcp.py"), io_dir] + (["preview"] if PREVIEW else []) + (["vision"] if VISION else [])}}}, open(cfg, "w"))
     hist = "; ".join(f"{e['id']}:{e['result']}" + (f"(fell {e['fell']})" if e.get("fell") else "") for e in LOG[-8:]) or "none yet"
     cmd = [AG_CLAUDE, "-p", _agp().replace("{hist}", hist), "--model", AG_MODEL, "--effort", AG_EFFORT, "--output-format", "json",
            "--mcp-config", cfg, "--strict-mcp-config", "--setting-sources", "project", "--tools", "",
            "--allowedTools", "mcp__cell__get_scene,mcp__cell__check_grasp,mcp__cell__execute_grasp,mcp__cell__hand_off,mcp__cell__finish" + (",mcp__cell__preview_grasp" if PREVIEW else ""),
-           "--max-turns", "14", "--no-session-persistence",
+           "--max-turns", "14" if not VISION else "20", "--no-session-persistence",
            "--system-prompt", "You are the grasp-planning layer of a robot cell. Use only the cell tools. End after one execute_grasp, hand_off or finish."]
     if args.agent == "astra":
         _m = os.path.join(HERE, "u1_mcp.py").replace("\\", "/")
@@ -1739,6 +1793,7 @@ def opus_decide(t):
                "-c", 'approval_policy="never"', "-c", f'model_reasoning_effort="{AG_EFFORT}"', "-c", _srv,
                "You are the grasp-planning layer of a robot cell. Use only the cell MCP tools (no shell, no files). "
                "End after one execute_grasp, hand_off or finish.\n\n" + _agp().replace("{hist}", hist)]
+    img_ = vision_image(t) if VISION else None
     t0_ = _time.perf_counter()
     _of, _ef = os.path.join(io_dir, f"_out_{t}.txt"), os.path.join(io_dir, f"_err_{t}.txt")
     _ofh, _efh = open(_of, "w", encoding="utf-8"), open(_ef, "w", encoding="utf-8")
@@ -1761,6 +1816,8 @@ def opus_decide(t):
             try:
                 if tool == "get_scene":
                     res = dict(items=scene(), picked_so_far=len(gone), handed_off=len(HANDED))
+                    if img_:
+                        res["_image"] = img_
                 elif tool == "check_grasp":
                     res = check_grasp(int(a["item"]), a.get("face", "front"), float(a.get("du", 0)), float(a.get("dv", 0)), a.get("base_y"))
                 elif tool == "preview_grasp" and PREVIEW:
@@ -1785,7 +1842,10 @@ def opus_decide(t):
                     res = dict(ok=False, error="unknown tool")
             except Exception as e:
                 res = dict(ok=False, error=repr(e)[:300])
-            calls.append(dict(tool=tool, args=a, ok=res.get("ok")))
+            ik_ = res.get("ik") or {}
+            calls.append(dict(tool=tool, args=a, ok=res.get("ok"), t=round(_time.perf_counter() - t0_, 1),
+                              **{k_: res[k_] for k_ in ("result", "would_fall", "would_disturb", "pad_coverage", "sweep_collisions", "items_resting_on_it", "error")
+                                 if res.get(k_) not in (None, [])}, **({"failed": ik_.get("failed"), "arm_hits": ik_.get("arm_hits")} if ik_.get("failed") else {})))
             json.dump(res, open(rp.replace("req_", "resp_") + ".tmp", "w"))
             os.replace(rp.replace("req_", "resp_") + ".tmp", rp.replace("req_", "resp_"))
         if decision is not None and t_dec is None:
@@ -1806,6 +1866,8 @@ def opus_decide(t):
     err = open(_ef, encoding="utf-8", errors="replace").read()
     dt = _time.perf_counter() - t0_
     rec = dict(t=t, latency_s=round(dt, 1), calls=calls, decision=decision)
+    if img_:
+        rec["image"] = os.path.basename(img_)
     if args.agent == "astra":
         u = {}
         msgs = []
@@ -1829,7 +1891,14 @@ def opus_decide(t):
         u = j.get("usage") or {}
         rec.update(cost_usd=j.get("total_cost_usd"), turns=j.get("num_turns"), is_error=j.get("is_error"), result=(j.get("result") or "")[:300],
                    tok_out=u.get("output_tokens"))
-    except Exception:
+        if decision is None and j.get("is_error"):  # no login or no quota: never write a wall that stopped half way
+            msg = str(j.get("result"))
+            print(f"[u1] agent t{t} LLM error: {msg[:200]}", flush=True)
+            if "authenticate" in msg or tries >= 40:
+                raise SystemExit("LLM not available")
+            _time.sleep(600)
+            return opus_decide(t, tries + 1)
+    except json.JSONDecodeError:
         rec.update(stdout=out[-300:], stderr=err[-300:])
     AG_TRACE.append(rec)
     print(f"[u1] agent t{t} {dt:.1f}s calls {len(calls)} -> {decision}", flush=True)
@@ -1915,6 +1984,8 @@ if args.agent:
         g_["base_y"] = d_["base_y"]
         PREV_REF[0] = None
         pick_g(g_, name)
+        if AG_TRACE:
+            AG_TRACE[-1]["outcome"] = {k_: LOG[-1].get(k_) for k_ in ("result", "fell", "motion_s")}
         if LOG[-1]["result"] != "picked":
             AG_FAILS[d_["item"]] += 1
         if args.agent == "replay":

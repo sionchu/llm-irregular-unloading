@@ -1,5 +1,6 @@
 """Minimal stdio MCP server for the U1 IK agent. Each tool call is forwarded to the running Isaac sim through a file
 handshake (req_N.json -> resp_N.json in the io dir given as argv[1]). No third-party packages."""
+import base64
 import itertools
 import json
 import os
@@ -51,6 +52,12 @@ def send(o):
     sys.stdout.flush()
 
 
+if "vision" in sys.argv[2:]:
+    for x in TOOLS:
+        if x["name"] in ("execute_grasp", "hand_off"):
+            x["inputSchema"]["properties"].update(image_note={"type": "string"}, reason={"type": "string"})
+            x["inputSchema"]["required"] += ["image_note", "reason"]
+
 if "preview" not in sys.argv[2:]:
     TOOLS = [x for x in TOOLS if x["name"] != "preview_grasp"]
 
@@ -70,7 +77,11 @@ for line in sys.stdin:
     elif meth == "tools/call":
         p = m.get("params", {})
         r = call(p.get("name"), p.get("arguments") or {})
-        send(dict(jsonrpc="2.0", id=mid, result={"content": [{"type": "text", "text": json.dumps(r)}], "isError": False}))
+        img = r.pop("_image", None)
+        content = [{"type": "text", "text": json.dumps(r)}]
+        if img:
+            content.append({"type": "image", "data": base64.b64encode(open(img, "rb").read()).decode(), "mimeType": "image/jpeg"})
+        send(dict(jsonrpc="2.0", id=mid, result={"content": content, "isError": False}))
     elif meth == "ping":
         send(dict(jsonrpc="2.0", id=mid, result={}))
     else:
