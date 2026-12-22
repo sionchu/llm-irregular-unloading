@@ -1,4 +1,4 @@
-# One runner for every sim experiment. Runs walls one after another, skips finished ones, waits while another Isaac Sim is open.
+# One runner for every sim experiment. Runs walls one after another, skips finished ones, waits while another Isaac Sim is open (-NoWait: does not).
 # Results: data\results_<Scene>\<name>_<seed>.json    Log: logs\<name>.log
 #   -Agent ikrule -Retreat ''                                      agent_ikrule            rule
 #   -Agent ikrule -Tag _lift                                       agent_ikrule_lift       rule, lift then pull
@@ -12,7 +12,7 @@
 #   -Plan rule -Scene '' -Seeds (100..119) -Retreat '' -Grip ''    rule                    open-loop plan from data\plans
 #   -Obs                                                           camera images + tables in data\obs_<Scene>
 param([string]$Agent, [string]$Closed, [string]$Plan, [switch]$Obs, [int]$Look = 0, [string]$Tag = '', [int[]]$Seeds = 300..304,
-      [string]$Scene = 'irregular', [string]$Retreat = 'lift', [string]$Grip = 'A', [string]$Prompt = '', [switch]$Preview, [int]$PrevK = 0, [switch]$Arm, [switch]$Vision, [string]$Model = '',
+      [string]$Scene = 'irregular', [string]$Retreat = 'lift', [string]$Grip = 'A', [string]$Prompt = '', [switch]$Preview, [int]$PrevK = 0, [switch]$Arm, [switch]$Vision, [string]$Model = '',[switch]$NoWait, 
       [string]$Isaac = 'C:\isaacsim\python.bat')
 $repo = Split-Path $PSScriptRoot
 $sfx = if ($Scene) { "_$Scene" } else { '' }
@@ -31,7 +31,7 @@ foreach ($s in $Seeds) {
   $out = if ($Obs) { "$repo\data\obs$sfx\wall_${s}_table.json" } else { "$repo\data\results$sfx\${name}_$s.json" }
   if (Test-Path $out) { continue }
   if ($Plan) { $a = @('--plan', "$repo\data\plans$sfx\${Plan}_$s.json") }
-  while (Get-Process kit -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 20 }
+  while (-not $NoWait -and (Get-Process kit -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 20 }
   $t0 = Get-Date
   L "start $name $s"
   & $Isaac "$PSScriptRoot\u1_sim_cl.py" --seed $s @a 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
