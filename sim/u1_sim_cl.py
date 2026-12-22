@@ -1593,11 +1593,13 @@ def ruleprev_decide(tab):
                 # a bag's grip outcome is random in the grip model, so a missed grip in the preview says nothing about falls
                 for _ in range(3 if B[k].get("kind") == "bag" else 1):
                     e = preview_grasp(bid, f, r["du"], r["dv"], r["ik"]["base_y"])
+                    if not e["ok"]:  # the wall settled a little during the last preview and the grasp no longer passes the check
+                        break
                     n_prev += 1
                     calls.append(dict(tool="preview_grasp", item=bid, face=f, du=r["du"], dv=r["dv"], result=e["result"], would_fall=e["would_fall"]))
                     if e["result"] == "picked" or e["would_fall"]:
                         break
-                if e["result"] == "picked" and not e["would_fall"]:
+                if e["ok"] and e["result"] == "picked" and not e["would_fall"]:
                     return dict(action="execute", item=bid, face=f, du=r["du"], dv=r["dv"], base_y=r["ik"]["base_y"]), calls
                 break  # one preview per face; offsets are only a fallback for a failed check
     return dict(action="handoff", item=order[0], reason="no safe grasp on any item"), calls
