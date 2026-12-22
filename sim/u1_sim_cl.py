@@ -1549,11 +1549,17 @@ def _EVW(t, d_, f0):
 
 def handoff(bid, reason=""):
     k = ids.index(bid)
+    PREV_REF[0] = None
+    Z0 = boxes.get_world_poses()[0].numpy()[:, 2].copy()
     boxes.set_world_poses(positions=np.array([[5 + len(HANDED) * 0.9, -3.8, 0.4]]), indices=[k])
     boxes.set_velocities(linear_velocities=np.zeros((1, 3)), angular_velocities=np.zeros((1, 3)), indices=[k])
     HANDED.add(bid)
     step(30, eoat.get_world_poses()[0].numpy()[0])
-    LOG.append(dict(id=bid, result="handoff", kind=B[k].get("kind", "box"), reason=reason[:200]))
+    if ARM:
+        wait_still(None)
+    Z1 = boxes.get_world_poses()[0].numpy()[:, 2]
+    after = [ids[j] for j in range(len(ids)) if ids[j] not in gone and ids[j] not in HANDED and Z1[j] < Z0[j] - 0.10]
+    LOG.append(dict(id=bid, result="handoff", kind=B[k].get("kind", "box"), reason=reason[:200], fell_after=after))  # not in boxes_fell
     print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
 
 
@@ -1629,6 +1635,7 @@ def _agp0():
 PREVIEW = os.environ.get("U1_PREVIEW", "") == "1"
 PREV_RNG = np.random.default_rng(args.seed * 53 + 11)
 PREV_DRIFT = []
+PREV_REF = [None]  # wall state all previews of one decision state start from; a real pick or a hand-off clears it
 
 
 def preview_grasp(bid, face="front", du=0.0, dv=0.0, base_y=None):
@@ -1637,7 +1644,11 @@ def preview_grasp(bid, face="front", du=0.0, dv=0.0, base_y=None):
     r = check_grasp(bid, face, du, dv, base_y)
     if not r.get("ok"):
         return dict(r, ok=False, error="grasp does not pass IK/collision; not previewed")
-    snap = _snapshot()
+    # Every restore shifts the wall by some mm. Restoring to a fresh snapshot each time let that add up over previews until
+    # items toppled without any real pick, so all previews go back to the same state.
+    if PREV_REF[0] is None:
+        PREV_REF[0] = _snapshot()
+    snap = PREV_REF[0]
     real_rng, GRNG = GRNG, np.random.default_rng(PREV_RNG.integers(1 << 30))
     _NOLIFT[0] = ("lift" in RETREAT) and not r.get("lift", True)
     g = grasp_plan(bid, face, r["du"], r["dv"])
@@ -1654,6 +1665,7 @@ def preview_grasp(bid, face="front", du=0.0, dv=0.0, base_y=None):
     live = [k for k in range(len(ids)) if ids[k] not in gone]
     drift = float(max(np.linalg.norm(P[k] - snap[0][k]) for k in live)) if live else 0.0
     PREV_DRIFT.append(round(drift, 4))
+    _restore(snap)
     print(f"[u1] preview {bid} {face}: {e['result']} fell={e['fell']} drift={drift:.4f}", flush=True)
     return dict(ok=True, item=bid, face=face, du=r["du"], dv=r["dv"], base_y=r["ik"]["base_y"], result=e["result"],
                 would_fall=e["fell"], would_disturb=e["disturbed"],
@@ -1898,6 +1910,7 @@ if args.agent:
         g_ = grasp_plan(d_["item"], d_["face"], d_["du"], d_["dv"])
         _NOLIFT[0] = False
         g_["base_y"] = d_["base_y"]
+        PREV_REF[0] = None
         pick_g(g_, name)
         if LOG[-1]["result"] != "picked":
             AG_FAILS[d_["item"]] += 1
