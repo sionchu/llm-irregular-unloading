@@ -100,7 +100,7 @@ class Arm:
         self.art = Articulation("/World/Arm")
         names = list(self.art.dof_names)
         self.idx = [names.index(j) for j in JOINTS] + [names.index("joint_base")]
-        self.teleport(self.q, self.y)
+        self.teleport(HOME, self.y)  # wait for the wall to settle with the pad well away from it
 
     # ---- state ----
     def _vec(self, q, y):
