@@ -18,6 +18,7 @@ for s in seeds:
     if not os.path.exists(base + "_trace.json"):
         continue
     trace, res = json.load(open(base + "_trace.json", encoding="utf-8")), json.load(open(base + ".json", encoding="utf-8"))
+    after = {e["id"]: e.get("fell_after") or [] for e in res["log"] if e["result"] == "handoff"}  # dropped when a person took the item out
     turns, picked, fell, hand = [], 0, set(), 0
     for r in trace:
         img, d, o = r.get("image"), r.get("decision") or {}, r.get("outcome") or {}
@@ -36,11 +37,13 @@ for s in seeds:
                                                 fall=c.get("would_fall"), hits=c.get("sweep_collisions"), failed=c.get("failed"), arm=c.get("arm_hits"),
                                                 cover=c.get("pad_coverage"), error=c.get("error")).items() if v is not None})
         picked += o.get("result") == "picked"
-        fell |= set(o.get("fell") or [])
+        if d.get("action") == "handoff":
+            o = dict(after=after.get(d["item"], []))
+        fell |= set(o.get("fell") or []) | set(o.get("after") or [])
         hand += d.get("action") == "handoff"
         turns.append(dict(t=r["t"], img=f"img/{s}_{img}" if img else None, marks=marks, calls=calls, decision=d, outcome=o, latency=r.get("latency_s"),
                           picked=picked, fell=len(fell), hand=hand, **note))
     json.dump(turns, open(os.path.join(out, f"wall_{s}.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    walls.append(dict(seed=int(s), n=res["n_boxes"], picked=res["picked"], fell=res["boxes_fell"], hand=res["n_handoff"], turns=len(turns), model=res["model"]))
+    walls.append(dict(seed=int(s), n=res["n_boxes"], picked=res["picked"], fell=len(fell), hand=res["n_handoff"], turns=len(turns), model=res["model"]))
 json.dump(walls, open(os.path.join(out, "walls.json"), "w"))
 print(walls)

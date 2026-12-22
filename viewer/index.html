@@ -66,7 +66,7 @@ $('ov').innerHTML=[...new Set(seen.map(x=>x.item))].filter(i=>i!=null&&!(last&&i
 $('head').textContent=`판단 ${t+1} / ${T.length}: `+(d.action==='execute'?`${d.item}번 ${face[d.face]} 집기`:d.action==='handoff'?`${d.item}번 사람에게 넘김`:'종료');
 $('saw').textContent=u.saw||'기록 없음';$('why').textContent=u.why||'기록 없음';
 $('calls').innerHTML=u.calls.map((x,i)=>`<li><button data-i="${i}" aria-current="${i===c}">${line(x)}</button></li>`).join('');
-const o=u.outcome||{};$('out').innerHTML=(o.result?`실제 결과: <b class="${o.result==='picked'?'good':'bad'}">${res[o.result]||esc(o.result)}</b>, `+(o.fell?.length?`<b class="bad">${esc(o.fell.join(', '))}번 떨어짐</b>`:'떨어진 박스 없음')+'. ':'')+`판단에 ${Math.round(u.latency||0)}초 걸림. 여기까지 ${u.picked}개 집음, ${u.fell}개 낙하, ${u.hand}개 넘김.`;
+const o=u.outcome||{};$('out').innerHTML=(o.result?`실제 결과: <b class="${o.result==='picked'?'good':'bad'}">${res[o.result]||esc(o.result)}</b>, `+(o.fell?.length?`<b class="bad">${esc(o.fell.join(', '))}번 떨어짐</b>`:'떨어진 박스 없음')+'. ':o.after?(o.after.length?`넘긴 박스를 빼낸 뒤 <b class="bad">${esc(o.after.join(', '))}번 떨어짐</b>. `:'넘긴 뒤 떨어진 박스 없음. '):'')+`판단에 ${Math.round(u.latency||0)}초 걸림. 여기까지 ${u.picked}개 집음, ${u.fell}개 낙하, ${u.hand}개 넘김.`;
 $('pos').value=t;$('prev').disabled=t===0;$('next').disabled=t===T.length-1}
 const go=k=>{t=Math.max(0,Math.min(T.length-1,k));c=Math.max(0,T[t].calls.length-1);draw()};
 function stop(){clearInterval(timer);timer=0;$('play').textContent='재생'}
