@@ -1,0 +1,5531 @@
+[
+ {
+  "t": 0,
+  "latency_s": 32.0,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.0
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 38,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.3,
+    "pad_coverage": 0.51,
+    "sweep_collisions": [
+     32,
+     "container_wall"
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 17,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.8,
+    "pad_coverage": 0.76,
+    "sweep_collisions": [
+     13
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 13,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 4.4,
+    "pad_coverage": 0.63
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 14,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 4.7,
+    "pad_coverage": 0.88
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 13,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 16.7,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 14,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 26.2,
+    "result": "picked",
+    "would_disturb": [
+     9
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 13,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "13\ubc88 \uc0c1\uc790\uac00 \ub9e8 \uc55e\uc5d0 \ub611\ubc14\ub85c \uc11c \uc788\uace0 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\uc74c.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\uc640 \uad50\ub780\uc774 \uc5c6\uace0, \uce58\uc6b0\uba74 17\ubc88 \uc0c1\ub2e8 \ud30c\uc9c0\ub97c \ub9c9\ub358 \ucda9\ub3cc\uc774 \uc0ac\ub77c\uc9d0."
+    },
+    "ok": true,
+    "t": 29.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 13,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t000.jpg",
+  "cost_usd": 0.10924640000000001,
+  "turns": 9,
+  "is_error": false,
+  "result": "I committed a top grasp on item 13, the upright box standing at the front near the door. It runs now that this turn is over.\n\n- **Safety:** nothing rests on item 13. The physics preview showed it picked cleanly, with nothing falling and nothing else disturbed.\n- **Why this one first:** item 13 was t",
+  "tok_out": 993,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 7.0
+  }
+ },
+ {
+  "t": 1,
+  "latency_s": 28.8,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.1
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 38,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.5,
+    "pad_coverage": 0.51,
+    "sweep_collisions": [
+     32
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 38,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.9,
+    "pad_coverage": 0.51,
+    "sweep_collisions": [
+     32
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 17,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 14.2,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 14,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 23.5,
+    "result": "picked",
+    "would_disturb": [
+     9
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 17,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "17\ubc88 \uc0c1\uc790\uac00 \ub9e8 \uc55e\ucabd 11\ubc88 \uc704\uc5d0 \ub193\uc5ec \uc788\uace0 \uadf8 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\ub2e4.",
+     "reason": "\uc2dc\ubbac\ub808\uc774\uc158\uc5d0\uc11c \ub099\ud558\uc640 \ud754\ub4e4\ub9bc\uc774 \uc804\ud600 \uc5c6\uace0 \uc55e\ucabd \ud1b5\ub85c\ub97c \uba3c\uc800 \ube44\uc6b8 \uc218 \uc788\ub2e4."
+    },
+    "ok": true,
+    "t": 26.2
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 17,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t001.jpg",
+  "cost_usd": 0.0972732,
+  "turns": 7,
+  "is_error": false,
+  "result": "I committed a top grasp on item 17, the light carton (0.9 kg) at the very front, sitting on item 11. Nothing rests on it, and the physics preview showed nothing falling or shifting.\n\n- **Item 14 (front grasp):** this also passed, but the preview showed it would disturb item 9, so I left it for later",
+  "tok_out": 782,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 6.2
+  }
+ },
+ {
+  "t": 2,
+  "latency_s": 27.2,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.9
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 38,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.5,
+    "pad_coverage": 0.51
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 14,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.9,
+    "pad_coverage": 0.88
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 38,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 12.3,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 14,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 21.6,
+    "result": "picked",
+    "would_disturb": [
+     9
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 38,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "38\ubc88 \uc0c1\uc790\uac00 \uc624\ub978\ucabd \ub192\uc740 \ub354\ubbf8\uc758 \ub9e8 \uc704\uc5d0 \uc788\uace0 \uadf8 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub5a8\uc5b4\uc9c0\uac70\ub098 \uc6c0\uc9c1\uc774\ub294 \ubb3c\uac74 \uc5c6\uc774 \uc9d1\ud614\uace0, \ubd88\uc548\uc815\ud55c \ub192\uc740 \ub354\ubbf8\ub97c \uc704\uc5d0\uc11c\ubd80\ud130 \uc904\uc77c \uc218 \uc788\ub2e4."
+    },
+    "ok": true,
+    "t": 24.5
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 38,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t002.jpg",
+  "cost_usd": 0.09686199999999999,
+  "turns": 7,
+  "is_error": false,
+  "result": "I chose a front grasp on box 38, the top box of the tall stack on the right. The grasp was accepted and runs now that this turn has ended.\n\n- **Safety:** nothing rests on box 38. The physics preview showed it picked cleanly, with nothing falling or shifting.\n- **Pad coverage:** only 0.51 of the pad ",
+  "tok_out": 834,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 5.1
+  }
+ },
+ {
+  "t": 3,
+  "latency_s": 19.1,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.0
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 14,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.6,
+    "pad_coverage": 0.88
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.9,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27,
+     35
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.3,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     "container_wall"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 14,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 14.2,
+    "result": "picked",
+    "would_disturb": [
+     9
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 14.3,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     35,
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 14,
+     "face": "front",
+     "base_y": -2.8,
+     "image_note": "14\ubc88 \uc0c1\uc790\uac00 9\ubc88 \uc704\uc5d0 \uae30\uc6b8\uc5b4 \uc5b9\ud600 \uc788\uace0 \uc55e\uba74\uc774 \ud2b8\uc5ec \uc788\uc73c\uba70 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\uc74c.",
+     "reason": "\ud328\ub4dc \uc811\ucd09\ub960 0.88\uc774\uace0 \uc2dc\ubbac\ub808\uc774\uc158\uc5d0\uc11c \ub099\ud558\ubb3c\uc774 \uc5c6\uc5b4 \uac00\uc7a5 \uc548\uc804\ud55c \uc120\ud0dd\uc784."
+    },
+    "ok": true,
+    "t": 16.8
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 14,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t003.jpg",
+  "cost_usd": 0.09781519999999999,
+  "turns": 8,
+  "is_error": false,
+  "result": "I committed a front grasp on item 14, the carton leaning on top of item 9; it runs once this turn ends.\n\n- **Why 14:** nothing rests on it, its front face is open, and the pad covers 88% of that face. The physics preview showed it picked with nothing falling. Only item 9 would shift.\n- **Rejected fo",
+  "tok_out": 822,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 6.2
+  }
+ },
+ {
+  "t": 4,
+  "latency_s": 31.6,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.1
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.6,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     35,
+     "container_wall"
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.1,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27,
+     35
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 21,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 4.7,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 5.0,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     35,
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 5.3,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27,
+     35
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 35,
+     "face": "front",
+     "du": -0.03,
+     "dv": 0.09
+    },
+    "ok": true,
+    "t": 16.5,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 32,
+     "face": "front",
+     "du": -0.06,
+     "dv": 0.09
+    },
+    "ok": false,
+    "t": 16.6,
+    "pad_coverage": 0.51,
+    "sweep_collisions": [
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 21,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 25.7,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 9,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 25.8,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     11
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 11,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 25.9,
+    "pad_coverage": 1.0,
+    "sweep_collisions": [
+     24
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 35,
+     "face": "front",
+     "du": -0.03,
+     "dv": 0.07,
+     "base_y": -2.8,
+     "image_note": "\uc624\ub978\ucabd \ub192\uc740 \ub354\ubbf8 \ub9e8 \uc704\uc5d0\uc11c 35\ubc88\uc774 36\ubc88\uacfc \uc138\uc6cc\uc9c4 \uc6d0\ud1b5 32\ubc88 \uc0ac\uc774\uc5d0 \uc788\uace0 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc\uc774 \uc5c6\uc5c8\uace0, \ub192\uc740 \ub354\ubbf8\ub97c \uc704\uc5d0\uc11c\ubd80\ud130 \ub0b4\ub9ac\uba74\uc11c 36\ubc88\uacfc 32\ubc88\uc758 \uc811\uadfc \uacf5\uac04\uc744 \uc5f0\ub2e4."
+    },
+    "ok": true,
+    "t": 29.0
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 35,
+   "face": "front",
+   "du": -0.03,
+   "dv": 0.07,
+   "base_y": -2.8
+  },
+  "image": "t004.jpg",
+  "cost_usd": 0.1274536,
+  "turns": 13,
+  "is_error": false,
+  "result": "I committed a front grasp on item 35, the small box on top of the tall right-hand stack; it runs now that this turn ends.\n\n- **Why this one:** nothing rests on it, and the physics preview showed nothing falling or shifting.\n- **What it opens up:** item 35 was in the pad's path for items 32 and 36 be",
+  "tok_out": 1557,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 5.0
+  }
+ },
+ {
+  "t": 5,
+  "latency_s": 32.6,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.1
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.4,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.9,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     "container_wall"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 11,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.4,
+    "pad_coverage": 1.0,
+    "sweep_collisions": [
+     24
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 11,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 4.8,
+    "pad_coverage": 0.63,
+    "sweep_collisions": [
+     21
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 9,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 5.1,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     11
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 36,
+     "face": "front",
+     "dv": 0.07
+    },
+    "ok": false,
+    "t": 6.6,
+    "pad_coverage": 0.24,
+    "sweep_collisions": [
+     27
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 32,
+     "face": "front",
+     "du": -0.06
+    },
+    "ok": false,
+    "t": 7.2,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 9,
+     "face": "front",
+     "dv": 0.06
+    },
+    "ok": true,
+    "t": 17.7,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 21,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 26.7,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 9,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 26.8,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     37
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 21,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "21\ubc88 \uc0c1\uc790\uac00 1\ubc88 \uc704\uc5d0 \ube44\uc2a4\ub4ec\ud788 \uc5b9\ud600 \uc55e\uc73c\ub85c \ud280\uc5b4\ub098\uc640 \uc788\uace0 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc74c.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\u00b7\uad50\ub780\uc774 \uc5c6\uace0, \uce58\uc6b0\uba74 11\ubc88 \uc0c1\uc790\uc758 \uc717\uba74 \uc811\uadfc\uc744 \ub9c9\ub358 \uac04\uc12d\uc774 \uc0ac\ub77c\uc9d0."
+    },
+    "ok": true,
+    "t": 29.7
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 21,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t005.jpg",
+  "cost_usd": 0.1220078,
+  "turns": 13,
+  "is_error": false,
+  "result": "I committed a front grasp on item 21, the large carton sitting at an angle on item 1. It runs once this turn ends.\n\n- **Safety:** the physics preview showed nothing falling or shifting, and nothing rests on the carton.\n- **Why this one first:** it was blocking the top grasp on item 11, so removing i",
+  "tok_out": 1425,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 6.0
+  }
+ },
+ {
+  "t": 6,
+  "latency_s": 19.6,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.0,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.4,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 11,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 14.0,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 9,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 14.2,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     11
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 11,
+     "face": "top",
+     "base_y": -2.8,
+     "image_note": "11\ubc88 \uc0c1\uc790\uac00 1\ubc88 \uc55e \ubc14\ub2e5\uc5d0 \ub530\ub85c \uc11c \uc788\uace0 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\uc74c",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\uc640 \uad50\ub780\uc774 \uc5c6\uace0, 9\ubc88 \ub4f1 \ub4a4\ucabd \ubb3c\uac74\uc758 \uc811\uadfc\ub85c\ub97c \uc5f4\uc5b4 \uc8fc\uae30 \ub54c\ubb38"
+    },
+    "ok": true,
+    "t": 16.7
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 11,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t006.jpg",
+  "cost_usd": 0.0911274,
+  "turns": 7,
+  "is_error": false,
+  "result": "This turn I committed a top grasp on item 11, with the base at y = -2.8. It runs now that the turn is ending.\n\n- **Why 11:** it stands alone on the floor in front of item 1 with nothing resting on it. The physics preview showed it picked with nothing falling or shifting.\n- **What it opens up:** item",
+  "tok_out": 787,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 6.5
+  }
+ },
+ {
+  "t": 7,
+  "latency_s": 18.5,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.8
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.1,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.7,
+    "pad_coverage": 0.59
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.0,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 9,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 4.6,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 32,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 12.8,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 13.0,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 13.1,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 32,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "32\ubc88 \uc6d0\ud1b5\uc774 \uc624\ub978\ucabd \ub354\ubbf8 \ub9e8 \uc704\uc5d0 \uc11c \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uc74c",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\u00b7\uad50\ub780\uc774 \uc5c6\uace0 \ub192\uc740 \ub354\ubbf8\ub97c \uc704\uc5d0\uc11c\ubd80\ud130 \uc548\uc804\ud558\uac8c \uc904\uc77c \uc218 \uc788\uc74c"
+    },
+    "ok": true,
+    "t": 15.8
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 32,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t007.jpg",
+  "cost_usd": 0.10175100000000001,
+  "turns": 10,
+  "is_error": false,
+  "result": "I committed a front grasp on item 32, the upright tube at the very top of the right-hand stack. It runs once this turn ends.\n\n- **Why this one:** nothing rests on it, and the physics preview showed it picked with nothing falling or shifting. Taking it also starts lowering the tall stack from the top",
+  "tok_out": 1054,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 5.0
+  }
+ },
+ {
+  "t": 8,
+  "latency_s": 21.7,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.0,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.7,
+    "pad_coverage": 0.35,
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "container_roof"
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.8,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 9,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 4.3,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 9,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 16.1,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 36,
+     "face": "front",
+     "dv": 0.07
+    },
+    "ok": false,
+    "t": 16.2,
+    "pad_coverage": 0.24,
+    "sweep_collisions": [
+     27
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 16.3,
+    "pad_coverage": 0.31,
+    "sweep_collisions": [
+     10,
+     19,
+     20,
+     23,
+     34
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 9,
+     "face": "front",
+     "base_y": -2.8,
+     "image_note": "9\ubc88 \uc0c1\uc790\ub294 \uc67c\ucabd \ub354\ubbf8 \ub9e8 \uc55e \uc704\uc5d0 \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uc73c\uba70, \ub4a4\uc5d0 37\ubc88 \ubd09\ud22c\uac00 \uae30\uc6b8\uc5b4\uc838 \uc788\ub2e4.",
+     "reason": "\uc815\uba74 \ud761\ucc29\uc774 IK\u00b7\ucda9\ub3cc \uac80\uc0ac\ub97c \ud1b5\uacfc\ud588\uace0 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc\uc774 \uc5c6\uc5b4 \uac00\uc7a5 \uc548\uc804\ud558\ub2e4."
+    },
+    "ok": true,
+    "t": 19.0
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 9,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t008.jpg",
+  "cost_usd": 0.10402760000000001,
+  "turns": 10,
+  "is_error": false,
+  "result": "I committed a front grasp on item 9, the carton on top of the left stack. It runs once this turn ends.\n\n- **Why item 9:** nothing rests on it, and the grasp passed the reach and collision checks with 71% pad coverage. The physics preview showed nothing falling or shifting, including bag 37 leaning b",
+  "tok_out": 1099,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 6.5
+  }
+ },
+ {
+  "t": 9,
+  "latency_s": 30.9,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.3,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 36,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.9,
+    "pad_coverage": 0.35,
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "container_roof"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 36,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.1,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     27
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.4,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 36,
+     "face": "front",
+     "dv": 0.075
+    },
+    "ok": true,
+    "t": 14.5,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 14.6,
+    "pad_coverage": 0.31,
+    "sweep_collisions": [
+     10,
+     19,
+     20,
+     23,
+     34
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 37,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 14.7,
+    "pad_coverage": 0.55,
+    "sweep_collisions": [
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 1,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 24.9,
+    "result": "picked",
+    "would_disturb": [
+     37
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 36,
+     "face": "front",
+     "du": 0,
+     "dv": 0.075,
+     "base_y": -2.8,
+     "image_note": "36\ubc88 \uc0c1\uc790\uac00 \uc624\ub978\ucabd \ub192\uc740 \ub354\ubbf8\uc758 \ub9e8 \uc704, 27\ubc88 \uc704\uc5d0 \ub193\uc5ec \uc788\uace0 \uadf8 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc74c.",
+     "reason": "\ub9e8 \uc704 \uc0c1\uc790\ubd80\ud130 \ub0b4\ub824\uc57c \ud558\uba70, \ud328\ub4dc\ub97c \uc704\ub85c 7.5cm \uc62e\uae30\uba74 27\ubc88\uacfc \ucda9\ub3cc \uc5c6\uc774 \uc2dc\ubbac\ub808\uc774\uc158\uc5d0\uc11c \ub099\ud558\ubb3c \uc5c6\uc774 \uc9d1\ud798."
+    },
+    "ok": true,
+    "t": 28.2
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 36,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.075,
+   "base_y": -2.8
+  },
+  "image": "t009.jpg",
+  "cost_usd": 0.1099136,
+  "turns": 11,
+  "is_error": false,
+  "result": "The next action is a front grasp on item 36, the box at the very top of the tall right-hand stack. The cell accepted it, and it runs now that this turn ends.\n\n- **Why this item:** nothing rests on it, and it has to come off before item 27 below it can be taken.\n- **Grasp:** the pad is shifted up 7.5",
+  "tok_out": 1303,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 5.0
+  }
+ },
+ {
+  "t": 10,
+  "latency_s": 17.2,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.0
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 27,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.6,
+    "pad_coverage": 1.0
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 27,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 11.7,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 11.7,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 27,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "27\ubc88 \uc0c1\uc790\uac00 \uc624\ub978\ucabd \ub354\ubbf8 \ub9e8 \uc704\uc5d0 \uc788\uace0 \uc55e\uba74\uc774 \uc644\uc804\ud788 \ub4dc\ub7ec\ub098 \uc788\uc74c.",
+     "reason": "\uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uace0 \ud328\ub4dc\uac00 \uc55e\uba74\uc5d0 \uc644\uc804\ud788 \ub2ff\uc73c\uba70 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc\uc774 \uc5c6\uc5b4 \uba3c\uc800 \uaebc\ub0c4."
+    },
+    "ok": true,
+    "t": 14.5
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 27,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t010.jpg",
+  "cost_usd": 0.0824774,
+  "turns": 6,
+  "is_error": false,
+  "result": "I chose item 27, the box on top of the right-hand stack, for a front grasp at the face centre with the base at y = -2.8. The grasp was accepted and runs now that this turn is over.\n\n- **Checks:** the arm can reach every waypoint, the pad sits fully on the face, and nothing is in its path.\n- **Risk:*",
+  "tok_out": 735,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 5.0
+  }
+ },
+ {
+  "t": 11,
+  "latency_s": 23.1,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.9
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 25,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.3,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     22
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 25,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 17.2,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 23,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 17.3,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     25
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 17.3,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 25,
+     "face": "top",
+     "base_y": -2.3,
+     "image_note": "25\ubc88 \uc0c1\uc790\uac00 \uc624\ub978\ucabd \ub354\ubbf8 \ub9e8 \uc704\uc5d0 \uc788\uace0 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\uc717\uba74 \ud761\ucc29 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc \uc5c6\uc774 \uc9d1\ud614\uace0, \uc544\ub798 22\u00b730\u00b734\ubc88\uc744 \ud480\uc5b4 \uc900\ub2e4."
+    },
+    "ok": true,
+    "t": 20.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 25,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t011.jpg",
+  "cost_usd": 0.0842586,
+  "turns": 7,
+  "is_error": false,
+  "result": "I chose box 25, using a top grasp with the base at y = -2.3. The cell accepted it, and it runs once this turn ends.\n\n- **Why this one:** box 25 sits at the top of the right-hand stack with nothing resting on it. The physics preview showed it picked cleanly, with nothing falling or shifting.\n- **What",
+  "tok_out": 787,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 8.9
+  }
+ },
+ {
+  "t": 12,
+  "latency_s": 32.9,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.9
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 23,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 14.4,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 22,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 25.7,
+    "result": "picked"
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 23,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 25.9,
+    "pad_coverage": 0.43
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 22,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 26.1,
+    "pad_coverage": 0.31
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 23,
+     "face": "front",
+     "base_y": -2.8,
+     "image_note": "23\ubc88 \uc6d0\ud1b5\uc774 \ub354\ubbf8 \ub9e8 \uc704 \uc55e\ucabd\uc5d0 \uc11c \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\ub118\uc5b4\uc9c0\uae30 \uc26c\uc6b4 \ucd5c\uc0c1\ub2e8 \uc6d0\ud1b5\uc774\uba70 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc\uc774 \uc5c6\uc5b4 \uba3c\uc800 \uaebc\ub0b8\ub2e4."
+    },
+    "ok": true,
+    "t": 29.7
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 23,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t012.jpg",
+  "cost_usd": 0.0850948,
+  "turns": 7,
+  "is_error": false,
+  "result": "This turn's action is a front grasp on item 23, the upright tube standing at the front of the top of the stack. The cell accepted it, and it runs now that the turn is over.\n\n- **Why this one:** nothing rests on it, and it is the item most likely to topple if its neighbours are moved first.\n- **Check",
+  "tok_out": 913,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 7.5
+  }
+ },
+ {
+  "t": 13,
+  "latency_s": 18.3,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.0
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 22,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.7,
+    "pad_coverage": 0.31
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 22,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 12.2,
+    "result": "picked"
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 34,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 12.5,
+    "pad_coverage": 0.63
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 12.6,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 22,
+     "face": "front",
+     "base_y": -2.8,
+     "image_note": "22\ubc88 \uc0c1\uc790\uac00 \uc624\ub978\ucabd \ub354\ubbf8 \ub9e8 \uc704 \uc55e\ucabd\uc5d0 \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uc74c.",
+     "reason": "\uac00\ubccd\uace0 \ucda9\ub3cc\uc774 \uc5c6\uc73c\uba70 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub5a8\uc5b4\uc9c0\uac70\ub098 \ud754\ub4e4\ub9ac\ub294 \ubb3c\uac74\uc774 \uc5c6\uc5b4 \uba3c\uc800 \uaebc\ub0c4."
+    },
+    "ok": true,
+    "t": 15.2
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 22,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t013.jpg",
+  "cost_usd": 0.0817224,
+  "turns": 7,
+  "is_error": false,
+  "result": "I chose box 22 for this turn, using a front grasp with the base at y = -2.8. The grasp was accepted and runs now that this turn is over.\n\n- **Why this one:** it sits at the front on top of the right-hand stack, weighs only 0.5 kg, and has nothing resting on it.\n- **Checks:** the arm can reach it wit",
+  "tok_out": 819,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 5.4
+  }
+ },
+ {
+  "t": 14,
+  "latency_s": 23.5,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.8
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 34,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 18.0,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 34,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 18.1,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     15,
+     20,
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 18.2,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     34
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 34,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.3,
+     "image_note": "34\ubc88 \uc0c1\uc790\uac00 20\ubc88 \uc704 \ub9e8 \uaf2d\ub300\uae30\uc5d0 \uac00\ub85c\ub85c \uc5b9\ud600 \uc788\uace0 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\uc74c.",
+     "reason": "\uc717\uba74 \ud761\ucc29 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud750\ud2b8\ub7ec\uc9d0\uc774 \uc5c6\uace0, 30\ubc88\uacfc 20\ubc88 \uc791\uc5c5 \uacf5\uac04\uc774 \uc5f4\ub9ac\uae30 \ub54c\ubb38."
+    },
+    "ok": true,
+    "t": 21.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 34,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t014.jpg",
+  "cost_usd": 0.0769536,
+  "turns": 6,
+  "is_error": false,
+  "result": "I committed a top grasp on item 34, the box lying across the top of the right-hand stack; it runs now that this turn is over.\n\n- **Why this one:** nothing rests on it, and the physics preview showed it picked with nothing falling or shifting.\n- **Alternatives:** the front grasp on 34 failed because ",
+  "tok_out": 727,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 10.0
+  }
+ },
+ {
+  "t": 15,
+  "latency_s": 40.6,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 3.4,
+    "pad_coverage": 0.43
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.6,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 20,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.0,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     15,
+     19
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 1,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 4.7,
+    "pad_coverage": 1.0
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 19.8,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 19.9,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 1,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 33.9,
+    "result": "picked",
+    "would_disturb": [
+     37
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 34.1,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     15,
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 37,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 34.2,
+    "pad_coverage": 0.55,
+    "sweep_collisions": [
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 7,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 34.3,
+    "pad_coverage": 0.88,
+    "sweep_collisions": [
+     3,
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 1,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "1\ubc88 \ud070 \uc0c1\uc790\ub294 \uc55e\uba74\uc774 \ud2b8\uc5ec \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uc73c\uba70, \uc67c\ucabd \ub4a4\uc5d0 37\ubc88 \ubd09\ud22c\uac00 \uae30\uc6b8\uc5b4 \uc788\ub2e4.",
+     "reason": "\ud328\ub4dc\uac00 \uc55e\uba74\uc5d0 100% \ub2ff\uace0 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558 \uc5c6\uc774 37\ubc88\ub9cc \uc57d\uac04 \uc6c0\uc9c1\uc5ec \uac00\uc7a5 \uc548\uc804\ud558\ub2e4."
+    },
+    "ok": true,
+    "t": 37.7
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 1,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t015.jpg",
+  "cost_usd": 0.1063962,
+  "turns": 13,
+  "is_error": false,
+  "result": "I committed a front grasp on item 1, the large 24.6 kg box on the floor. It runs once this turn ends.\n\n- **Why this one:** nothing rests on it and the pad sits fully on its front face. The physics preview showed it picked with nothing falling; only bag 37, leaning nearby, shifts.\n- **Item 30 (tube o",
+  "tok_out": 1378,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 8.2
+  }
+ },
+ {
+  "t": 16,
+  "latency_s": 38.4,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.6
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 37,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 15.7,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 15.8,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 32.6,
+    "result": "no_grip"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 37,
+     "face": "top",
+     "base_y": -2.3,
+     "image_note": "\uc67c\ucabd \ub354\ubbf8 \ub9e8 \uc704\uc5d0 37\ubc88 \ubd09\ud22c\uac00 \uc788\uace0 \uadf8 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc74c.",
+     "reason": "\uc717\uba74 \ud761\ucc29 \uc2dc\ubbac\ub808\uc774\uc158\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc \uc5c6\uc774 \uc9d1\ud614\uace0, \uc544\ub798 7\ubc88\uacfc 3\ubc88 \uc791\uc5c5 \uae38\ub3c4 \uc5f4\ub9bc."
+    },
+    "ok": true,
+    "t": 35.5
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 37,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t016.jpg",
+  "cost_usd": 0.0729452,
+  "turns": 6,
+  "is_error": false,
+  "result": "I committed a top grasp on bag 37, with the base at y = -2.3. It runs when this turn ends.\n\n- **Why 37:** it sits on top of the left stack with nothing resting on it. The physics preview showed it picked with nothing falling or shifting. Real suction on a bag is still less certain than the preview s",
+  "tok_out": 718,
+  "outcome": {
+   "result": "no_grip",
+   "fell": [],
+   "motion_s": 8.7
+  }
+ },
+ {
+  "t": 17,
+  "latency_s": 40.1,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 2.0
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.9,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.4,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     15,
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 19.6,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 37,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 30.3,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "du": 0.1
+    },
+    "ok": false,
+    "t": 33.0,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "dv": 0.06
+    },
+    "ok": false,
+    "t": 33.5,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "dv": -0.06
+    },
+    "ok": false,
+    "t": 34.1,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 37,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 34.4,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     7
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 37,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.3,
+     "image_note": "37\ubc88 \ubd09\ud22c\uac00 7\ubc88 \uc0c1\uc790 \uc704\uc5d0 \ube44\uc2a4\ub4ec\ud788 \ub193\uc5ec \uc788\uace0 \uc717\uba74\uc774 \uc644\uc804\ud788 \uc5f4\ub824 \uc788\uc74c.",
+     "reason": "\uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uace0 \uc717\uba74 \ud761\ucc29 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558 \uc5c6\uc774 \uc9d1\ud614\uc73c\ubbc0\ub85c \ud55c \ubc88 \ub354 \uc2dc\ub3c4\ud568."
+    },
+    "ok": true,
+    "t": 37.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 37,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t017.jpg",
+  "cost_usd": 0.09983639999999999,
+  "turns": 11,
+  "is_error": false,
+  "result": "I chose item 37, the bag on top of box 7, with a top grasp at the face centre and the base at y = -2.3. The grasp was accepted and runs after this turn.\n\n- **Why 37:** nothing rests on it, and the physics preview picked it with nothing falling or shifting. It has already failed to grip once, and rea",
+  "tok_out": 1306,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 7.5
+  }
+ },
+ {
+  "t": 18,
+  "latency_s": 36.7,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.2,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 20,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.6,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     15,
+     19
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 4.2,
+    "pad_coverage": 0.39
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 7,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.5,
+    "pad_coverage": 0.88,
+    "sweep_collisions": [
+     3,
+     "container_wall"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 7,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.9,
+    "pad_coverage": 0.88,
+    "sweep_collisions": [
+     3,
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 5.3,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 20.8,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 7,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 31.4,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 7,
+     "face": "front",
+     "du": 0.08,
+     "dv": 0.06
+    },
+    "ok": false,
+    "t": 31.4,
+    "pad_coverage": 0.61,
+    "sweep_collisions": [
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 7,
+     "face": "top",
+     "base_y": -2.3,
+     "image_note": "7\ubc88 \uc0c1\uc790\ub294 \uc67c\ucabd 3\ubc88 \uc704\uc5d0 \ub193\uc5ec \uc788\uace0 \uc717\uba74\uc774 \ube44\uc5b4 \uc788\uc73c\uba70, \ub4a4\uc5d0 39\ubc88 \uc6d0\ud1b5\uc774 \uc788\ub2e4.",
+     "reason": "\uc717\uba74 \ud761\ucc29 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc \uc5c6\uc774 \uc9d1\ud614\uace0, 30\ubc88 \uc6d0\ud1b5\uc740 \ud761\ucc29\uc5d0 \uc2e4\ud328\ud588\uae30 \ub54c\ubb38\uc774\ub2e4."
+    },
+    "ok": true,
+    "t": 34.0
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 7,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t018.jpg",
+  "cost_usd": 0.0975318,
+  "turns": 12,
+  "is_error": false,
+  "result": "I chose box 7 (front left, sitting on box 3) with a top grasp and the base at y = -2.3. The command was accepted and runs now that this turn has ended.\n\n- **Why this one:** the physics preview showed it picked cleanly, with nothing falling or being disturbed. Nothing rests on it.\n- **Tube 30:** it p",
+  "tok_out": 1218,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 7.0
+  }
+ },
+ {
+  "t": 19,
+  "latency_s": 10.3,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.6
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.1,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 3.8,
+    "pad_coverage": 0.39
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 3,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 4.2,
+    "pad_coverage": 0.88
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 20,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.3,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     15,
+     19
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 3,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.3,
+     "image_note": "3\ubc88 \uc0c1\uc790\ub294 \uc67c\ucabd \ubc14\ub2e5\uc5d0 \ud640\ub85c \ud3c9\ud3c9\ud558\uac8c \ub193\uc5ec \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\ud328\ub4dc \uc811\ucd09\ub960 0.88\ub85c \ucda9\ub3cc \uc5c6\uc774 \uc717\uba74\uc744 \uc7a1\uc744 \uc218 \uc788\uace0 \ub2e4\ub978 \ubb3c\uac74\uc744 \ub5a8\uc5b4\ub728\ub9b4 \uc704\ud5d8\uc774 \uc5c6\ub2e4."
+    },
+    "ok": true,
+    "t": 7.3
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 3,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t019.jpg",
+  "cost_usd": 0.07713600000000001,
+  "turns": 7,
+  "is_error": false,
+  "result": "I committed a top grasp on box 3, the flat carton lying alone on the left side of the floor. It runs now that this turn is over.\n\n- **Why this one:** the check passed with 0.88 pad coverage, no sweep collisions and nothing resting on it, so I don't expect anything to fall. I skipped the physics prev",
+  "tok_out": 889,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 7.2
+  }
+ },
+ {
+  "t": 20,
+  "latency_s": 54.0,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.6
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 19.2,
+    "result": "picked",
+    "would_fall": [
+     28
+    ],
+    "would_disturb": [
+     28
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 19.3,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 19.4,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     15
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 19.7,
+    "pad_coverage": 0.39
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 19.8,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 21.7,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 21.8,
+    "pad_coverage": 0.31,
+    "sweep_collisions": [
+     10,
+     19,
+     20
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 39,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 22.4,
+    "pad_coverage": 0.27,
+    "sweep_collisions": [
+     "container_wall"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "du": -0.08
+    },
+    "ok": false,
+    "t": 23.0,
+    "pad_coverage": 0.35,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front",
+     "du": -0.08
+    },
+    "ok": false,
+    "t": 23.3,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10,
+     16
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front",
+     "du": -0.09,
+     "dv": 0.07
+    },
+    "ok": false,
+    "t": 26.9,
+    "pad_coverage": 0.33,
+    "sweep_collisions": [
+     10,
+     19
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 39,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 37.3,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "du": -0.05,
+     "dv": -0.15
+    },
+    "ok": false,
+    "t": 37.4,
+    "pad_coverage": 0.37,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "du": -0.05,
+     "dv": 0.15
+    },
+    "ok": false,
+    "t": 37.5,
+    "pad_coverage": 0.37,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "front",
+     "dv": 0.07,
+     "du": -0.07
+    },
+    "ok": true,
+    "t": 48.2,
+    "result": "no_grip"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 39,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.3,
+     "image_note": "39\ubc88 \ud29c\ube0c\ub294 \uc67c\ucabd \ubcbd\uc5d0 \ud63c\uc790 \uae30\ub300\uc5b4 \uc788\uace0 \uc8fc\ubcc0\uc5d0 \ub2e4\ub978 \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc \uc5c6\uc774 \uc9d1\ud614\uace0, 30\ubc88\uc744 \uba3c\uc800 \uc9d1\uc73c\uba74 28\ubc88\uc774 \ub5a8\uc5b4\uc9c8 \uac83\uc73c\ub85c \uc608\uce21\ub418\uc5c8\uae30 \ub54c\ubb38\uc774\ub2e4."
+    },
+    "ok": true,
+    "t": 51.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 39,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t020.jpg",
+  "cost_usd": 0.1330438,
+  "turns": 18,
+  "is_error": false,
+  "result": "I chose item 39, the tube leaning alone against the left wall, with a front grasp from base y = -2.3. The grasp was accepted and runs after this turn.\n\n- **Why 39:** the preview showed it being picked with nothing falling or shifting. Real suction grip on a tube is still uncertain.\n- **Why not 30:**",
+  "tok_out": 2157,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 6.7
+  }
+ },
+ {
+  "t": 21,
+  "latency_s": 45.7,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.1,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 17.3,
+    "result": "picked",
+    "would_fall": [
+     28
+    ],
+    "would_disturb": [
+     28
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 17.4,
+    "pad_coverage": 0.18,
+    "sweep_collisions": [
+     15,
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 17.5,
+    "pad_coverage": 0.47,
+    "sweep_collisions": [
+     15
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 19.2,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front",
+     "du": -0.06,
+     "dv": 0
+    },
+    "ok": false,
+    "t": 20.0,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10,
+     16
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "dv": 0.06
+    },
+    "ok": false,
+    "t": 20.6,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "dv": -0.06
+    },
+    "ok": false,
+    "t": 21.2,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top",
+     "base_y": -2.3
+    },
+    "ok": false,
+    "t": 21.7,
+    "pad_coverage": 0.39,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "pre"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "du": -0.06
+    },
+    "ok": false,
+    "t": 23.9,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "du": 0.06
+    },
+    "ok": false,
+    "t": 24.4,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "dv": -0.2
+    },
+    "ok": false,
+    "t": 25.0,
+    "pad_coverage": 0.35,
+    "sweep_collisions": [
+     30
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "front",
+     "du": -0.09,
+     "dv": 0.08
+    },
+    "ok": false,
+    "t": 25.8,
+    "pad_coverage": 0.31,
+    "sweep_collisions": [
+     10,
+     19
+    ],
+    "items_resting_on_it": [
+     19
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top",
+     "du": 0.06,
+     "base_y": -1.8
+    },
+    "ok": true,
+    "t": 40.5,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 30,
+     "face": "top",
+     "du": -0.06,
+     "base_y": -1.8
+    },
+    "ok": false,
+    "t": 40.5,
+    "pad_coverage": 0.37,
+    "sweep_collisions": [
+     20
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 30,
+     "face": "top",
+     "du": 0.06,
+     "base_y": -1.8,
+     "image_note": "30\ubc88 \ud29c\ube0c\uac00 15\ubc88 \uc0c1\uc790 \ub9e8 \uc704\uc5d0 \ube44\uc2a4\ub4ec\ud788 \uc5b9\ud600 \uc788\uace0 \uadf8 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc74c.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\uc640 \ud754\ub4e4\ub9bc\uc774 \uc5c6\uace0, 20\ubc88 \uc0c1\uc790 \uc0c1\uba74 \uc811\uadfc\uc744 \ub9c9\ub294 \ud29c\ube0c\ub97c \uba3c\uc800 \uce58\uc6b0\uae30 \uc704\ud568."
+    },
+    "ok": true,
+    "t": 43.2
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 30,
+   "face": "top",
+   "du": 0.06,
+   "dv": 0.0,
+   "base_y": -1.8
+  },
+  "image": "t021.jpg",
+  "cost_usd": 0.1310186,
+  "turns": 18,
+  "is_error": false,
+  "result": "I committed a top grasp on item 30, the tube lying tilted on top of box 15, with the pad shifted 6 cm and the base at y = -1.8. It runs now that this turn is ending.\n\n- **Why this one:** the physics preview showed nothing falling or moving. The same grasp at the face centre would have dropped box 28",
+  "tok_out": 2082,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 9.4
+  }
+ },
+ {
+  "t": 22,
+  "latency_s": 58.5,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 20,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 15.9,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 15,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 29.2,
+    "result": "picked",
+    "would_disturb": [
+     6,
+     12
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 15,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 41.2,
+    "result": "picked",
+    "would_disturb": [
+     6,
+     12
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 53.4,
+    "result": "picked"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 20,
+     "face": "top",
+     "base_y": -2.3,
+     "image_note": "20\ubc88 \uc0c1\uc790\uac00 19\ubc88 \uc704 \ub354\ubbf8 \ub9e8 \uc704\uc5d0 \ub193\uc5ec \uc788\uace0 \uadf8 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc74c.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc \uc5c6\uc774 \uc9d1\ud788\ubbc0\ub85c \uc881\uc740 \ub354\ubbf8\ub97c \uc704\uc5d0\uc11c\ubd80\ud130 \uc548\uc804\ud558\uac8c \uc904\uc774\uae30 \uc704\ud568."
+    },
+    "ok": true,
+    "t": 55.9
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 20,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t022.jpg",
+  "cost_usd": 0.0680338,
+  "turns": 7,
+  "is_error": false,
+  "result": "I chose item 20, the small long box on top of the narrow centre stack, with a top grasp from base y = -2.3. The grasp was accepted and runs now that this turn is over.\n\n- **Why this one:** nothing rests on it, and the physics preview showed nothing falling or shifting. Taking it first also frees ite",
+  "tok_out": 764,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 9.9
+  }
+ },
+ {
+  "t": 23,
+  "latency_s": 25.7,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.6
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 15,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.0,
+    "pad_coverage": 0.88
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 19,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.3,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     15
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 15,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 20.4,
+    "result": "picked",
+    "would_disturb": [
+     2,
+     6,
+     12,
+     19
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 19,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 20.5,
+    "pad_coverage": 0.59,
+    "sweep_collisions": [
+     15
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 15,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "15\ubc88 \uc0c1\uc790\uac00 \uc624\ub978\ucabd \ub354\ubbf8 \ub9e8 \uc704\uc5d0 \uc788\uace0 \uadf8 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558 \uc5c6\uc774 \uc9d1\ud614\uace0, 19\ubc88 \uc0c1\ub2e8 \uc811\uadfc\uc744 \ub9c9\ub294 \uc0c1\uc790\ub77c \uba3c\uc800 \uce58\uc6b4\ub2e4."
+    },
+    "ok": true,
+    "t": 23.2
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 15,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t023.jpg",
+  "cost_usd": 0.0685776,
+  "turns": 7,
+  "is_error": false,
+  "result": "I committed a front grasp on item 15, the box on top of the right-hand stack; it runs now that this turn is ending.\n\n- **Why this one:** nothing rests on it, and its pad coverage is 0.88. It also blocks the top grasp on item 19, so removing it should open that pick next.\n- **Preview result:** the ph",
+  "tok_out": 769,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 12.3
+  }
+ },
+ {
+  "t": 24,
+  "latency_s": 21.7,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.5
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 19,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 3.2,
+    "pad_coverage": 0.59
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 19,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 15.7,
+    "result": "picked"
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 28,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 16.0,
+    "pad_coverage": 0.51
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 19,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.3,
+     "image_note": "19\ubc88 \uc0c1\uc790\uac00 10\ubc88 \uc0c1\uc790 \ub9e8 \uc704\uc5d0 \ud3c9\ud3c9\ud558\uac8c \ub193\uc5ec \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uc74c.",
+     "reason": "\uac00\uc7a5 \uc704\uc758 \uac00\ubcbc\uc6b4 \uc0c1\uc790\ub97c \uc717\uba74\uc73c\ub85c \uc9d1\uc73c\uba74 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc\uc774 \uc5c6\uc5b4 \uba3c\uc800 \uc81c\uac70\ud568."
+    },
+    "ok": true,
+    "t": 18.7
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 19,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t024.jpg",
+  "cost_usd": 0.064624,
+  "turns": 6,
+  "is_error": false,
+  "result": "I chose a top grasp on item 19, and the cell accepted it; it runs once this turn ends. Item 19 is the light 0.9 kg box on top of item 10.\n\n- **Checks:** the arm can reach it from base y = -2.3 with no sweep collisions, and the pad covers 59% of the face.\n- **Physics preview:** the box was picked, an",
+  "tok_out": 758,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 8.9
+  }
+ },
+ {
+  "t": 25,
+  "latency_s": 31.0,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.2,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 10,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 15.2,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 16,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 15.3,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10,
+     12
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 28,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 25.3,
+    "result": "picked"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 28,
+     "face": "top",
+     "base_y": -2.3,
+     "image_note": "28\ubc88 \uc0c1\uc790\ub294 \uc67c\ucabd \ubc14\ub2e5\uc5d0 \ud640\ub85c \ub5a8\uc5b4\uc838 \uc788\uace0 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\uc717\uba74 \ud30c\uc9c0\uac00 \uac80\uc0ac\ub97c \ud1b5\uacfc\ud588\uace0 \uc2dc\ubbac\ub808\uc774\uc158\uc5d0\uc11c \ub099\ud558\ub098 \uc8fc\ubcc0 \ud754\ub4e4\ub9bc\uc774 \uc5c6\uc5b4 \uac00\uc7a5 \uc548\uc804\ud558\ub2e4."
+    },
+    "ok": true,
+    "t": 28.4
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 28,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t025.jpg",
+  "cost_usd": 0.0673372,
+  "turns": 7,
+  "is_error": false,
+  "result": "I committed a top grasp on item 28, the carton standing alone on the floor at the left. It runs once this turn ends.\n\n- **Why 28:** nothing rests on it or leans against it. The physics preview showed it picked with nothing falling or shifting.\n- **Good next candidate:** item 10 (front grasp) also pr",
+  "tok_out": 842,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 7.4
+  }
+ },
+ {
+  "t": 26,
+  "latency_s": 32.7,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.7
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 15.7,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 15.7,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 10,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 27.1,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 16,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 27.2,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     10,
+     12
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 10,
+     "face": "front",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "10\ubc88 \uc0c1\uc790\ub294 5\ubc88 \uc704\uc5d0 \ub611\ubc14\ub85c \uc11c \uc788\uace0 \uc55e\uba74\uc774 \ud2b8\uc5ec \uc788\uc73c\uba70 \uc704\uc5d0 \ub193\uc778 \ubb3c\uac74\uc774 \uc5c6\ub2e4.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc \uc5c6\uc774 \uc9d1\ud614\uace0, \uce58\uc6b0\uba74 16\ubc88\uacfc 12\ubc88\uc5d0 \uc811\uadfc\ud558\uae30 \uc26c\uc6cc\uc9c4\ub2e4."
+    },
+    "ok": true,
+    "t": 29.8
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 10,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t026.jpg",
+  "cost_usd": 0.06548,
+  "turns": 7,
+  "is_error": false,
+  "result": "I chose a front grasp on box 10 with the base at y = -2.8, and the cell accepted it; it runs once this turn ends.\n\n- **Why box 10:** it stands upright on box 5 with a clear front face and nothing on top. The physics preview showed it picked with nothing falling or shifting.\n- **What it opens up:** b",
+  "tok_out": 832,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 8.6
+  }
+ },
+ {
+  "t": 27,
+  "latency_s": 77.2,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.5
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.0,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 18.3,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 16,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 18.4,
+    "pad_coverage": 0.35,
+    "sweep_collisions": [
+     12
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front",
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 20.3,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front",
+     "dv": 0.09
+    },
+    "ok": true,
+    "t": 28.5,
+    "result": "picked",
+    "would_fall": [
+     6
+    ],
+    "would_disturb": [
+     6
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top",
+     "dv": -0.04
+    },
+    "ok": true,
+    "t": 43.1,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 16,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 43.1,
+    "pad_coverage": 0.14,
+    "sweep_collisions": [
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 45.2,
+    "pad_coverage": 0.43,
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 16,
+     "face": "front",
+     "dv": 0.07
+    },
+    "ok": false,
+    "t": 45.5,
+    "pad_coverage": 0.12,
+    "sweep_collisions": [
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 16,
+     "face": "top",
+     "du": -0.1
+    },
+    "ok": false,
+    "t": 46.1,
+    "pad_coverage": 0.29,
+    "sweep_collisions": [
+     12
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 16,
+     "face": "top",
+     "du": 0.1
+    },
+    "ok": true,
+    "t": 60.9,
+    "result": "picked",
+    "would_disturb": [
+     2,
+     6,
+     12
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top",
+     "base_y": -2.3
+    },
+    "ok": false,
+    "t": 61.0,
+    "pad_coverage": 0.88,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "pre"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 6,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 71.6,
+    "result": "picked",
+    "would_fall": [
+     12
+    ],
+    "would_disturb": [
+     12
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 16,
+     "face": "top",
+     "du": 0.1,
+     "base_y": -2.3,
+     "image_note": "\ud29c\ube0c 16\uc774 \uc0c1\uc790 8 \uc704\uc5d0 \ube44\uc2a4\ub4ec\ud788 \ub193\uc5ec \uc788\uace0 \uadf8 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\uc73c\uba70, \uc624\ub978\ucabd\uc5d0 \uae30\uc6b8\uc5b4\uc9c4 6\u00b712\ubc88 \uc0c1\uc790\uac00 \uc788\uc74c.",
+     "reason": "\ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \ub099\ud558 \uc5c6\uc774 \uc9d1\ud614\uace0 8\ubc88\uacfc 4\ubc88 \uc0c1\uc790\ub97c \uaebc\ub0bc \uae38\uc774 \uc5f4\ub9ac\uae30 \ub54c\ubb38."
+    },
+    "ok": true,
+    "t": 74.6
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 16,
+   "face": "top",
+   "du": 0.1,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t027.jpg",
+  "cost_usd": 0.1056148,
+  "turns": 16,
+  "is_error": false,
+  "result": "I'm picking tube 16 off the top of box 8 with a top grasp. The preview showed it lifting cleanly with nothing falling, though items 2, 6 and 12 may shift slightly. The grasp was accepted and runs once this turn ends, so I'm stopping here. With the tube gone, nothing will be resting on box 8, and box",
+  "tok_out": 1683,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 9.0
+  }
+ },
+ {
+  "t": 28,
+  "latency_s": 148.6,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.5
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 2.8,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 15.9,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 16.0,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front",
+     "dv": 0.06
+    },
+    "ok": true,
+    "t": 28.1,
+    "result": "picked",
+    "would_fall": [
+     6
+    ],
+    "would_disturb": [
+     6
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front",
+     "dv": 0.09
+    },
+    "ok": true,
+    "t": 38.7,
+    "result": "picked",
+    "would_fall": [
+     6
+    ],
+    "would_disturb": [
+     6
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.06
+    },
+    "ok": false,
+    "t": 38.9,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 39.2,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": 0,
+     "dv": 0.06
+    },
+    "ok": false,
+    "t": 41.5,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": 0,
+     "dv": 0.09
+    },
+    "ok": false,
+    "t": 42.2,
+    "pad_coverage": 0.35,
+    "sweep_collisions": [
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": -0.12
+    },
+    "ok": false,
+    "t": 43.0,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front",
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 43.6,
+    "pad_coverage": 0.37,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18",
+     "26"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top",
+     "dv": -0.05
+    },
+    "ok": true,
+    "t": 56.7,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top",
+     "du": -0.05
+    },
+    "ok": true,
+    "t": 69.1,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 6,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 80.0,
+    "result": "picked",
+    "would_fall": [
+     12
+    ],
+    "would_disturb": [
+     12
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.03,
+     "dv": 0.06,
+     "base_y": -2.8
+    },
+    "ok": false,
+    "t": 82.7,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.09,
+     "base_y": -2.3
+    },
+    "ok": false,
+    "t": 83.7,
+    "pad_coverage": 0.33,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.09,
+     "base_y": -2.8
+    },
+    "ok": false,
+    "t": 84.6,
+    "pad_coverage": 0.33,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front",
+     "dv": 0.1,
+     "base_y": -2.8
+    },
+    "ok": false,
+    "t": 85.3,
+    "pad_coverage": 0.31,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18",
+     "26"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 85.7,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     6,
+     8,
+     12
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front",
+     "du": -0.08,
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 86.5,
+    "pad_coverage": 0.61,
+    "sweep_collisions": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front",
+     "du": 0.06,
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 87.1,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.01,
+     "dv": 0.07
+    },
+    "ok": false,
+    "t": 90.3,
+    "pad_coverage": 0.41,
+    "sweep_collisions": [
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.02,
+     "dv": 0.07
+    },
+    "ok": false,
+    "t": 90.9,
+    "pad_coverage": 0.41,
+    "sweep_collisions": [
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.02,
+     "dv": 0.1
+    },
+    "ok": false,
+    "t": 91.6,
+    "pad_coverage": 0.33,
+    "sweep_collisions": [
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": 0.1
+    },
+    "ok": false,
+    "t": 92.5,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top",
+     "dv": 0.05
+    },
+    "ok": true,
+    "t": 105.8,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top",
+     "base_y": -2.3
+    },
+    "ok": false,
+    "t": 105.9,
+    "pad_coverage": 0.88,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "pre"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "front",
+     "dv": 0.12
+    },
+    "ok": true,
+    "t": 116.4,
+    "result": "picked",
+    "would_fall": [
+     6
+    ],
+    "would_disturb": [
+     6
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.025,
+     "dv": 0.06
+    },
+    "ok": false,
+    "t": 120.2,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.025,
+     "dv": 0.1
+    },
+    "ok": false,
+    "t": 120.9,
+    "pad_coverage": 0.33,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.08,
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 121.7,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 12,
+     "face": "top",
+     "du": 0.06
+    },
+    "ok": true,
+    "t": 134.8,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 6,
+     "face": "front",
+     "dv": -0.08
+    },
+    "ok": true,
+    "t": 143.1,
+    "result": "picked",
+    "would_fall": [
+     12
+    ],
+    "would_disturb": [
+     2,
+     12
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 2,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 143.1,
+    "pad_coverage": 0.22,
+    "sweep_collisions": [
+     "floor"
+    ],
+    "items_resting_on_it": [
+     6
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 4,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 143.2,
+    "pad_coverage": 0.31,
+    "sweep_collisions": [
+     5,
+     "floor"
+    ],
+    "items_resting_on_it": [
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "hand_off",
+    "args": {
+     "item": 12,
+     "image_note": "12\ubc88\uc774 \ub4a4\ub85c \uae30\uc6b4 6\ubc88 \uc0c1\uc790 \uc704\uc5d0 \ud568\uaed8 \uae30\uc6b8\uc5b4 \uc5b9\ud600 \uc788\uc74c.",
+     "reason": "\uc815\uba74 \ud30c\uc9c0\ub294 6\ubc88\uc744 \ub5a8\uc5b4\ub728\ub9ac\uace0 \uc717\uba74 \ud30c\uc9c0\ub294 \ud761\ucc29\uc5d0 \uc2e4\ud328\ud558\uba70, \ub2e4\ub978 \uc0c1\uc790\ub3c4 \ud1b5\uacfc\ud558\ub294 \uc548\uc804\ud55c \ud30c\uc9c0\uac00 \uc5c6\uc5b4 12\ubc88\ub9cc \uc0ac\ub78c\uc5d0\uac8c \ub9e1\uae40."
+    },
+    "ok": true,
+    "t": 145.9
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 12,
+   "reason": "\uc815\uba74 \ud30c\uc9c0\ub294 6\ubc88\uc744 \ub5a8\uc5b4\ub728\ub9ac\uace0 \uc717\uba74 \ud30c\uc9c0\ub294 \ud761\ucc29\uc5d0 \uc2e4\ud328\ud558\uba70, \ub2e4\ub978 \uc0c1\uc790\ub3c4 \ud1b5\uacfc\ud558\ub294 \uc548\uc804\ud55c \ud30c\uc9c0\uac00 \uc5c6\uc5b4 12\ubc88\ub9cc \uc0ac\ub78c\uc5d0\uac8c \ub9e1\uae40."
+  },
+  "image": "t028.jpg",
+  "cost_usd": 0.2346784,
+  "turns": 38,
+  "is_error": false,
+  "result": "I handed off item 12, the carton leaning on top of item 6, to a person. This costs one hand-off, and nothing should fall.\n\n- **Item 12:** every front grasp that passed would have pulled item 6 down in the preview. Every top grasp that passed the checks failed to grip.\n- **Item 6:** pulling it first ",
+  "tok_out": 4737
+ },
+ {
+  "t": 29,
+  "latency_s": 51.2,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.6
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 2.9,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.5,
+    "pad_coverage": 0.59,
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 6,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 3.8,
+    "pad_coverage": 1.0
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 6,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 4.2,
+    "pad_coverage": 0.88
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 6,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 16.5,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 6,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 29.3,
+    "result": "no_grip",
+    "would_disturb": [
+     2
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "dv": 0.08
+    },
+    "ok": false,
+    "t": 31.2,
+    "pad_coverage": 0.39,
+    "sweep_collisions": [
+     5
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.06
+    },
+    "ok": false,
+    "t": 31.9,
+    "pad_coverage": 0.41,
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "du": -0.12
+    },
+    "ok": false,
+    "t": 32.6,
+    "pad_coverage": 0.51,
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "du": 0.12
+    },
+    "ok": true,
+    "t": 33.2,
+    "pad_coverage": 0.51
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 6,
+     "face": "front",
+     "dv": 0.08
+    },
+    "ok": true,
+    "t": 44.7,
+    "result": "picked",
+    "would_disturb": [
+     2
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 44.9,
+    "pad_coverage": 0.43,
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 44.9,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     6,
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 6,
+     "face": "front",
+     "du": 0,
+     "dv": 0.08,
+     "base_y": -2.8,
+     "image_note": "6\ubc88 \uc0c1\uc790\uac00 2\ubc88 \ubd09\ud22c \ub4a4\ucabd\uc5d0 \uac78\uccd0 \ub4a4\ub85c \uae30\uc6b8\uc5b4\uc838 \uc788\uace0 \uc55e\uba74\uc740 \uc644\uc804\ud788 \ub4dc\ub7ec\ub098 \uc788\uc74c.",
+     "reason": "\uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uace0 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c \uc55e\uba74 \uc0c1\ub2e8 \ud761\ucc29\uc73c\ub85c \ub099\ud558 \uc5c6\uc774 \uc9d1\ud614\uc73c\uba70, \uc774\ud6c4 2\ubc88\uacfc 5\ubc88 \uc811\uadfc\uc774 \uc26c\uc6cc\uc9d0."
+    },
+    "ok": true,
+    "t": 48.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 6,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.08,
+   "base_y": -2.8
+  },
+  "image": "t029.jpg",
+  "cost_usd": 0.104388,
+  "turns": 16,
+  "is_error": false,
+  "result": "I'm taking item 6 this turn, the tilted box leaning back over bag 2. The grasp is on its front face, 8 cm above centre, with the base at y = -2.8.\n\n- **Why this grasp:** nothing rests on item 6. In the physics preview it was picked with nothing falling and only bag 2 shifting slightly. Gripping at t",
+  "tok_out": 1774,
+  "outcome": {
+   "result": "no_grip",
+   "fell": [],
+   "motion_s": 8.1
+  }
+ },
+ {
+  "t": 30,
+  "latency_s": 28.2,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.5
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 2.9,
+    "pad_coverage": 0.59,
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.3,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.8,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.0,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 7.9,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": 0.05,
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 8.4,
+    "pad_coverage": 0.41,
+    "sweep_collisions": [
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": -0.12
+    },
+    "ok": false,
+    "t": 9.2,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 9.6,
+    "pad_coverage": 0.43,
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 6,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 18.0,
+    "result": "picked",
+    "would_disturb": [
+     2
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.05,
+     "base_y": -2.8
+    },
+    "ok": false,
+    "t": 20.2,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.04,
+     "dv": 0.08,
+     "base_y": -2.5
+    },
+    "ok": false,
+    "t": 21.0,
+    "pad_coverage": 0.39,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": 0.12
+    },
+    "ok": false,
+    "t": 21.8,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 6,
+     "face": "front"
+    },
+    "ok": true,
+    "t": 22.1,
+    "pad_coverage": 1.0
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 6,
+     "face": "front",
+     "base_y": -2.8,
+     "image_note": "6\ubc88 \uc0c1\uc790\uac00 2\ubc88 \ubd09\ud22c \uc704\uc5d0 \ub4a4\ub85c \uae30\uc6b8\uc5b4 \uc788\uace0 \uc55e\uba74\uc774 \uc644\uc804\ud788 \ub4dc\ub7ec\ub098 \uc788\uc74c",
+     "reason": "\ud328\ub4dc \uc811\ucd09\ub960 100%\uc774\uace0 \uc2dc\ubbac\ub808\uc774\uc158\uc5d0\uc11c \ub099\ud558 \uc5c6\uc774 \uc9d1\ud600, 2\ubc88\uc744 \uaebc\ub0b4\uae30 \uc804\uc5d0 \uc704\uc758 6\ubc88\uc744 \uba3c\uc800 \uc81c\uac70\ud568"
+    },
+    "ok": true,
+    "t": 25.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 6,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t030.jpg",
+  "cost_usd": 0.11599840000000002,
+  "turns": 16,
+  "is_error": false,
+  "result": "I committed a front grasp on item 6, the box leaning back on bag 2. The robot runs it now that my turn is ending.\n\n- **Why item 6:** the pad sits fully on its face, and the physics preview showed it picked with nothing falling. Bag 2 may shift slightly. Taking 6 first also clears the way to bag 2.\n-",
+  "tok_out": 2065,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 5.9
+  }
+ },
+ {
+  "t": 31,
+  "latency_s": 11.0,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.5
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.1,
+    "pad_coverage": 0.59,
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.4,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 2,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 3.9,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 4.4,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 4.6,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 2,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "2\ubc88 \ubd09\ud22c\uac00 \ubb38 \ucabd \ubc14\ub2e5\uc5d0 \ud640\ub85c \ud3c9\ud3c9\ud558\uac8c \ub193\uc5ec \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uc74c.",
+     "reason": "\uc717\uba74 \ud761\ucc29\uc774 IK\uc640 \ucda9\ub3cc \uac80\uc0ac\ub97c \ud1b5\uacfc\ud588\uace0 \uc8fc\ubcc0 \ubb3c\uac74\uc744 \uac74\ub4dc\ub9ac\uc9c0 \uc54a\uc544 \uba3c\uc800 \uc9d1\uc74c."
+    },
+    "ok": true,
+    "t": 7.6
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 2,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t031.jpg",
+  "cost_usd": 0.0660178,
+  "turns": 8,
+  "is_error": false,
+  "result": "I chose a top grasp on bag 2, and the cell accepted it; it runs now that this turn is over.\n\n- **Why bag 2:** it lies flat and alone on the floor near the door, with nothing resting on it. The grasp passed the kinematics and collision checks with 71% pad coverage. I did not run the physics preview o",
+  "tok_out": 962,
+  "outcome": {
+   "result": "grip_lost",
+   "fell": [],
+   "motion_s": 7.2
+  }
+ },
+ {
+  "t": 32,
+  "latency_s": 86.3,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.5
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 2.9,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.2,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.7,
+    "pad_coverage": 0.59,
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 8,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.9,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     4,
+     5
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.05
+    },
+    "ok": false,
+    "t": 7.2,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 7.6,
+    "pad_coverage": 0.43,
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": -0.12
+    },
+    "ok": false,
+    "t": 8.3,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 2,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 18.4,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.05,
+     "base_y": -2.8
+    },
+    "ok": false,
+    "t": 20.5,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.03,
+     "dv": 0.04,
+     "base_y": -2.5
+    },
+    "ok": false,
+    "t": 21.3,
+    "pad_coverage": 0.41,
+    "sweep_collisions": [
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front",
+     "dv": 0.05,
+     "base_y": -2.8
+    },
+    "ok": false,
+    "t": 22.1,
+    "pad_coverage": 0.37,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18",
+     "26"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front",
+     "dv": 0.05,
+     "base_y": -2.5
+    },
+    "ok": false,
+    "t": 22.8,
+    "pad_coverage": 0.37,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18",
+     "26"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": 0.12
+    },
+    "ok": false,
+    "t": 23.5,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 2,
+     "face": "top",
+     "dv": 0.04
+    },
+    "ok": true,
+    "t": 33.6,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.04,
+     "base_y": -2.5
+    },
+    "ok": false,
+    "t": 35.6,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.05,
+     "dv": 0.04,
+     "base_y": -2.3
+    },
+    "ok": false,
+    "t": 36.5,
+    "pad_coverage": 0.41,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": [
+     "18"
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "front",
+     "du": -0.04,
+     "dv": 0.03,
+     "base_y": -2.8
+    },
+    "ok": false,
+    "t": 37.4,
+    "pad_coverage": 0.45,
+    "sweep_collisions": [
+     4,
+     5
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "front",
+     "du": -0.03,
+     "dv": 0
+    },
+    "ok": false,
+    "t": 38.2,
+    "pad_coverage": 0.29,
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "top",
+     "dv": 0.12
+    },
+    "ok": false,
+    "t": 38.6,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "top",
+     "du": 0.06,
+     "dv": 0.12
+    },
+    "ok": false,
+    "t": 41.6,
+    "pad_coverage": 0.43,
+    "sweep_collisions": [
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "top",
+     "du": 0.04,
+     "dv": 0.18
+    },
+    "ok": false,
+    "t": 42.3,
+    "pad_coverage": 0.24,
+    "sweep_collisions": [
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": 0.2
+    },
+    "ok": false,
+    "t": 43.1,
+    "pad_coverage": 0.49,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "stage",
+     "out"
+    ],
+    "arm_hits": null
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": 0.15,
+     "base_y": -2.5
+    },
+    "ok": true,
+    "t": 55.2,
+    "result": "no_grip"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 4,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 55.2,
+    "pad_coverage": 0.31,
+    "sweep_collisions": [
+     5,
+     "floor"
+    ],
+    "items_resting_on_it": [
+     8
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 2,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 55.3,
+    "pad_coverage": 0.22,
+    "sweep_collisions": [
+     26,
+     "floor"
+    ],
+    "error": "grasp does not pass IK/collision; not previewed"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "base_y": -2.5
+    },
+    "ok": true,
+    "t": 69.1,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "base_y": -2.3
+    },
+    "ok": false,
+    "t": 69.3,
+    "pad_coverage": 0.59,
+    "error": "grasp does not pass IK/collision; not previewed",
+    "failed": [
+     "arm_path"
+    ],
+    "arm_hits": []
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "dv": 0.05,
+     "base_y": -2.5
+    },
+    "ok": true,
+    "t": 80.4,
+    "result": "picked"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 8,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.5,
+     "image_note": "8\ubc88 \uc0c1\uc790\uac00 4\ubc88 \uc704\uc5d0 \uc5b9\ud600 \uc788\uace0 \uc717\uba74\uc774 \ube44\uc5b4 \uc788\uc73c\uba70 5\ubc88\uc774 \ubc14\ub85c \uc624\ub978\ucabd\uc5d0 \ubd99\uc5b4 \uc788\ub2e4.",
+     "reason": "\uc704\uc5d0 \ub193\uc778 8\ubc88\uc744 \uba3c\uc800 \uc717\uba74\uc73c\ub85c \uc9d1\uc73c\uba74 \uc2dc\ubbac\ub808\uc774\uc158\uc5d0\uc11c \ub099\ud558\ub098 \ud754\ub4e4\ub9bc \uc5c6\uc774 \uc131\uacf5\ud558\uace0 4\ubc88\uacfc 5\ubc88 \uc811\uadfc\uc774 \uc5f4\ub9b0\ub2e4."
+    },
+    "ok": true,
+    "t": 83.2
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 8,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.5
+  },
+  "image": "t032.jpg",
+  "cost_usd": 0.2015722,
+  "turns": 31,
+  "is_error": false,
+  "result": "I committed a top grasp on box 8, centred on its face with the base at y = -2.5. The cell accepted it, and it runs now that this turn is ending.\n\n- **Why box 8:** it sits on box 4 with nothing on top of it. The preview showed it picked with nothing falling or shifting. Removing it should also open u",
+  "tok_out": 4008,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 8.6
+  }
+ },
+ {
+  "t": 33,
+  "latency_s": 31.7,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.4
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 5,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 2.9,
+    "pad_coverage": 0.43
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 5,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.3,
+    "pad_coverage": 0.43
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 4,
+     "face": "top"
+    },
+    "ok": false,
+    "t": 3.6,
+    "pad_coverage": 0.71,
+    "sweep_collisions": [
+     5
+    ]
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 2,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 4.0,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 5,
+     "face": "top",
+     "base_y": -2.3
+    },
+    "ok": true,
+    "t": 16.1,
+    "result": "picked"
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 2,
+     "face": "top",
+     "base_y": -2.8
+    },
+    "ok": true,
+    "t": 26.2,
+    "result": "picked"
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 5,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.3,
+     "image_note": "\uc881\uace0 \ub192\uc740 \uc0c1\uc790 5\uac00 \ub0ae\uc740 \uc0c1\uc790 4 \ubc14\ub85c \uc606\uc5d0 \uc11c \uc788\uace0 \uc704\uc5d0\ub294 \uc544\ubb34\uac83\ub3c4 \uc5c6\ub2e4.",
+     "reason": "5\ub97c \uba3c\uc800 \uc704\uc5d0\uc11c \uc9d1\uc73c\uba74 \ub099\ud558 \uc5c6\uc774 \ube60\uc9c0\uace0, 4\uc758 \uc0c1\uba74 \ud30c\uc9c0\ub97c \ub9c9\ub358 \uac04\uc12d\ub3c4 \uc0ac\ub77c\uc9c4\ub2e4."
+    },
+    "ok": true,
+    "t": 28.9
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 5,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t033.jpg",
+  "cost_usd": 0.068695,
+  "turns": 9,
+  "is_error": false,
+  "result": "I committed a top grasp on item 5, the tall narrow box, with the base at y = -2.3. It runs now that this turn is ending.\n\n- **Why item 5:** nothing rests on it, the check passed, and the physics preview showed it picked with nothing falling or shifting. Pad coverage is only 0.43, but the box weighs ",
+  "tok_out": 1047,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 8.1
+  }
+ },
+ {
+  "t": 34,
+  "latency_s": 9.3,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.5
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 4,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 3.0,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 2,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 3.4,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 4,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 3.7,
+    "pad_coverage": 0.31,
+    "sweep_collisions": [
+     "floor"
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 4,
+     "face": "top",
+     "base_y": -2.3,
+     "image_note": "4\ubc88 \uc0c1\uc790\uac00 \ubc14\ub2e5\uc5d0 \ud3c9\ud3c9\ud558\uac8c \ud640\ub85c \ub193\uc5ec \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \ubb3c\uac74\uc774 \uc5c6\uc74c.",
+     "reason": "\uc717\uba74 \ud761\ucc29\uc774 IK\uc640 \ucda9\ub3cc \uac80\uc0ac\ub97c \ud1b5\uacfc\ud588\uace0 \uc8fc\ubcc0\uc5d0 \ubb34\ub108\uc9c8 \ubb3c\uac74\uc774 \uc5c6\uc5b4 \uc548\uc804\ud568."
+    },
+    "ok": true,
+    "t": 6.1
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 4,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "image": "t034.jpg",
+  "cost_usd": 0.0527634,
+  "turns": 6,
+  "is_error": false,
+  "result": "I chose a top grasp on box 4 with the base at y = -2.3, and the cell accepted it; it runs now that this turn has ended.\n\n- **Why box 4:** it sits flat and alone on the floor with nothing resting on it. The top grasp passed the reach and collision checks with 0.71 pad coverage. A front grasp failed b",
+  "tok_out": 715,
+  "outcome": {
+   "result": "picked",
+   "fell": [],
+   "motion_s": 7.2
+  }
+ },
+ {
+  "t": 35,
+  "latency_s": 18.8,
+  "calls": [
+   {
+    "tool": "get_scene",
+    "args": {},
+    "ok": null,
+    "t": 1.3
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 2,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 2.8,
+    "pad_coverage": 0.71
+   },
+   {
+    "tool": "preview_grasp",
+    "args": {
+     "item": 2,
+     "face": "top"
+    },
+    "ok": true,
+    "t": 13.6,
+    "result": "picked"
+   },
+   {
+    "tool": "check_grasp",
+    "args": {
+     "item": 2,
+     "face": "front"
+    },
+    "ok": false,
+    "t": 13.7,
+    "pad_coverage": 0.22,
+    "sweep_collisions": [
+     26,
+     "floor"
+    ]
+   },
+   {
+    "tool": "execute_grasp",
+    "args": {
+     "item": 2,
+     "face": "top",
+     "du": 0,
+     "dv": 0,
+     "base_y": -2.8,
+     "image_note": "\ub0a9\uc791\ud55c \ubd09\ud22c 2\ubc88\ub9cc \uc624\ub978\ucabd \ubcbd \uadfc\ucc98 \ubc14\ub2e5\uc5d0 \ud3c9\ud3c9\ud558\uac8c \ub193\uc5ec \uc788\uace0 \uc704\uc5d0 \uc5b9\ud78c \uac83\uc774 \uc5c6\uc74c.",
+     "reason": "\uc717\uba74 \uc911\uc559 \ud761\ucc29\uc740 \ucee4\ubc84\ub9ac\uc9c0 0.71\ub85c \uac80\uc0ac\ub97c \ud1b5\uacfc\ud588\uace0 \ubbf8\ub9ac\ubcf4\uae30\uc5d0\uc11c\ub3c4 \ub099\ud558 \uc5c6\uc774 \uc9d1\ud614\uc73c\uba70, \uc55e\uba74\uc740 \ucda9\ub3cc\ub85c \ubd88\uac00\ud568."
+    },
+    "ok": true,
+    "t": 16.4
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 2,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "image": "t035.jpg",
+  "cost_usd": 0.052500000000000005,
+  "turns": 6,
+  "is_error": false,
+  "result": "I committed a top grasp on item 2, the flat bag on the floor by the right wall and the last item left in the container. It runs once this turn ends.\n\n- **Top grasp:** it passed the check at base y -2.8 with 0.71 pad coverage and no collisions. The physics preview showed it picked with nothing fallin",
+  "tok_out": 760,
+  "outcome": {
+   "result": "no_grip",
+   "fell": [],
+   "motion_s": 8.4
+  }
+ }
+]
