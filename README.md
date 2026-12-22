@@ -29,23 +29,25 @@ Limits: simulation only, perception uses simulator ground truth (no camera yet),
 
 ## Layout
 
-- `sim/` Isaac Sim scripts (`u1_sim_cl.py` closed-loop sim and replay, `u1_mcp.py` tools, `u1_rule.py`, `u1_walls*.py`) and PowerShell run scripts.
-- `data/` walls, plans, per-run results, LLM tool I/O logs (`agent_io`), summaries.
-- `video/` Remotion 4 project for the KO/EN explainer video (`Main-ko`, `Main-en`).
+- `sim/` Isaac Sim code: `u1_sim_cl.py` (sim, tools, decision loops, replay), `u1_mcp.py` (tools for the LLM), `u1_planners.py` and `u1_rule.py` (rules), `u1_walls*.py` (wall generators), `u1_llm_prompt.py` and `u1_qwen.py` (image-only VLM baseline). `run.ps1` runs every experiment.
+- `sim/analysis/` summary tables from the results. No Isaac Sim needed.
+- `data/` walls, plans, results and summaries. `agent_*_trace.json` holds every decision and tool call.
+- `video/` Remotion 4 project for the KO/EN explainer video, plus the scripts that record its clips.
 - `media/` stills from the video.
 
 ## Running
 
-Requires a local Isaac Sim install (its `python.bat`) and Windows PowerShell.
+Requires a local Isaac Sim install and Windows PowerShell. The LLM runs also need the Codex or Claude Code CLI signed in.
 
 ```powershell
-# replay a logged run and render frames
-& sim\run_vid6.ps1
-# build video data and render
-python sim\_vid_data.py
-cd video; npm ci; .\render4.cmd
+# rule with lift-then-pull on walls 300-304 (no LLM). Header of run.ps1 lists the command behind every result name.
+powershell -File sim\run.ps1 -Agent ikrule -Tag _lift
+# summary table
+$env:U1_SC = 'irregular'; python sim\analysis\u1_summary.py
+# record clips from logged runs, then render the video
+powershell -File video\render_clips.ps1
 ```
 
-Fonts and the rendered sim clips are not committed (see `video/public/README.md`).
-Paths in the scripts are relative to the script folder; set your Isaac Sim path in the `run_*.ps1` files.
-
+Results already in `data/` are skipped: use another `-Tag` or `-Seeds` to run again.
+Pass `-Isaac <path to python.bat>` if Isaac Sim is not in `C:\isaacsim`.
+Fonts and rendered clips are not committed (see `video/public/README.md`).

@@ -13,6 +13,7 @@ import numpy as np
 
 W, H = 2.30, 2.50
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
 
 
 def pick_item(r, sc):
@@ -79,7 +80,7 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=10)
     ap.add_argument("--seed0", type=int, default=200)
     a = ap.parse_args()
-    out = os.path.join(HERE, f"walls_{a.sc}")
+    out = os.path.join(DATA, f"walls_{a.sc}")
     os.makedirs(out, exist_ok=True)
     for s in range(a.seed0, a.seed0 + a.n):
         w = make_wall(s, a.sc)

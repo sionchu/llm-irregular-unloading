@@ -1,0 +1,38 @@
+# One runner for every sim experiment. Runs walls one after another, skips finished ones, waits while another Isaac Sim is open.
+# Results: data\results_<Scene>\<name>_<seed>.json    Log: logs\<name>.log
+#   -Agent ikrule -Retreat ''                                      agent_ikrule            rule
+#   -Agent ikrule -Tag _lift                                       agent_ikrule_lift       rule, lift then pull
+#   -Agent astra  -Tag _v3lift -Prompt v3                          agent_astra_v3lift      LLM
+#   -Agent astra  -Tag _v3prev -Prompt v3 -Preview                 agent_astra_v3prev      LLM + preview
+#   -Agent ruleprev -Preview                                       agent_ruleprev          rule + preview, no LLM
+#   -Agent ruleprev -Preview -PrevK 3 -Tag _k3                     agent_ruleprev_k3       same, at most 3 previews per decision
+#   -Closed stab -Look 3 -Retreat ''                               cl_stab_look3           older front-only heuristics
+#   -Plan rule -Scene '' -Seeds (100..119) -Retreat '' -Grip ''    rule                    open-loop plan from data\plans
+#   -Obs                                                           camera images + tables in data\obs_<Scene>
+param([string]$Agent, [string]$Closed, [string]$Plan, [switch]$Obs, [int]$Look = 0, [string]$Tag = '', [int[]]$Seeds = 300..304,
+      [string]$Scene = 'irregular', [string]$Retreat = 'lift', [string]$Grip = 'A', [string]$Prompt = '', [switch]$Preview, [int]$PrevK = 0,
+      [string]$Isaac = 'C:\isaacsim\python.bat')
+$repo = Split-Path $PSScriptRoot
+$sfx = if ($Scene) { "_$Scene" } else { '' }
+if ($Agent) { $name = "agent_$Agent$Tag"; $a = @('--agent', $Agent) }
+elseif ($Closed) { $name = "cl_$Closed" + $(if ($Look) { "_look$Look" }); $a = @('--closed', $Closed, '--look', $Look) }
+elseif ($Plan) { $name = $Plan }
+elseif ($Obs) { $name = 'obs'; $a = @('--obs') }
+else { throw 'give one of -Agent, -Closed, -Plan, -Obs' }
+New-Item -ItemType Directory -Force "$repo\logs" | Out-Null
+$log = "$repo\logs\$name.log"
+function L($m) { Add-Content $log "$(Get-Date -f s) $m" }
+$e = @{U1_SC = $Scene; U1_GRIP = $Grip; U1_RETREAT = $Retreat; U1_PROMPT = $Prompt; U1_TAG = $Tag; U1_PREVIEW = $(if ($Preview) { '1' } else { '' })
+       U1_RP_K = "$PrevK"; U1_CATCH = ''; PYTHONIOENCODING = 'utf-8'}
+foreach ($k in $e.Keys) { if ($e[$k]) { Set-Item "Env:$k" $e[$k] } else { Remove-Item "Env:$k" -ErrorAction SilentlyContinue } }
+foreach ($s in $Seeds) {
+  $out = if ($Obs) { "$repo\data\obs$sfx\wall_${s}_table.json" } else { "$repo\data\results$sfx\${name}_$s.json" }
+  if (Test-Path $out) { continue }
+  if ($Plan) { $a = @('--plan', "$repo\data\plans$sfx\${Plan}_$s.json") }
+  while (Get-Process kit -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 20 }
+  $t0 = Get-Date
+  L "start $name $s"
+  & $Isaac "$PSScriptRoot\u1_sim_cl.py" --seed $s @a 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
+  L "done $name $s $([int]((Get-Date) - $t0).TotalSeconds)s"
+}
+L "END"

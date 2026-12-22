@@ -10,6 +10,7 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
 SC = os.environ.get("U1_SC", "")
 SFX = f"_{SC}" if SC else ""
 TOL, OVL = 0.04, 0.03
@@ -42,7 +43,7 @@ if __name__ == "__main__":
     ap.add_argument("--noise", action="store_true")
     a = ap.parse_args()
     for s in a.seeds:
-        tab = json.load(open(os.path.join(HERE, "obs" + SFX, f"wall_{s}_table.json")))["boxes"]
+        tab = json.load(open(os.path.join(DATA, "obs" + SFX, f"wall_{s}_table.json")))["boxes"]
         name = "rule"
         if a.noise:
             r = np.random.default_rng(1000 + s)
@@ -52,5 +53,5 @@ if __name__ == "__main__":
         t0 = time.perf_counter()
         seq = plan(tab)
         dt = time.perf_counter() - t0
-        json.dump(dict(method=name, seed=s, sequence=seq, decision_latency_s=dt), open(os.path.join(HERE, "plans" + SFX, f"{name}_{s}.json"), "w"))
+        json.dump(dict(method=name, seed=s, sequence=seq, decision_latency_s=dt), open(os.path.join(DATA, "plans" + SFX, f"{name}_{s}.json"), "w"))
         print(s, name, len(seq), seq[:12], f"{dt * 1000:.2f} ms")

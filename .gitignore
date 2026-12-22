@@ -11,3 +11,7 @@ frames*/
 *.log
 .env
 logs/
+video/clips/
+data/obs*/
+data/agent_io/
+data/results*/agent_replay_*

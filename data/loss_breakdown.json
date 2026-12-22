@@ -231,20 +231,21 @@
    200,
    201,
    202,
-   203
+   203,
+   204
   ],
   "total": {
-   "picked": 139,
-   "no_grip": 16,
-   "fell": 30,
-   "grip_lost": 1
+   "picked": 170,
+   "no_grip": 19,
+   "fell": 34,
+   "grip_lost": 2
   },
   "by_kind": {
    "box": {
-    "picked": 139,
-    "no_grip": 16,
-    "fell": 30,
-    "grip_lost": 1
+    "picked": 170,
+    "no_grip": 19,
+    "fell": 34,
+    "grip_lost": 2
    }
   }
  },
@@ -363,34 +364,361 @@
    }
   }
  },
- "irregular/cl_rule": {
+ "irregular/agent_astra_v3lift": {
   "walls": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "total": {
+   "picked": 341,
+   "fell": 90,
+   "no_grip": 2
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 44,
+    "fell": 17
+   },
+   "box": {
+    "picked": 255,
+    "fell": 44,
+    "no_grip": 1
+   },
+   "cyl_v": {
+    "picked": 20,
+    "fell": 14
+   },
+   "cyl_h": {
+    "picked": 22,
+    "fell": 15,
+    "no_grip": 1
+   }
+  }
+ },
+ "irregular/agent_astra_v3prev": {
+  "walls": [
+   300,
+   301,
+   302,
    303,
    304
   ],
   "total": {
-   "picked": 53,
-   "no_grip": 6,
-   "fell": 22
+   "picked": 175,
+   "fell": 37
   },
   "by_kind": {
+   "bag": {
+    "picked": 22,
+    "fell": 2
+   },
    "box": {
-    "picked": 45,
-    "no_grip": 4,
-    "fell": 15
+    "picked": 130,
+    "fell": 26
    },
    "cyl_v": {
-    "picked": 1,
-    "fell": 3
+    "picked": 14,
+    "fell": 1
    },
    "cyl_h": {
+    "fell": 8,
+    "picked": 9
+   }
+  }
+ },
+ "irregular/agent_ikrule": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "total": {
+   "picked": 219,
+   "fell": 145,
+   "no_grip": 4,
+   "not_attempted": 65
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 27,
+    "fell": 27,
+    "no_grip": 4,
+    "not_attempted": 3
+   },
+   "box": {
+    "picked": 163,
+    "not_attempted": 45,
+    "fell": 92
+   },
+   "cyl_v": {
+    "not_attempted": 7,
+    "picked": 15,
+    "fell": 12
+   },
+   "cyl_h": {
+    "fell": 14,
+    "picked": 14,
+    "not_attempted": 10
+   }
+  }
+ },
+ "irregular/agent_ikrule_lift": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "total": {
+   "picked": 241,
+   "fell": 129,
+   "not_attempted": 62,
+   "no_grip": 1
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 28,
+    "fell": 25,
+    "not_attempted": 8
+   },
+   "box": {
+    "picked": 182,
+    "not_attempted": 39,
+    "fell": 79
+   },
+   "cyl_v": {
+    "not_attempted": 8,
+    "picked": 12,
+    "fell": 14
+   },
+   "cyl_h": {
+    "fell": 11,
+    "picked": 19,
+    "not_attempted": 7,
+    "no_grip": 1
+   }
+  }
+ },
+ "irregular/agent_ikrule_liftnofb": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "total": {
+   "picked": 112,
+   "fell": 62,
+   "not_attempted": 37,
+   "no_grip": 1
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 12,
+    "fell": 7,
+    "not_attempted": 5
+   },
+   "box": {
+    "picked": 91,
+    "not_attempted": 24,
+    "fell": 41
+   },
+   "cyl_v": {
+    "not_attempted": 4,
     "picked": 4,
-    "fell": 2,
+    "fell": 7
+   },
+   "cyl_h": {
+    "fell": 7,
+    "picked": 5,
+    "not_attempted": 4,
+    "no_grip": 1
+   }
+  }
+ },
+ "irregular/agent_ikrule_liftslow": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "total": {
+   "not_attempted": 28,
+   "picked": 112,
+   "fell": 71,
+   "no_grip": 1
+  },
+  "by_kind": {
+   "bag": {
+    "not_attempted": 4,
+    "picked": 11,
+    "fell": 8,
     "no_grip": 1
    },
+   "box": {
+    "picked": 94,
+    "not_attempted": 18,
+    "fell": 44
+   },
+   "cyl_v": {
+    "not_attempted": 4,
+    "fell": 8,
+    "picked": 3
+   },
+   "cyl_h": {
+    "fell": 11,
+    "not_attempted": 2,
+    "picked": 4
+   }
+  }
+ },
+ "irregular/agent_ikrule_slow": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "total": {
+   "picked": 112,
+   "fell": 74,
+   "not_attempted": 25,
+   "no_grip": 1
+  },
+  "by_kind": {
    "bag": {
+    "picked": 12,
+    "fell": 8,
+    "not_attempted": 3,
+    "no_grip": 1
+   },
+   "box": {
+    "picked": 88,
+    "fell": 52,
+    "not_attempted": 16
+   },
+   "cyl_v": {
+    "not_attempted": 4,
+    "fell": 6,
+    "picked": 5
+   },
+   "cyl_h": {
+    "picked": 7,
+    "not_attempted": 2,
+    "fell": 8
+   }
+  }
+ },
+ "irregular/agent_opus": {
+  "walls": [
+   300
+  ],
+  "total": {
+   "picked": 25,
+   "fell": 19
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 2,
+    "fell": 2
+   },
+   "box": {
+    "picked": 20,
+    "fell": 14
+   },
+   "cyl_v": {
     "fell": 2,
-    "picked": 3,
+    "picked": 2
+   },
+   "cyl_h": {
+    "picked": 1,
+    "fell": 1
+   }
+  }
+ },
+ "irregular/agent_opus_v2": {
+  "walls": [
+   300
+  ],
+  "total": {
+   "picked": 38,
+   "fell": 6
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 4
+   },
+   "box": {
+    "picked": 30,
+    "fell": 4
+   },
+   "cyl_v": {
+    "fell": 2,
+    "picked": 2
+   },
+   "cyl_h": {
+    "picked": 2
+   }
+  }
+ },
+ "irregular/cl_rule": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "total": {
+   "no_grip": 20,
+   "picked": 125,
+   "grip_lost": 1,
+   "fell": 66
+  },
+  "by_kind": {
+   "bag": {
+    "no_grip": 5,
+    "picked": 9,
+    "grip_lost": 1,
+    "fell": 9
+   },
+   "box": {
+    "no_grip": 14,
+    "picked": 99,
+    "fell": 43
+   },
+   "cyl_v": {
+    "picked": 7,
+    "fell": 8
+   },
+   "cyl_h": {
+    "picked": 10,
+    "fell": 6,
     "no_grip": 1
    }
   }

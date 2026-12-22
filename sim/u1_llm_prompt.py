@@ -4,6 +4,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data")
 SC = os.environ.get("U1_SC", "")
 SFX = f"_{SC}" if SC else ""
 
@@ -35,17 +36,17 @@ End with JSON only on the last line: {{"sequence": [ids in pick order]}}"""
 
 
 def prompt_cot(seed):
-    n = len(json.load(open(os.path.join(HERE, "obs" + SFX, f"wall_{seed}_table.json")))["boxes"])
+    n = len(json.load(open(os.path.join(DATA, "obs" + SFX, f"wall_{seed}_table.json")))["boxes"])
     return PROMPT_COT.format(n=n)
 
 
 def prompt_img(seed):
-    n = len(json.load(open(os.path.join(HERE, "obs" + SFX, f"wall_{seed}_table.json")))["boxes"])
+    n = len(json.load(open(os.path.join(DATA, "obs" + SFX, f"wall_{seed}_table.json")))["boxes"])
     return PROMPT_IMG.format(n=n)
 
 
 def table_text(seed, noisy=False):
-    tab = json.load(open(os.path.join(HERE, "obs" + SFX, f"wall_{seed}_table.json")))["boxes"]
+    tab = json.load(open(os.path.join(DATA, "obs" + SFX, f"wall_{seed}_table.json")))["boxes"]
     rows = [f"id {b['id']}: x={b['x']:+.2f} width={b['w']:.2f} bottom={b['bottom']:.2f} top={b['top']:.2f}" for b in tab]
     return "\n".join(rows)
 

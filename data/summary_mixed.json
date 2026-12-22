@@ -1,52 +1,22 @@
 {
- "qwen3vl8b_img": {
-  "label": "B' Qwen3-VL-8B 로컬 (이미지만)",
-  "walls": 10,
+ "smolvla": {
+  "label": "C SmolVLA 미세조정 (폐루프)",
+  "walls": 5,
   "seeds": [
    200,
    201,
    202,
    203,
-   204,
-   205,
-   206,
-   207,
-   208,
-   209
+   204
   ],
-  "boxes": 414,
-  "unloaded": 34,
-  "unload_rate": 0.082,
+  "boxes": 225,
+  "unloaded": 62,
+  "unload_rate": 0.276,
   "walls_clean": 0,
-  "collapse_events_per_wall": 4.5,
-  "boxes_fell": 312,
+  "collapse_events_per_wall": 5.6,
+  "boxes_fell": 56,
   "latency_s": [
-   128.3484379001893
-  ]
- },
- "rule": {
-  "label": "A 규칙 (3D 인식 좌표)",
-  "walls": 10,
-  "seeds": [
-   200,
-   201,
-   202,
-   203,
-   204,
-   205,
-   206,
-   207,
-   208,
-   209
-  ],
-  "boxes": 414,
-  "unloaded": 241,
-  "unload_rate": 0.582,
-  "walls_clean": 0,
-  "collapse_events_per_wall": 5.1,
-  "boxes_fell": 88,
-  "latency_s": [
-   0.0022920998744666576
+   0.5429763750638813
   ]
  },
  "rule_noisy": {
@@ -74,8 +44,8 @@
    0.001686600036919117
   ]
  },
- "smolvla": {
-  "label": "C SmolVLA 미세조정 (폐루프)",
+ "cl_stab": {
+  "label": "cl_stab",
   "walls": 5,
   "seeds": [
    200,
@@ -85,13 +55,103 @@
    204
   ],
   "boxes": 225,
-  "unloaded": 62,
-  "unload_rate": 0.276,
+  "unloaded": 129,
+  "unload_rate": 0.573,
   "walls_clean": 0,
-  "collapse_events_per_wall": 5.6,
-  "boxes_fell": 56,
+  "collapse_events_per_wall": 11.6,
+  "boxes_fell": 85,
   "latency_s": [
-   0.5429763750638813
+   0.0027581485072997484
+  ]
+ },
+ "rule": {
+  "label": "A 규칙 (3D 인식 좌표)",
+  "walls": 10,
+  "seeds": [
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   206,
+   207,
+   208,
+   209
+  ],
+  "boxes": 414,
+  "unloaded": 241,
+  "unload_rate": 0.582,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 5.1,
+  "boxes_fell": 88,
+  "latency_s": [
+   0.0022920998744666576
+  ]
+ },
+ "cl_stab_look3": {
+  "label": "cl_stab_look3",
+  "walls": 5,
+  "seeds": [
+   200,
+   201,
+   202,
+   203,
+   204
+  ],
+  "boxes": 225,
+  "unloaded": 170,
+  "unload_rate": 0.756,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 9.0,
+  "boxes_fell": 59,
+  "latency_s": [
+   7.648542566638854
+  ]
+ },
+ "cl_rule": {
+  "label": "cl_rule",
+  "walls": 5,
+  "seeds": [
+   200,
+   201,
+   202,
+   203,
+   204
+  ],
+  "boxes": 225,
+  "unloaded": 127,
+  "unload_rate": 0.564,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 12.6,
+  "boxes_fell": 88,
+  "latency_s": [
+   0.0019581714245889867
+  ]
+ },
+ "qwen3vl8b_img": {
+  "label": "B' Qwen3-VL-8B 로컬 (이미지만)",
+  "walls": 10,
+  "seeds": [
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   206,
+   207,
+   208,
+   209
+  ],
+  "boxes": 414,
+  "unloaded": 34,
+  "unload_rate": 0.082,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 4.5,
+  "boxes_fell": 312,
+  "latency_s": [
+   128.3484379001893
   ]
  },
  "_common": {
@@ -102,9 +162,12 @@
    203,
    204
   ],
-  "qwen3vl8b_img": 0.076,
-  "rule": 0.529,
+  "smolvla": 0.276,
   "rule_noisy": 0.418,
-  "smolvla": 0.276
+  "cl_stab": 0.573,
+  "rule": 0.529,
+  "cl_stab_look3": 0.756,
+  "cl_rule": 0.564,
+  "qwen3vl8b_img": 0.076
  }
 }

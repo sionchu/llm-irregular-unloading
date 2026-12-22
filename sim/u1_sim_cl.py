@@ -1,8 +1,8 @@
 # U1 container-unloading benchmark (physics). Builds one seeded single-layer box wall at a container door,
 # settles it, renders the camera observation (+ numbered marks, detection table), and executes a pick sequence
 # with a front-face suction pad (Isaac Surface Gripper, velocity-servoed). Measures picks, collapses, leftovers.
-#   C:\isaacsim\python.bat u1_sim.py --seed 100 --obs                     -> obs/wall_100.png, obs/wall_100_table.json
-#   C:\isaacsim\python.bat u1_sim.py --seed 100 --plan plans/rule_100.json -> results/rule_100.json
+#   C:\isaacsim\python.bat u1_sim_cl.py --seed 100 --obs                     -> data/obs/wall_100.png, data/obs/wall_100_table.json
+#   C:\isaacsim\python.bat u1_sim_cl.py --seed 100 --plan data/plans/rule_100.json -> data/results/rule_100.json
 import argparse
 import json
 import os
