@@ -32,7 +32,7 @@ speed-limited joints, and the arm collides with boxes and container. Same 5 wall
 | Rule, lift then pull | 112 (52.8%) / 91 / 0 | 79 (37.3%) / 97 / 0 |
 | Rule + preview, at most 3 per decision | 172 (81.1%) / 8 / 38 | 135 (63.7%) / 18 / 53 |
 
-The LLM has not been run with the physical arm. With the arm, 13 of 146 executed picks dropped something although their preview was clean (1 without it); the cause is not known yet.
+The LLM has not been run with the physical arm. These numbers are being re-measured: the arm runs decided before the wall had come to rest, so 36 of 415 previews started from a wall that was still toppling.
 Still idealised: unlimited motor torque, perfect gravity compensation, the base slides on a rail, and a picked box disappears instead of being placed.
 
 - Claude Opus on wall 1 handed 18 of 44 boxes to a person (too conservative).

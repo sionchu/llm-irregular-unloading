@@ -1373,6 +1373,19 @@ def show_base(y):
     SHOW["base"][1, 3] = y
 
 
+def wait_still(target, tol=0.003, max_s=5.0):
+    """Hold until no item in the wall moves more than tol in 1/3 s. Otherwise the next decision (and every preview, which
+    restores positions with zero speed) starts from a wall that is still toppling."""
+    P0 = boxes.get_world_poses()[0].numpy().copy()
+    for _ in range(int(max_s * 3)):
+        step(20, target)
+        P1 = boxes.get_world_poses()[0].numpy().copy()
+        if max([np.linalg.norm(P1[j] - P0[j]) for j in range(len(ids)) if ids[j] not in gone and in_wall(j)] or [0.0]) < tol:
+            return True
+        P0 = P1
+    return False
+
+
 def pick_g(g, name):
     """Execute a checked grasp (same pad/gripper/grip model as pick(); orientation and path from the grasp)."""
     global R_GRASP
@@ -1496,6 +1509,8 @@ def pick_g(g, name):
     hold_p = prev
     R_GRASP = None
     step(40, hold_p)
+    if ARM:
+        wait_still(hold_p)
     Pa = boxes.get_world_poses()[0].numpy()
     moved = [ids[j] for j in range(len(ids)) if ids[j] in standing and ids[j] not in gone and ids[j] != bid and np.linalg.norm(Pa[j] - before[j]) > 0.05]
     fell = [j for j in moved if Pa[ids.index(j)][2] < before[ids.index(j)][2] - 0.10]
