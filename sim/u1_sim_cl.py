@@ -65,6 +65,9 @@ B = WALL["boxes"]
 PAD = (0.36, 0.30, 0.06)
 LIMIT = 1500.0  # U1 isolates ORDER reasoning: suction limit set high on purpose (stated on the card)
 CAM_EYE, CAM_TGT, FOCAL = np.array([0.0, -3.3, 1.30]), np.array([0.0, 0.3, 1.22]), 12.5
+if os.environ.get("U1_CAM"):  # "ex,ey,ez,tx,ty,tz,focal" for --frames recordings
+    _c = [float(v) for v in os.environ["U1_CAM"].split(",")]
+    CAM_EYE, CAM_TGT, FOCAL = np.array(_c[:3]), np.array(_c[3:6]), _c[6]
 
 ctx = omni.usd.get_context()
 ctx.new_stage()
@@ -1829,7 +1832,7 @@ if args.agent:
     AG_FAILS = _co.Counter()
     name = f"agent_{args.agent}" + os.environ.get("U1_TAG", "")
     errs = 0
-    for t in range(160):
+    for t in range(args.max_picks or 160):
         tab = live_table_cl()
         tab = [r for r in tab if r["id"] not in HANDED]
         if not [r for r in tab if AG_FAILS[r["id"]] < 2]:

@@ -62,7 +62,7 @@ class Arm:
             P = np.array(m.GetPointsAttr().Get(), float)
             L = np.array(UsdGeom.Xformable(m).GetLocalTransformation()).T
             P = P @ L[:3, :3].T + L[:3, 3]
-            self.pts[ln] = P[rng.choice(len(P), 400, replace=False)] if len(P) > 400 else P
+            self.pts[ln] = P[rng.choice(len(P), 150, replace=False)] if len(P) > 150 else P
         # base axis: world -(fixed)- rail -(prismatic, local x = world +y)- base_link
         rail = UsdGeom.Xform.Define(st, "/World/Arm/rail")
         UsdPhysics.RigidBodyAPI.Apply(rail.GetPrim())
@@ -152,7 +152,8 @@ class Arm:
             p, R = self.ks.compute_forward_kinematics(ln, np.asarray(q, float))
             M = self._B(y) @ _T(np.asarray(R), np.asarray(p))
             out.append(P @ M[:3, :3].T + M[:3, 3])
-        return np.concatenate(out)
+        P = np.concatenate(out)
+        return P[(P[:, 1] > -1.5) | (P[:, 2] < 0.05)]  # nothing to hit elsewhere on the dock
 
     # ---- trajectories: arrays of joint positions, one row per 1/60 s ----
     def _timed(self, Q, secs):
@@ -193,10 +194,23 @@ class Arm:
             Q = self.line(self.q, first, R)
             if Q is not None:
                 cand.append((Q[-1], [Q], False))
-        sols = [q for q in (self.ik(first, R, s, y) for s in [HOME] + SEEDS) if q is not None]
+        sols = []
+        for s in [HOME] + SEEDS:
+            q = self.ik(first, R, s, y)
+            if q is not None and not any(np.max(np.abs(q - o)) < 0.02 for o in sols):
+                sols.append(q)
         for q in sorted(sols, key=lambda q: np.linalg.norm(q - HOME)):
             cand.append((q, [[self.q, HOME], [HOME, q]], True))
         for q, pre, via_home in cand:
+            qk, bad = q, []  # cheap look at the key poses before planning the whole motion
+            for p_ in [first] + list(path)[1:] + list(retreat):
+                qk = self.ik(p_, R, qk, y)
+                bad = ["ik"] if qk is None else hits(self.surface(qk, y))
+                if bad:
+                    break
+            if bad:
+                self.why = sorted(set(map(str, bad)))
+                continue
             segs, qc = [], q
             for p_, s_ in zip(list(path) + list(retreat), secs):
                 Q = self.line(qc, p_, R, y)
