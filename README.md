@@ -14,6 +14,13 @@ Same 5 walls, 212 items:
 | Rule ("top-front first") | 123 (58.0%) | 107 | 0 |
 | LLM (GPT-6 Astra) | 172 (81.1%) | 56 | 20 |
 | LLM + physics preview tool | 175 (82.5%) | 8 | 35 |
+| Rule + physics preview, no LLM | 184 (86.8%) | 14 | 24 |
+| Rule + physics preview, at most 3 previews per decision | 172 (81.1%) | 8 | 38 |
+
+The gain comes from the physics preview, not from the LLM: with the same tools, a fixed rule picks as many boxes.
+It used 672 previews (406 with the cap) against 257 for the LLM, and still decided faster: 6-14 min per wall (4-10 with the cap) against 33-70.
+One run per wall. The preview runs on the simulator's own state, so it is better than a real digital twin would be.
+It is not perfect: on wall 300 one pick that previewed clean dropped 8 boxes.
 
 - Claude Opus on wall 1 handed 18 of 44 boxes to a person (too conservative).
 - Closed-loop rule baselines and VLA/VLM baselines (SmolVLA, Qwen3-VL-8B) are in `data/cl_compare.json`.

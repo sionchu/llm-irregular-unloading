@@ -686,6 +686,68 @@
    }
   }
  },
+ "irregular/agent_ruleprev": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "total": {
+   "picked": 184,
+   "fell": 28
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 19,
+    "fell": 5
+   },
+   "box": {
+    "picked": 138,
+    "fell": 18
+   },
+   "cyl_v": {
+    "fell": 2,
+    "picked": 13
+   },
+   "cyl_h": {
+    "picked": 14,
+    "fell": 3
+   }
+  }
+ },
+ "irregular/agent_ruleprev_k3": {
+  "walls": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "total": {
+   "picked": 172,
+   "fell": 40
+  },
+  "by_kind": {
+   "bag": {
+    "picked": 15,
+    "fell": 9
+   },
+   "box": {
+    "picked": 133,
+    "fell": 23
+   },
+   "cyl_v": {
+    "fell": 2,
+    "picked": 13
+   },
+   "cyl_h": {
+    "picked": 11,
+    "fell": 6
+   }
+  }
+ },
  "irregular/cl_rule": {
   "walls": [
    300,
