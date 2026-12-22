@@ -6,6 +6,7 @@
 import argparse
 import json
 import os
+import time
 
 import numpy as np
 from isaacsim import SimulationApp
@@ -23,7 +24,7 @@ ap.add_argument("--show_every", type=int, default=2, help="save every n-th physi
 ap.add_argument("--max_picks", type=int, default=0)
 ap.add_argument("--closed", default="", help="closed-loop planner name (u1_planners.PLANNERS)")
 ap.add_argument("--look", type=int, default=0, help="physics lookahead over the top-K candidates")
-ap.add_argument("--agent", default="", help="IK agent: opus | ikrule")
+ap.add_argument("--agent", default="", help="IK agent: opus | astra | ikrule | ruleprev | replay")
 args = ap.parse_args()
 RES = tuple(int(v) for v in os.environ.get("U1_RES", "1280x720").split("x"))
 app = SimulationApp({"headless": True, "width": RES[0], "height": RES[1], "renderer": "RaytracedLighting"})
@@ -51,14 +52,15 @@ from scipy.spatial.transform import Rotation, Slerp
 from usd.schema.isaac import robot_schema
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.environ.get("U1_DATA", os.path.join(HERE, "..", "data"))
 SC = os.environ.get("U1_SC", "")
 SFX = f"_{SC}" if SC else ""
 # U2 simple grip model applied to polybags only (assumption): (p_no_grip, p_drop_in_transit); A = single pad, C = 4-zone cup
 GRIP_P = {"A": (0.342, 0.052), "C": (0.155, 0.0)}.get(os.environ.get("U1_GRIP", ""))
 GRNG = np.random.default_rng(args.seed * 7 + 13)
 for d in ("obs", "results", "plans"):
-    os.makedirs(os.path.join(HERE, d + SFX), exist_ok=True)
-WALL = json.load(open(os.path.join(HERE, "walls" + SFX, f"wall_{args.seed}.json"), encoding="utf-8"))
+    os.makedirs(os.path.join(DATA, d + SFX), exist_ok=True)
+WALL = json.load(open(os.path.join(DATA, "walls" + SFX, f"wall_{args.seed}.json"), encoding="utf-8"))
 B = WALL["boxes"]
 PAD = (0.36, 0.30, 0.06)
 LIMIT = 1500.0  # U1 isolates ORDER reasoning: suction limit set high on purpose (stated on the card)
@@ -861,7 +863,7 @@ if args.obs:
     for _ in range(3):
         snap()
     img = snap()
-    imageio.imwrite(os.path.join(HERE, "obs" + SFX, f"wall_{args.seed}_raw.png"), img)
+    imageio.imwrite(os.path.join(DATA, "obs" + SFX, f"wall_{args.seed}_raw.png"), img)
     im = Image.fromarray(img)
     dr = ImageDraw.Draw(im)
     fnt = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 22)
@@ -881,8 +883,8 @@ if args.obs:
         tw = dr.textlength(str(b["id"]), font=fnt)
         dr.rounded_rectangle((u - tw / 2 - 5, v - 14, u + tw / 2 + 5, v + 14), 6, fill=(255, 255, 255), outline=(20, 20, 20), width=2)
         dr.text((u - tw / 2, v - 13), str(b["id"]), font=fnt, fill=(10, 10, 10))
-    im.save(os.path.join(HERE, "obs" + SFX, f"wall_{args.seed}.png"))
-    json.dump(dict(seed=args.seed, boxes=table, settle_moved=settle_moved), open(os.path.join(HERE, "obs" + SFX, f"wall_{args.seed}_table.json"), "w"), indent=1)
+    im.save(os.path.join(DATA, "obs" + SFX, f"wall_{args.seed}.png"))
+    json.dump(dict(seed=args.seed, boxes=table, settle_moved=settle_moved), open(os.path.join(DATA, "obs" + SFX, f"wall_{args.seed}_table.json"), "w"), indent=1)
     print("[u1] obs saved", flush=True)
 
 
@@ -1005,7 +1007,7 @@ def finish(name, extra=None):
     if CATCH:
         res.update(catch=True, conveyed=dict(CONVEYED), n_conveyed=len(CONVEYED),
                    unloaded_total=len(gone) + len(CONVEYED), left=[i for i in left if i not in CONVEYED])
-    json.dump(res, open(os.path.join(HERE, "results" + SFX, f"{name}_{args.seed}.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(DATA, "results" + SFX, f"{name}_{args.seed}.json"), "w"), indent=1)
     print(f"[u1] RESULT {name} seed {args.seed}: picked {len(gone)}/{len(ids)} collapse_events {res['collapse_events']} "
           f"fell {res['boxes_fell']}", flush=True)
 
@@ -1565,10 +1567,46 @@ def preview_grasp(bid, face="front", du=0.0, dv=0.0, base_y=None):
                 note="simulated outcome on the current state; real grip of bags/tubes is uncertain")
 
 
+RP_K = int(os.environ.get("U1_RP_K", "0"))  # ruleprev: max previews per decision (0 = no limit)
+RP_OFFSETS = [(0.0, 0.0), (0.0, 0.09), (0.0, -0.09), (0.09, 0.0), (-0.09, 0.0)]
+
+
+def ruleprev_decide(tab):
+    """No-LLM policy with the LLM's tools (check, preview, hand-off): rule order, same face preference as ikrule, pad
+    offsets if the face centre does not pass the check. Executes the first grasp whose preview picks the item and drops
+    nothing. If none does, or U1_RP_K previews are spent, the first item in rule order goes to a person."""
+    order = PLANNERS["rule"](tab)
+    calls = []
+    n_prev = 0
+    for bid in order:
+        if AG_FAILS[bid] >= 2:
+            return dict(action="handoff", item=bid, reason="two failed grips"), calls
+        k = ids.index(bid)
+        _, nf, *_ = _face_frame(k, "front")
+        for f in (["front", "top"] if -nf[1] >= 0.7 else ["top", "front"]):
+            for du, dv in RP_OFFSETS:
+                r = check_grasp(bid, f, du, dv)
+                if not r["ok"]:
+                    continue
+                if RP_K and n_prev >= RP_K:
+                    return dict(action="handoff", item=order[0], reason=f"no safe grasp in {n_prev} previews"), calls
+                # a bag's grip outcome is random in the grip model, so a missed grip in the preview says nothing about falls
+                for _ in range(3 if B[k].get("kind") == "bag" else 1):
+                    e = preview_grasp(bid, f, r["du"], r["dv"], r["ik"]["base_y"])
+                    n_prev += 1
+                    calls.append(dict(tool="preview_grasp", item=bid, face=f, du=r["du"], dv=r["dv"], result=e["result"], would_fall=e["would_fall"]))
+                    if e["result"] == "picked" or e["would_fall"]:
+                        break
+                if e["result"] == "picked" and not e["would_fall"]:
+                    return dict(action="execute", item=bid, face=f, du=r["du"], dv=r["dv"], base_y=r["ik"]["base_y"]), calls
+                break  # one preview per face; offsets are only a fallback for a failed check
+    return dict(action="handoff", item=order[0], reason="no safe grasp on any item"), calls
+
+
 def opus_decide(t):
     import subprocess as _sp
     import time as _time
-    io_dir = os.path.join(HERE, "agent_io", f"{SC or 'base'}_{args.seed}")
+    io_dir = os.path.join(os.path.abspath(DATA), "agent_io", f"{SC or 'base'}_{args.seed}")
     os.makedirs(io_dir, exist_ok=True)
     for f_ in os.listdir(io_dir):
         try:
@@ -1731,6 +1769,11 @@ if args.agent:
                 step(30, eoat.get_world_poses()[0].numpy()[0])
             d_ = _RP[t]
             _EV0 = fcount[0] // max(1, args.show_every)
+        elif args.agent == "ruleprev":
+            _t0 = time.perf_counter()
+            d_, calls_ = ruleprev_decide(tab)
+            AG_TRACE.append(dict(t=t, latency_s=round(time.perf_counter() - _t0, 2), calls=calls_, decision=d_))
+            print(f"[u1] agent t{t} previews {len(calls_)} -> {d_}", flush=True)
         else:
             try:
                 d_ = ikrule_decide(tab) if args.agent == "ikrule" else opus_decide(t)
@@ -1763,8 +1806,8 @@ if args.agent:
             AG_FAILS[d_["item"]] += 1
         if args.agent == "replay":
             _EVW(t, d_, _EV0)
-    json.dump(AG_TRACE, open(os.path.join(HERE, "results" + SFX, f"{name}_{args.seed}_trace.json"), "w"), indent=1, default=str)
-    finish(name, dict(agent=args.agent, model=AG_MODEL if args.agent != "ikrule" else None, effort=AG_EFFORT if args.agent != "ikrule" else None,
+    json.dump(AG_TRACE, open(os.path.join(DATA, "results" + SFX, f"{name}_{args.seed}_trace.json"), "w"), indent=1, default=str)
+    finish(name, dict(agent=args.agent, model=AG_MODEL if args.agent not in ("ikrule", "ruleprev") else None, effort=AG_EFFORT if args.agent not in ("ikrule", "ruleprev") else None,
                       handed_off=sorted(HANDED), n_handoff=len(HANDED),
                       agent_cost_usd=sum((r.get("cost_usd") or 0) for r in AG_TRACE),
                       decision_latency_s=float(np.mean([r["latency_s"] for r in AG_TRACE if "latency_s" in r])) if args.agent != "ikrule" and AG_TRACE else None,

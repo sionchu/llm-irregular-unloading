@@ -10,3 +10,4 @@ _bak_*/
 frames*/
 *.log
 .env
+logs/
