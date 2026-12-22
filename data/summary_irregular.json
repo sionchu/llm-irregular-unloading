@@ -260,11 +260,11 @@
    304
   ],
   "boxes": 212,
-  "unloaded": 79,
-  "unload_rate": 0.373,
+  "unloaded": 84,
+  "unload_rate": 0.396,
   "walls_clean": 0,
-  "collapse_events_per_wall": 7.6,
-  "boxes_fell": 97,
+  "collapse_events_per_wall": 6.8,
+  "boxes_fell": 98,
   "latency_s": [
    null
   ]
@@ -325,13 +325,13 @@
    304
   ],
   "boxes": 212,
-  "unloaded": 135,
-  "unload_rate": 0.637,
+  "unloaded": 127,
+  "unload_rate": 0.599,
   "walls_clean": 0,
-  "collapse_events_per_wall": 2.6,
-  "boxes_fell": 18,
+  "collapse_events_per_wall": 1.4,
+  "boxes_fell": 20,
   "latency_s": [
-   18.319090909090907
+   28.033500000000004
   ]
  },
  "agent_ikrule_liftslow": {
@@ -372,6 +372,26 @@
   "boxes_fell": 78,
   "latency_s": [
    0.0014019267317572875
+  ]
+ },
+ "agent_opus_56vis_arm": {
+  "label": "agent_opus_56vis_arm",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 169,
+  "unload_rate": 0.797,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 2.6,
+  "boxes_fell": 37,
+  "latency_s": [
+   61.16363636363635
   ]
  },
  "cl_stab": {
@@ -461,12 +481,13 @@
   "qwen3vl8b_img": 0.068,
   "agent_ruleprev": 0.795,
   "agent_ikrule_liftnofb": 0.636,
-  "agent_ikrule_lift_arm": 0.455,
+  "agent_ikrule_lift_arm": 0.295,
   "rule_noisy": 0.523,
   "agent_ruleprev_k3": 0.818,
-  "agent_ruleprev_k3_arm": 0.773,
+  "agent_ruleprev_k3_arm": 0.636,
   "agent_ikrule_liftslow": 0.523,
   "cl_rule": 0.636,
+  "agent_opus_56vis_arm": 0.886,
   "cl_stab": 0.523,
   "cl_stab_look3": 0.477,
   "agent_opus": 0.568,

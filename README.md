@@ -25,15 +25,22 @@ It is not perfect: on wall 300 one pick that previewed clean dropped 8 boxes.
 ### With the real arm in physics
 
 Above, only the suction pad moves in physics; the arm is an IK reachability check. `run.ps1 -Arm` (`sim/u1_arm.py`) drives the KR210 joints instead:
-speed-limited joints, and the arm collides with boxes and container. Same 5 walls, one run each ([clip](media/kr210_physical_arm.mp4)):
+speed-limited joints, and the arm collides with boxes and container. Same 5 walls, 212 items, one run each ([clip](media/kr210_physical_arm.mp4)):
 
-| Decider | Pad only: picked / fell / hand-offs | Physical arm: picked / fell / hand-offs |
-|---|---|---|
-| Rule, lift then pull | 112 (52.8%) / 91 / 0 | 79 (37.3%) / 97 / 0 |
-| Rule + preview, at most 3 per decision | 172 (81.1%) / 8 / 38 | 135 (63.7%) / 18 / 53 |
+| Decider, physical arm | Picked | Fell | Hand-offs | Previews | Decision |
+|---|---|---|---|---|---|
+| Rule, lift then pull | 84 (39.6%) | 98 | 0 | 0 | - |
+| Rule + preview, at most 3 per decision | 127 (59.9%) | 60 | 57 | 374 | 16-36 s |
+| Claude Opus 5.6 + camera photo + preview | 169 (79.7%) | 42 | 19 | 715 | 35-74 s |
 
-The LLM has not been run with the physical arm. These numbers are being re-measured: the arm runs decided before the wall had come to rest, so 36 of 415 previews started from a wall that was still toppling.
-Still idealised: unlimited motor torque, perfect gravity compensation, the base slides on a rail, and a picked box disappears instead of being placed.
+Not a like-for-like test of the LLM: Opus used about twice the previews and also tried pad offsets the rule only uses as a fallback. Opus without the photo has not been run.
+Fell counts items that dropped after a pick or after a hand-off was taken out of the wall (rule + preview: 49 of its 60 after a hand-off). The pad-only table above
+does not count drops after hand-offs, so its hand-off rows are too low. It was also measured before a preview bug was fixed (each rollback shifted the wall a little and this added up).
+
+Still idealised: unlimited motor torque, perfect gravity compensation, the base slides on a rail, a picked box disappears instead of being placed,
+and item numbers, sizes and positions come from the simulator (the photo is extra input, not the detector).
+
+`viewer/` steps through every Opus decision: photo, checks, previews, reason, outcome. Data in `viewer/run_opus56/`; to open it, copy `viewer/index.html` there and serve the folder.
 
 - Claude Opus on wall 1 handed 18 of 44 boxes to a person (too conservative).
 - Closed-loop rule baselines and VLA/VLM baselines (SmolVLA, Qwen3-VL-8B) are in `data/cl_compare.json`.
