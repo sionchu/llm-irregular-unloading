@@ -22,6 +22,19 @@ It used 672 previews (406 with the cap) against 257 for the LLM, and still decid
 One run per wall. The preview runs on the simulator's own state, so it is better than a real digital twin would be.
 It is not perfect: on wall 300 one pick that previewed clean dropped 8 boxes.
 
+### With the real arm in physics
+
+Above, only the suction pad moves in physics; the arm is an IK reachability check. `run.ps1 -Arm` (`sim/u1_arm.py`) drives the KR210 joints instead:
+speed-limited joints, and the arm collides with boxes and container. Same 5 walls, one run each ([clip](media/kr210_physical_arm.mp4)):
+
+| Decider | Pad only: picked / fell / hand-offs | Physical arm: picked / fell / hand-offs |
+|---|---|---|
+| Rule, lift then pull | 112 (52.8%) / 91 / 0 | 79 (37.3%) / 97 / 0 |
+| Rule + preview, at most 3 per decision | 172 (81.1%) / 8 / 38 | 135 (63.7%) / 18 / 53 |
+
+The LLM has not been run with the physical arm. With the arm, 13 of 146 executed picks dropped something although their preview was clean (1 without it); the cause is not known yet.
+Still idealised: unlimited motor torque, perfect gravity compensation, the base slides on a rail, and a picked box disappears instead of being placed.
+
 - Claude Opus on wall 1 handed 18 of 44 boxes to a person (too conservative).
 - Closed-loop rule baselines and VLA/VLM baselines (SmolVLA, Qwen3-VL-8B) are in `data/cl_compare.json`.
 

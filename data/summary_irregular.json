@@ -249,6 +249,26 @@
    null
   ]
  },
+ "agent_ikrule_lift_arm": {
+  "label": "agent_ikrule_lift_arm",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 79,
+  "unload_rate": 0.373,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 7.6,
+  "boxes_fell": 97,
+  "latency_s": [
+   null
+  ]
+ },
  "rule_noisy": {
   "label": "A' 규칙 + 인식 노이즈",
   "walls": 10,
@@ -292,6 +312,26 @@
   "boxes_fell": 8,
   "latency_s": [
    8.695227272727275
+  ]
+ },
+ "agent_ruleprev_k3_arm": {
+  "label": "agent_ruleprev_k3_arm",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 135,
+  "unload_rate": 0.637,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 2.6,
+  "boxes_fell": 18,
+  "latency_s": [
+   18.319090909090907
   ]
  },
  "agent_ikrule_liftslow": {
@@ -421,8 +461,10 @@
   "qwen3vl8b_img": 0.068,
   "agent_ruleprev": 0.795,
   "agent_ikrule_liftnofb": 0.636,
+  "agent_ikrule_lift_arm": 0.455,
   "rule_noisy": 0.523,
   "agent_ruleprev_k3": 0.818,
+  "agent_ruleprev_k3_arm": 0.773,
   "agent_ikrule_liftslow": 0.523,
   "cl_rule": 0.636,
   "cl_stab": 0.523,
