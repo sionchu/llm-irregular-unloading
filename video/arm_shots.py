@@ -62,8 +62,8 @@ def spec():
     assert len(p28["fell"]) == 8 and not p32["fell"] and x32["item"] == 32 and not x32["fell"], (p32, p28, x32)
     t0 = next(e["f"] for e in events("opus302") if e["ev"] == "turn")
     put("opus302", [dict(name="wide", rows=[t0] * 165, cam=[WIDE, NEAR]),
-                    dict(name="prev32", rows=list(range(p32["f0"], p32["rel"], 3)), cam=[WIDE, WIDE], marks=[32]),
-                    dict(name="prev28", rows=list(range(p28["f0"], p28["f1"], 3)), cam=[WIDE, WIDE], marks=[28]),
+                    dict(name="prev32", rows=list(range(p32["f0"], p32["rel"], 3)), cam=[NEAR, NEAR], marks=[32]),
+                    dict(name="prev28", rows=list(range(p28["f0"], p28["f1"], 3)), cam=[NEAR, NEAR], marks=[28]),
                     dict(name="exec32", rows=list(range(x32["f0"], x32["rel"], 2)), cam=[NEAR, NEAR], marks=[32]),
                     dict(name="tl_opus", rows=lapse("opus302"), blend=TL_BLEND, cam=[WIDE, WIDE])])
 
