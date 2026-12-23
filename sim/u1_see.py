@@ -299,6 +299,36 @@ def _split(m, f, M, lv, P, C):
     return best
 
 
+def _trim(fs, ms, P, C):
+    """A mask that leaks along its neighbour makes the face too long: the rectangle then covers pixels of the neighbour in the same plane.
+    Pull the edges in to where own pixels outweigh the others."""
+    for f, m in zip(fs, ms):
+        if f["kind"] != "box":
+            continue
+        o = np.any([k for k in ms if k is not m], 0) & ~m if len(ms) > 1 else np.zeros(C.shape, bool)
+        h = f["e"] / 2
+        A, O = (np.stack([(X - f["face"]) @ f["t1"], (X - f["face"]) @ f["t2"], (X - f["face"]) @ f["n"]], 1) for X in (P[m & C], P[o & C]))
+        O = O[(np.abs(O[:, 2]) < 0.02) & np.all(np.abs(O[:, :2]) < h, 1)][:, :2]
+        A = A[np.abs(A[:, 2]) < 0.02][:, :2]
+        if len(O) < 0.05 * len(A):
+            continue
+        b = np.array([-h, h])
+        gain = lambda b: np.all((A > b[0]) & (A < b[1]), 1).sum() - 2 * np.all((O > b[0]) & (O < b[1]), 1).sum()
+        for _ in range(2):
+            for a in (0, 1):
+                for k in (0, 1):
+                    L, S = b[1, a] - b[0, a], []
+                    for c in np.arange(0, 0.6 * L, 0.01):
+                        q = b.copy()
+                        q[k, a] += c if k == 0 else -c
+                        S.append((gain(q), -c, q))
+                    b = max(S, key=lambda x: x[:2])[2]
+        if (b[1] - b[0]).min() > 0.05:
+            f["face"] = f["face"] + f["t1"] * b[:, 0].mean() + f["t2"] * b[:, 1].mean()
+            f["e"] = b[1] - b[0]
+    return fs
+
+
 def _far_end(X0, step, n_try, D, K, T):
     """Follow a visible face past its last seen point: True if the camera sees something farther away there, so the face really ends."""
     Ti = np.linalg.inv(T)
@@ -364,18 +394,20 @@ def look(rgb, D, sensor, sam, rng, cand=None):
     P = u1_rgbd.cloud(D, K, T)[::2, ::2]
     C = cargo(P)
     tol = max(0.004, 3 * u1_rgbd.SENSORS[sensor]["k"] * 3.2 ** 2)
-    out = []
+    out, S = [], []
     rim = 2 * 3.2 / K[0, 0]
     for i, f, q in choose(M, sc, lv, P, C, tol, rng, rim):
         ms = _split(M[i], f, M, lv, P, C)
         fs = [f] if len(ms) == 1 else [fit(P[_erode(m) & C], u1_rgbd.EYE, tol, rng, rim) for m in ms]
         if any(g is None for g in fs):
             ms, fs = [M[i]], [f]
-        for m, g in zip(ms, fs):
-            o = solid(g, np.median(rgb[::2, ::2][m], 0), D, K, T)
-            o.update(mask=m, q=q, mass=float(np.clip(DENSITY * np.prod(o["size"]) * (0.785 if o["kind"] == "tube" else 1), 0.3, 25)), face=g["face"],
-                     pts=(lambda X: X[rng.choice(len(X), min(200, len(X)), replace=False)])(P[m & C]))
-            out.append(o)
+        S += [(m, g, q) for m, g in zip(ms, fs)]
+    _trim([g for _, g, _ in S], [m for m, _, _ in S], P, C)
+    for m, g, q in S:
+        o = solid(g, np.median(rgb[::2, ::2][m], 0), D, K, T)
+        o.update(mask=m, q=q, mass=float(np.clip(DENSITY * np.prod(o["size"]) * (0.785 if o["kind"] == "tube" else 1), 0.3, 25)), face=g["face"],
+                 pts=(lambda X: X[rng.choice(len(X), min(200, len(X)), replace=False)])(P[m & C]))
+        out.append(o)
     seen = np.any([o["mask"] for o in out], 0) if out else np.zeros(C.shape, bool)
     return out, C & ~seen
 
