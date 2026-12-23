@@ -37,7 +37,7 @@ if SEE:
 
     RES = u1_rgbd.SENSORS[SEE]["res"]
 app = SimulationApp({"headless": True, "width": RES[0], "height": RES[1], "renderer": "RaytracedLighting"},
-                    experience=os.path.join(os.path.dirname(os.path.abspath(__file__)), "twin.kit") if TWIN and not os.environ.get("U1_DEV_FULL") else "")
+                    experience=os.path.join(os.path.dirname(os.path.abspath(__file__)), "twin.kit") if TWIN else "")
 import carb.settings
 
 _cs = carb.settings.get_settings()
@@ -2273,9 +2273,6 @@ if args.agent:
         import u1_rgbd
 
         LINK, EYES, MEM = Link(os.environ["U1_IO"]), Link(os.path.join(os.environ["U1_IO"], "see")), Memory()
-        if os.environ.get("U1_DEV"):
-            exec(compile(open(os.environ["U1_DEV"]).read(), "dev", "exec"))
-            raise SystemExit
     for t in range(args.max_picks or 160):
         if TWIN and not twin_look(t):
             break

@@ -43,14 +43,37 @@ does not count drops after hand-offs, so its hand-off rows are too low. It was a
 Pad only, rule + preview (max 3) after the fix: 169 picked, 8 fell including after hand-offs, 43 hand-offs.
 
 Still idealised: unlimited motor torque, perfect gravity compensation, the base slides on a rail, a picked box disappears instead of being placed,
-and item numbers, sizes and positions come from the simulator (the photo is extra input, not the detector).
+and in the table above item numbers, sizes and positions come from the simulator (the photo is extra input, not the detector).
+
+### Camera only, no simulator positions
+
+In the runs above the deciders read exact positions and sizes from the simulator. `run.ps1 -See deepgl` takes that away. One program holds the real wall, takes the photo and depth image,
+moves the arm and keeps the score. A second one finds the items: SAM 2.1 cuts the photo into pieces, and the depth points of each piece give position, tilt and front size (`sim/u1_see.py`).
+A third one rebuilds the wall from those estimates before every decision, and checks, previews and decides there. It never reads the true wall.
+
+![photo, depth and estimated items](media/camera_only.jpg)
+
+Same 5 walls, 212 items, one run each. The depth camera is a model of an industrial one (3 mm noise at 3 m, class of the Mech-Eye DEEP-GL):
+
+| Decider, physical arm | Positions from | Picked | Fell | Hand-offs |
+|---|---|---|---|---|
+| Rule, lift then pull | simulator | 84 (39.6%) | 98 | 0 |
+| Rule, lift then pull | camera | 80 (37.7%) | 102 | 0 |
+| Rule + preview, at most 3 per decision | simulator | 127 (59.9%) | 60 | 57 |
+| Rule + preview, at most 3 per decision | camera | 107 (50.5%) | 54 | 70 |
+
+The rule hardly notices. The preview loses part of its gain: a wall rebuilt from one view does not fall exactly like the real one. With exact positions 20 items fell after a pick that previewed clean, with the camera 50.
+Claude Opus has not been run with camera positions.
+
+Assumed, not measured: how deep a box goes when only its front is visible (0.45 m) and its weight. Items that cannot stand alone in the rebuilt wall because of small errors get a weak spring.
+The perception was tuned on walls 305-307, not on the 5 test walls. Photo and depth are simulated; no real camera was used.
 
 `viewer/` steps through every Opus decision: photo, checks, previews, reason, outcome. Data in `viewer/run_opus56/`; to open it, copy `viewer/index.html` there and serve the folder.
 
 - Claude Opus on wall 1 handed 18 of 44 boxes to a person (too conservative).
 - Closed-loop rule baselines and VLA/VLM baselines (SmolVLA, Qwen3-VL-8B) are in `data/cl_compare.json`.
 
-Limits: simulation only, perception uses simulator ground truth (no camera yet), 38–80 s per LLM decision. Not tested on a real robot.
+Limits: simulation only, most results use positions from the simulator (see "Camera only" for those that do not), no real camera, 38–80 s per LLM decision. Not tested on a real robot.
 
 ## MCP tools given to the LLM
 
@@ -61,7 +84,7 @@ Limits: simulation only, perception uses simulator ground truth (no camera yet),
 
 ## Layout
 
-- `sim/` Isaac Sim code: `u1_sim_cl.py` (sim, tools, decision loops, replay), `u1_mcp.py` (tools for the LLM), `u1_planners.py` and `u1_rule.py` (rules), `u1_walls*.py` (wall generators), `u1_llm_prompt.py` and `u1_qwen.py` (image-only VLM baseline). `run.ps1` runs every experiment.
+- `sim/` Isaac Sim code: `u1_sim_cl.py` (sim, tools, decision loops, replay), `u1_mcp.py` (tools for the LLM), `u1_rgbd.py` (camera models), `u1_see.py` (items from photo and depth), `u1_cell.py` (link between the real and the rebuilt wall), `u1_planners.py` and `u1_rule.py` (rules), `u1_walls*.py` (wall generators), `u1_llm_prompt.py` and `u1_qwen.py` (image-only VLM baseline). `run.ps1` runs every experiment.
 - `sim/analysis/` summary tables from the results. No Isaac Sim needed.
 - `data/` walls, plans, results and summaries. `agent_*_trace.json` holds every decision and tool call.
 - `video/` Remotion 4 project for the KO/EN explainer video, plus the scripts that record its clips.
@@ -74,6 +97,9 @@ Requires a local Isaac Sim install and Windows PowerShell. The LLM runs also nee
 ```powershell
 # rule with lift-then-pull on walls 300-304 (no LLM). Header of run.ps1 lists the command behind every result name.
 powershell -File sim\run.ps1 -Agent ikrule -Tag _lift
+# rule + preview from the camera alone (needs a system Python with torch and transformers for SAM 2.1), then the table
+powershell -File sim\run.ps1 -Agent ruleprev -Preview -PrevK 3 -Tag _see -Arm -See deepgl
+python sim\analysis\u1_see_compare.py 300 301 302 303 304
 # summary table
 $env:U1_SC = 'irregular'; python sim\analysis\u1_summary.py
 # record clips from logged runs, then render the video
