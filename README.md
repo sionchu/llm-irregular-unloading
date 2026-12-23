@@ -53,7 +53,7 @@ A third one rebuilds the wall from those estimates before every decision, and ch
 
 ![photo, depth and estimated items](media/camera_only.jpg)
 
-Same 5 walls, 212 items, one run each. The depth camera is a model of an industrial one (3 mm noise at 3 m, class of the Mech-Eye DEEP-GL):
+Same 5 walls, 212 items, one run each. The depth camera is a model of an industrial one (3 mm accuracy at 3 m, class of the Mech-Eye DEEP-GL):
 
 | Decider, physical arm | Positions from | Picked | Fell | Hand-offs |
 |---|---|---|---|---|
