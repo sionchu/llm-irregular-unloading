@@ -221,6 +221,8 @@ def pieces(rgb, D, sensor, sam, grid=20):
     h, w = D.shape
     yy, xx = np.mgrid[grid // 2:h:grid, grid // 2:w:grid]
     ok = C[yy, xx]
+    if not ok.any():
+        return np.zeros((0, h // 2, w // 2), bool), np.zeros(0), np.zeros(0, int)
     M, s, b = sam.masks(rgb, np.stack([xx[ok], yy[ok]], 1), (h // 2, w // 2))
     lv = np.arange(len(s)) % 3
     area, inside = M.sum((1, 2)), (M & C[::2, ::2]).sum((1, 2))
@@ -395,6 +397,8 @@ def look(rgb, D, sensor, sam, rng, cand=None):
     M, sc, lv = cand if cand is not None else pieces(rgb, D, sensor, sam)
     P = u1_rgbd.cloud(D, K, T)[1::2, 1::2]  # the middle of a mask pixel lies between two image pixels; this one fits the true edges best
     C = cargo(P)
+    if not len(M):
+        return [], C
     tol = max(0.004, 3 * u1_rgbd.SENSORS[sensor]["k"] * 3.2 ** 2)
     out, S = [], []
     rim = 2.6 * 3.2 / K[0, 0]  # one mask pixel cut off, and masks end a little early (measured on the development walls)
