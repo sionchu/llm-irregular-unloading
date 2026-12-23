@@ -1,0 +1,105 @@
+"""Camera-only runs are two programs (run.ps1 -See <sensor>), so that no true box position can reach the decisions:
+  cell : u1_sim_cl.py --agent cell. The "real" container. Takes the camera image, runs the joint trajectories it is sent, reports
+         only what a real cell reports (joints, vacuum held or not), and counts falls for the score.
+  twin : u1_sim_cl.py --agent ikrule | ruleprev | opus with U1_ROLE=twin. Never opens the wall file. Rebuilds its own wall from every
+         camera image (u1_see.py) and checks, previews and decides on that.
+This file: the messages between the two, and the twin's memory of items from image to image."""
+import json
+import os
+import time
+
+import numpy as np
+
+
+# ---- messages: cmd_NNNN.json -> rep_NNNN.json in one folder ----
+def _put(path, o):
+    json.dump(o, open(path + ".tmp", "w"), default=lambda a: a.tolist())
+    os.replace(path + ".tmp", path)
+
+
+def _get(path, max_s):
+    t0 = time.time()
+    while not os.path.exists(path):
+        if time.time() - t0 > max_s:
+            raise SystemExit(f"[u1] no answer: {path}")
+        time.sleep(0.02)
+    return json.load(open(path))
+
+
+class Link:
+    def __init__(self, folder):
+        os.makedirs(folder, exist_ok=True)
+        self.dir, self.n = folder, 0
+
+    def ask(self, cmd, **kw):
+        """twin -> cell, waits for the answer"""
+        _put(os.path.join(self.dir, f"cmd_{self.n:04d}.json"), dict(cmd=cmd, **kw))
+        r = _get(os.path.join(self.dir, f"rep_{self.n:04d}.json"), 900)
+        self.n += 1
+        return r
+
+    def wait(self):
+        """cell: next command. The twin can think for hours (LLM quota); run.ps1 stops the cell if the twin ends."""
+        return _get(os.path.join(self.dir, f"cmd_{self.n:04d}.json"), 12 * 3600)
+
+    def reply(self, **kw):
+        _put(os.path.join(self.dir, f"rep_{self.n:04d}.json"), kw)
+        self.n += 1
+
+
+# ---- memory of items ----
+def _inside(p, o, m=0.0):
+    return np.all(np.abs((np.atleast_2d(p) - o["c"]) @ o["R"]) < o["size"] / 2 + m, axis=1)
+
+
+def _grid(o, n=5):
+    g = (np.arange(n) + 0.5) / n - 0.5
+    return np.stack(np.meshgrid(g, g, g), -1).reshape(-1, 3) * o["size"] @ o["R"].T + o["c"]
+
+
+class Memory:
+    """Gives every item a number that it keeps from image to image, and keeps items that the camera cannot see for a while."""
+
+    def __init__(self):
+        self.items, self.next = [], 1
+
+    def update(self, seen, D, K, T):
+        """seen = items of u1_see.look on this image (D, K, T) -> all items believed to be in the container"""
+        old, pairs = self.items, []
+        for i, o in enumerate(old):
+            for j, s in enumerate(seen):
+                d = min(np.linalg.norm(o["c"] - s["c"]), np.linalg.norm(o["face"] - s["face"]))
+                if d < 0.15 and (o["kind"] == "tube") == (s["kind"] == "tube"):
+                    pairs.append((d + 0.3 * np.abs(np.sort(o["size"]) - np.sort(s["size"])).max(), i, j))
+        used_o, used_s = set(), set()
+        for d, i, j in sorted(pairs):
+            if i not in used_o and j not in used_s:
+                used_o.add(i)
+                used_s.add(j)
+                seen[j]["id"] = old[i]["id"]
+        for s in seen:
+            if "id" not in s:
+                s["id"], self.next = self.next, self.next + 1
+            s["age"] = 0
+        kept = []
+        for i, o in enumerate(old):
+            if i in used_o or self._gone(o, D, K, T):
+                continue
+            G = _grid(o)
+            if max([_inside(G, s).mean() for s in seen] + [0.0]) > 0.3 or any(_inside(s["c"], o)[0] for s in seen):
+                continue  # something else is seen in its place now
+            kept.append(dict(o, age=o["age"] + 1))
+        self.items = seen + kept
+        return self.items
+
+    def _gone(self, o, D, K, T):
+        """The camera looks through the place where the item was."""
+        Ti = np.linalg.inv(T)
+        P = o["pts"] @ Ti[:3, :3].T + Ti[:3, 3]
+        u, v = (K[0, 0] * P[:, 0] / P[:, 2] + K[0, 2]).astype(int), (K[1, 1] * P[:, 1] / P[:, 2] + K[1, 2]).astype(int)
+        ok = (u >= 0) & (u < D.shape[1]) & (v >= 0) & (v < D.shape[0])
+        z = D[v[ok], u[ok]]
+        return bool(np.mean(z > P[ok, 2] + 0.05) > 0.3) if ok.any() else True
+
+    def drop(self, i):
+        self.items = [o for o in self.items if o["id"] != i]

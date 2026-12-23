@@ -18,3 +18,4 @@ data/results*/agent_replay_*
 data/agent_img/
 video/rec/
 data/rgbd/
+data/cell/

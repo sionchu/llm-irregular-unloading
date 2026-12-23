@@ -24,10 +24,13 @@ ap.add_argument("--show_every", type=int, default=2, help="save every n-th physi
 ap.add_argument("--max_picks", type=int, default=0)
 ap.add_argument("--closed", default="", help="closed-loop planner name (u1_planners.PLANNERS)")
 ap.add_argument("--look", type=int, default=0, help="physics lookahead over the top-K candidates")
-ap.add_argument("--agent", default="", help="IK agent: opus | astra | ikrule | ruleprev | replay")
+ap.add_argument("--agent", default="", help="IK agent: opus | astra | ikrule | ruleprev | replay, or cell (u1_cell.py)")
 args = ap.parse_args()
 RES = tuple(int(v) for v in os.environ.get("U1_RES", "1280x720").split("x"))
 SEE = os.environ.get("U1_SEE", "")  # RGB-D camera model (u1_rgbd.SENSORS)
+CELL, TWIN = args.agent == "cell", os.environ.get("U1_ROLE", "") == "twin"  # the two programs of a camera-only run, see u1_cell.py
+if TWIN:
+    SEE = ""  # the camera is in the other program
 if SEE:
     import u1_rgbd
 
@@ -65,7 +68,7 @@ GRIP_P = {"A": (0.342, 0.052), "C": (0.155, 0.0)}.get(os.environ.get("U1_GRIP", 
 GRNG = np.random.default_rng(args.seed * 7 + 13)
 for d in ("obs", "results", "plans"):
     os.makedirs(os.path.join(DATA, d + SFX), exist_ok=True)
-WALL = json.load(open(os.path.join(DATA, "walls" + SFX, f"wall_{args.seed}.json"), encoding="utf-8"))
+WALL = dict(boxes=[]) if TWIN else json.load(open(os.path.join(DATA, "walls" + SFX, f"wall_{args.seed}.json"), encoding="utf-8"))
 B = WALL["boxes"]
 PAD = (0.36, 0.30, 0.06)
 LIMIT = 1500.0  # U1 isolates ORDER reasoning: suction limit set high on purpose (stated on the card)
@@ -508,7 +511,7 @@ _surface_gripper.acquire_surface_gripper_interface().set_write_to_usd(True)
 grip = GripperView(paths="/World/SG", max_grip_distance=[0.03], coaxial_force_limit=[LIMIT], shear_force_limit=[LIMIT],
                    retry_interval=[0.0])
 ids = [b["id"] for b in B]
-boxes = RigidPrim([f"/World/Boxes/b{i}" for i in ids], reset_xform_op_properties=True)
+boxes = None if TWIN else RigidPrim([f"/World/Boxes/b{i}" for i in ids], reset_xform_op_properties=True)
 eoat = RigidPrim("/World/EOAT", reset_xform_op_properties=True)
 R_PAD = Rotation.from_euler("x", -90, degrees=True)  # pad normal (+z local) -> +y world (into the wall)
 PARK = np.array([0.0, -1.6, 2.2])
@@ -686,7 +689,7 @@ frames_dir = args.frames
 fcount = [0]
 rgb = None
 VISION = args.agent in ("opus", "replay") and os.environ.get("U1_VISION", "") == "1"  # the LLM also gets a camera image every turn
-if frames_dir or args.obs or args.datagen or args.vla or SHOW or VISION or SEE:
+if frames_dir or args.obs or args.datagen or args.vla or SHOW or (VISION and not TWIN) or SEE:
     import omni.replicator.core as rep
 
     rp = rep.create.render_product("/World/ShowCam" if SHOW else "/World/Cam", resolution=RES)
@@ -937,7 +940,7 @@ def move_q(b, R_end, secs):
 if frames_dir:
     os.makedirs(frames_dir, exist_ok=True)
 step(150, PARK)  # settle 2.5 s
-p0 = boxes.get_world_poses()[0].numpy().copy()
+p0 = np.zeros((0, 3)) if TWIN else boxes.get_world_poses()[0].numpy().copy()
 settle_moved = [ids[k] for k in range(len(ids)) if np.linalg.norm(p0[k] - np.array([B[k]["x"], B[k]["d"] / 2, B[k]["z"]])) > 0.03]
 print(f"[u1] seed {args.seed}: {len(ids)} boxes, settle moved {settle_moved}", flush=True)
 
@@ -1404,8 +1407,8 @@ def scene():
                         bbox_min_z=round(float(c[2] - ext[2]), 2), bbox_max_z=round(float(c[2] + ext[2]), 2),
                         tilt_deg=round(float(np.degrees(np.arccos(np.clip(R.apply([0, 0, 1])[2], -1, 1)))), 0),
                         front_face_toward_robot=round(float(-nf[1]), 2), top_face_up=round(float(nt[2]), 2),
-                        mass_kg=round(b["mass"], 1), displaced=bool(np.linalg.norm(c - p0[k]) > 0.25),
-                        resting_on_it=_loads_on(k), failed_grips=int(AG_FAILS[b["id"]])))
+                        **(dict(mass_guess_kg=round(b["mass"], 1), depth_seen=b["measured"]) if TWIN else dict(mass_kg=round(b["mass"], 1))),
+                        displaced=bool(np.linalg.norm(c - p0[k]) > 0.25), resting_on_it=_loads_on(k), failed_grips=int(AG_FAILS[b["id"]])))
     return out
 
 
@@ -1438,8 +1441,8 @@ def wait_still(target, tol=0.003, max_s=5.0):
 def pick_g(g, name):
     """Execute a checked grasp (same pad/gripper/grip model as pick(); orientation and path from the grasp)."""
     global R_GRASP
-    k = g["k"]
-    bid = ids[k]
+    k = g["k"]  # None in the cell: it learns what it gripped from the pad
+    bid = None if k is None else ids[k]
     standing = {ids[j] for j in range(len(ids)) if in_wall(j)}
     cur = eoat.get_world_poses()[0].numpy()[0]
     R_GRASP = g["R"]
@@ -1452,7 +1455,7 @@ def pick_g(g, name):
     rec_ev("approach", item=bid, face=g["face"], run=name)
     f0_, err_ = fcount[0], 0.0
     if ARM:
-        plan_ = arm_plan(g, g.get("base_y"))
+        plan_ = g.get("plan") or arm_plan(g, g.get("base_y"))
         if plan_ is None:
             R_GRASP = None
             LOG.append(dict(id=bid, result="no_path", disturbed=[], fell=[], kind=B[k].get("kind", "box"), grip_model=None, face=g["face"],
@@ -1479,6 +1482,9 @@ def pick_g(g, name):
     grip.apply_gripper_action([0.5])
     step(8, prev)
     held = bool(grip.get_gripped_objects()[0])
+    if held and CELL:
+        bid = int(str(grip.get_gripped_objects()[0][0]).split("/Boxes/b")[1].split("/")[0])
+        k = ids.index(bid)
     gm = None
     if held and GRIP_P and B[k].get("kind") == "bag":
         u_ = GRNG.random()
@@ -1562,7 +1568,7 @@ def pick_g(g, name):
     moved = [ids[j] for j in range(len(ids)) if ids[j] in standing and ids[j] not in gone and ids[j] != bid and np.linalg.norm(Pa[j] - before[j]) > 0.05]
     fell = [j for j in moved if Pa[ids.index(j)][2] < before[ids.index(j)][2] - 0.10]
     LOG.append(dict(id=bid, result="picked" if held_after else ("grip_lost" if held else "no_grip"), disturbed=moved, fell=fell,
-                    kind=B[k].get("kind", "box"), grip_model=gm, face=g["face"], du=g["du"], dv=g["dv"], base_y=g.get("base_y"), motion_s=round((fcount[0] - f0_) / 60, 1)))
+                    kind=None if k is None else B[k].get("kind", "box"), grip_model=gm, face=g["face"], du=g["du"], dv=g["dv"], base_y=g.get("base_y"), motion_s=round((fcount[0] - f0_) / 60, 1)))
     if ARM:
         LOG[-1]["arm_err_mm"] = round(max(ERRS_) * 1000, 1)
     rec_ev("done", item=bid, result=LOG[-1]["result"], fell=fell)
@@ -1685,8 +1691,14 @@ execute_grasp and hand_off need image_note (what in the get_scene table matters 
 each one short sentence in Korean."""
 
 
+AG_CAMERA_NOTE = """
+Everything get_scene lists was measured with one depth camera at the door, nothing is known exactly: visible faces are good to about 1 cm,
+but how far an item reaches behind its visible face is a guess (0.45 m) when depth_seen is false, the mass is a guess from the size, and
+items hidden behind others are missing. preview_grasp runs on a wall rebuilt from these measurements, so it can be wrong too."""
+
+
 def _agp():
-    return _agp0() + (AG_PREVIEW_NOTE if PREVIEW else "") + ((AG_BLIND_NOTE if NO_PHOTO else AG_VISION_NOTE) if VISION else "")
+    return _agp0() + (AG_PREVIEW_NOTE if PREVIEW else "") + (AG_CAMERA_NOTE if TWIN else "") + ((AG_BLIND_NOTE if NO_PHOTO else AG_VISION_NOTE) if VISION else "")
 
 
 def photo():
@@ -1717,11 +1729,18 @@ def vision_image(t):
     """Camera photo of this turn with item numbers on what the camera can see. Saved with the item outlines (pixels)."""
     from PIL import Image, ImageDraw, ImageFont
 
-    img, D = photo()
+    img, D = (OBS["rgb"], None) if TWIN else photo()
     im = Image.fromarray(img)
     dr, fnt = ImageDraw.Draw(im), ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 20)
     inv, marks = np.linalg.inv(CM), {}
-    for k in range(len(ids)):
+    for o in OBS["items"] if TWIN else []:
+        if o["age"] == 0:
+            v, u = (2 * np.median(a) for a in np.nonzero(o["mask"]))
+            tx, w = str(o["id"]), dr.textlength(str(o["id"]), font=fnt)
+            marks[o["id"]] = dict(px=[round(u), round(v)])
+            dr.rounded_rectangle((u - w / 2 - 4, v - 12, u + w / 2 + 4, v + 12), 5, fill=(255, 255, 255), outline=(20, 20, 20))
+            dr.text((u - w / 2, v - 11), tx, font=fnt, fill=(10, 10, 10))
+    for k in range(0 if TWIN else len(ids)):
         if not in_wall(k) or ids[k] in HANDED:
             continue
         _, _, wc = _corners(k)
@@ -1754,6 +1773,170 @@ def _agp0():
     return AG_PROMPT_V3 if v == "v3" else (AG_PROMPT_V2 if CATCH else AG_PROMPT)
 
 
+def run_cell(name):
+    """The real container of a camera-only run: do what the twin asks, answer with what a real cell knows, keep the score."""
+    link, d = Link(os.environ["U1_IO"]), os.environ["U1_IO"]
+    while True:
+        m = link.wait()
+        if m["cmd"] == "look":
+            dump_rgbd(m["t"], d)
+            q, y = ARM.state()
+            link.reply(obs=os.path.join(d, f"t{m['t']:03d}.npz"), q=q, y=y)
+        elif m["cmd"] == "pick":
+            pl = m["plan"]
+            pl = dict(pre=[np.array(a) for a in pl["pre"]], segs=[np.array(a) for a in pl["segs"]], base=pl["base"] and (pl["base"][0], np.array(pl["base"][1])))
+            pick_g(dict(k=None, face=m["face"], du=m["du"], dv=m["dv"], base_y=m["base_y"], R=Rotation.from_quat(m["R"]), plan=pl,
+                        path=[np.array(p) for p in m["path"]], retreat=[np.array(p) for p in m["retreat"]]), name)
+            LOG[-1].update(t=m["t"], aim=m["aim"])
+            link.reply(result=LOG[-1]["result"], motion_s=LOG[-1]["motion_s"])
+        elif m["cmd"] == "hand_off":  # a person takes the item pointed at
+            P = np.array(m["point"])
+            left = [k for k in range(len(ids)) if in_wall(k) and ids[k] not in HANDED]
+            far = {k: float(np.linalg.norm(np.maximum(np.abs(R.inv().apply(P - c)) - h, 0))) for k in left for c, R, h in [_obb(k)]}
+            k = min(far, key=far.get) if far else None
+            if k is not None and far[k] < 0.15:
+                handoff(ids[k], m["reason"])
+                LOG[-1].update(t=m["t"])
+            link.reply(ok=k is not None and far[k] < 0.15)
+        elif m["cmd"] == "finish":
+            finish(name, m["extra"])
+            link.reply()
+            return
+
+
+def build_twin(items, q, y, props=()):
+    """New wall from the perceived items. Physics is stopped for it: items cannot be added or resized while it runs."""
+    global boxes, eoat, p0
+    app_utils.stop()
+    app.update()
+    st.RemovePrim("/World/Boxes")
+    st.RemovePrim("/World/Props")
+    B.clear()
+    for o in items:
+        R, (w, d, h), kind = o["R"], o["size"], o["kind"]
+        if kind == "tube":
+            kind = "cyl_v"
+            if abs(R[2, 2]) < 0.7:  # lying: long axis = item y
+                R, d, h, kind = np.column_stack([R[:, 0], R[:, 2], -R[:, 1]]), h, w, "cyl_h"
+        path = f"/World/Boxes/b{o['id']}"
+        x = UsdGeom.Xform.Define(st, path)
+        x.AddTranslateOp().Set(Gf.Vec3d(*map(float, o["c"])))
+        qx, qy, qz, qw = map(float, Rotation.from_matrix(R).as_quat())
+        x.AddOrientOp().Set(Gf.Quatf(qw, qx, qy, qz))
+        UsdPhysics.RigidBodyAPI.Apply(x.GetPrim())
+        UsdPhysics.MassAPI.Apply(x.GetPrim()).CreateMassAttr(o["mass"])
+        rb = PhysxSchema.PhysxRigidBodyAPI.Apply(x.GetPrim())
+        rb.CreateSleepThresholdAttr(0.0)
+        rb.CreateMaxDepenetrationVelocityAttr(0.1)  # measured sizes overlap by some mm: push apart gently
+        s = TWIN_SHRINK
+        if kind == "cyl_v":
+            col = mesh_cyl(path + "/col", w / 2 - s, h - 2 * s, "z")
+        elif kind == "cyl_h":
+            col = mesh_cyl(path + "/col", h / 2 - s, d - 2 * s, "y")
+        else:
+            col = mesh_box(path + "/col", w - 2 * s, d - 2 * s, h - 2 * s)
+        UsdShade.MaterialBindingAPI.Apply(col.GetPrim()).Bind(bagm if kind == "bag" else board, UsdShade.Tokens.weakerThanDescendants, "physics")
+        B.append(dict(id=o["id"], kind=kind, w=float(w), d=float(d), h=float(h), mass=o["mass"], measured=bool(o["measured"]), q=[qw, qx, qy, qz], c=o["c"]))
+    for i, c in enumerate(props):
+        static_box(f"/World/Props/p{i}", (0.04, 0.04, 0.02), c, None, visible=False)
+    ids[:] = [b["id"] for b in B]
+    app_utils.play()
+    app.update()
+    boxes = RigidPrim([f"/World/Boxes/b{i}" for i in ids], reset_xform_op_properties=True) if ids else None
+    eoat = RigidPrim("/World/EOAT", reset_xform_op_properties=True)
+    ARM.start()
+    ARM.teleport(q, y)
+    if ids:
+        boxes.set_world_poses(positions=np.array([b["c"] for b in B]), orientations=np.array([b["q"] for b in B]))
+        boxes.set_velocities(linear_velocities=np.zeros((len(ids), 3)), angular_velocities=np.zeros((len(ids), 3)))
+    p0 = np.array([FIRST.setdefault(b["id"], b["c"]) for b in B]).reshape(-1, 3)
+
+
+def settle_twin(items, q, y):
+    """The real wall stands still, so the rebuilt one must stand too. An item that sinks or tips rests on something the camera did
+    not see: small fixed props go under the free part of its underside, and the wall is built again."""
+    props, moved = [], {}
+    for round_ in range(4):
+        build_twin(items, q, y, props)
+        if not ids:
+            return dict(props=0, moved={})
+        step(60)
+        P = boxes.get_world_poses()[0].numpy()
+        moved = {ids[k]: float(np.linalg.norm(P[k] - B[k]["c"])) for k in range(len(ids))}
+        loose = [k for k in range(len(ids)) if moved[ids[k]] > 0.015]
+        if not loose or round_ == 3:
+            break
+        P0, R0 = [np.array(b["c"]) for b in B], [Rotation.from_quat([*b["q"][1:], b["q"][0]]) for b in B]
+        H = [np.array([b["w"], b["d"], b["h"]]) / 2 for b in B]
+        for k in sorted(loose, key=lambda k: P0[k][2])[:3]:  # lowest first: what stands on it follows
+            g = np.linspace(-0.85, 0.85, 7)
+            i = int(np.argmax(np.abs(R0[k].as_matrix()[2])))  # item axis that points up or down
+            o = [a for a in range(3) if a != i]
+            L = np.zeros((49, 3))
+            L[:, o[0]], L[:, o[1]] = (a.ravel() * H[k][b_] for a, b_ in zip(np.meshgrid(g, g), o))
+            L[:, i] = -np.sign(R0[k].as_matrix()[2, i]) * H[k][i]
+            U = R0[k].apply(L) + P0[k] - [0, 0, 0.012]
+            free = np.array([U[j][2] > 0.02 and not any(np.all(np.abs(R0[n].inv().apply(U[j] - P0[n])) < H[n] + 0.021) for n in range(len(B)) if n != k)
+                             for j in range(len(U))])
+            U = U[free]
+            if len(U):  # the outermost free points on four sides
+                props += [U[int(np.argmax(U[:, 0] * a + U[:, 1] * b_))] for a, b_ in ((1, 1), (1, -1), (-1, 1), (-1, -1))]
+    return dict(props=len(props), rounds=round_ + 1, moved={i: round(v, 3) for i, v in moved.items() if v > 0.01})
+
+
+def twin_look(t):
+    """Photo from the cell -> items -> rebuilt wall. False when the camera sees no item any more."""
+    global OBS
+    r = LINK.ask("look", t=t)
+    z = np.load(r["obs"])
+    rgb_, D, sensor = z["rgb"], z["depth"], str(z["sensor"])
+    t0_ = time.perf_counter()
+    seen, left = u1_see.look(rgb_, D, sensor, SAM, np.random.default_rng(args.seed * 1000 + t))
+    items = MEM.update(seen, D, u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))
+    t1_ = time.perf_counter()
+    s = settle_twin(items, np.array(r["q"]), r["y"])
+    PREV_REF[0] = None
+    OBS = dict(rgb=rgb_, items=items)
+    json.dump(dict(items=[{k: v for k, v in o.items() if k not in ("mask", "pts")} for o in items], settle=s, unexplained_px=int(left.sum())),
+              open(os.path.join(LINK.dir, f"t{t:03d}_items.json"), "w"), default=lambda a: a.tolist())
+    print(f"[u1] look t{t}: {len(seen)} seen, {len(items) - len(seen)} remembered, unexplained {int(left.sum())} px, settle {s}, "
+          f"see {t1_ - t0_:.1f}s build {time.perf_counter() - t1_:.1f}s", flush=True)
+    return bool(items)
+
+
+def twin_pick(g, t):
+    """Send the planned motion to the cell; the only news that comes back is whether the vacuum held."""
+    bid, plan = ids[g["k"]], arm_plan(g, g["base_y"])
+    r = dict(result="no_path", motion_s=0.0)
+    if plan:
+        b = B[g["k"]]
+        r = LINK.ask("pick", t=t, face=g["face"], du=g["du"], dv=g["dv"], base_y=g["base_y"], R=g["R"].as_quat(), path=g["path"], retreat=g["retreat"],
+                     plan=dict(pre=plan["pre"], segs=plan["segs"], base=plan["base"] and list(plan["base"])),
+                     aim=dict(id=bid, kind=b["kind"], c=b["c"], size=[b["w"], b["d"], b["h"]]))
+    if r["result"] == "picked":
+        gone.add(bid)
+        MEM.drop(bid)
+    LOG.append(dict(id=bid, result=r["result"], motion_s=r["motion_s"], face=g["face"]))
+    print(f"[u1] cell pick {bid} {g['face']}: {r['result']}", flush=True)
+
+
+def twin_handoff(bid, reason, t):
+    o = next(o for o in MEM.items if o["id"] == bid)
+    n = o["face"] - o["c"]
+    LINK.ask("hand_off", t=t, point=o["face"] - 0.02 * n / max(1e-6, np.linalg.norm(n)), reason=reason)
+    HANDED.add(bid)
+    MEM.drop(bid)
+    LOG.append(dict(id=bid, result="handoff", reason=reason[:200]))
+    print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
+
+
+TWIN_SHRINK = 0.001  # m per side
+FIRST, OBS = {}, None  # where every item was first seen; last image
+if CELL or TWIN:
+    import sys as _sys0
+
+    _sys0.path.insert(0, HERE)
+    from u1_cell import Link, Memory
 SEE_RNG = np.random.default_rng(args.seed * 101 + 17)
 SEE_BIAS = u1_rgbd.SENSORS[SEE]["scale"] * float(SEE_RNG.normal()) if SEE else 0.0  # scale error of this camera, same all run
 PREVIEW = os.environ.get("U1_PREVIEW", "") == "1"
@@ -2001,9 +2184,21 @@ if args.agent:
     AG_FAILS = _co.Counter()
     name = f"agent_{args.agent}" + os.environ.get("U1_TAG", "")
     errs = 0
-    if ARM:
+    if ARM and not TWIN:
         wait_still(None)
+    if CELL:
+        run_cell(name.replace("agent_cell", os.environ.get("U1_NAME", "agent_cell")))
+        app_utils.stop()
+        app.close()
+        raise SystemExit
+    if TWIN:
+        import u1_rgbd
+        import u1_see
+
+        LINK, MEM, SAM = Link(os.environ["U1_IO"]), Memory(), u1_see.Sam()
     for t in range(args.max_picks or 160):
+        if TWIN and not twin_look(t):
+            break
         tab = live_table_cl()
         tab = [r for r in tab if r["id"] not in HANDED]
         if not [r for r in tab if AG_FAILS[r["id"]] < 2]:
@@ -2060,7 +2255,7 @@ if args.agent:
             break
         if d_["action"] == "handoff":
             if d_["item"] in ids and d_["item"] not in gone and d_["item"] not in HANDED:
-                handoff(d_["item"], d_.get("reason", ""))
+                (twin_handoff if TWIN else handoff)(d_["item"], d_.get("reason", ""), *([t] if TWIN else []))
             if args.agent == "replay":
                 _EVW(t, d_, _EV0)
             continue
@@ -2069,7 +2264,10 @@ if args.agent:
         _NOLIFT[0] = False
         g_["base_y"] = d_["base_y"]
         PREV_REF[0] = None
-        pick_g(g_, name)
+        if TWIN:
+            twin_pick(g_, t)
+        else:
+            pick_g(g_, name)
         if AG_TRACE:
             AG_TRACE[-1]["outcome"] = {k_: LOG[-1].get(k_) for k_ in ("result", "fell", "motion_s")}
         if LOG[-1]["result"] != "picked":
@@ -2079,7 +2277,7 @@ if args.agent:
     if REC:
         REC.save()
     json.dump(AG_TRACE, open(os.path.join(DATA, "results" + SFX, f"{name}_{args.seed}_trace.json"), "w"), indent=1, default=str)
-    finish(name, dict(agent=args.agent, model=AG_MODEL if args.agent not in ("ikrule", "ruleprev") else None, effort=AG_EFFORT if args.agent not in ("ikrule", "ruleprev") else None,
+    (LINK.ask if TWIN else finish)(*(["finish"] if TWIN else [name]), extra=dict(agent=args.agent, model=AG_MODEL if args.agent not in ("ikrule", "ruleprev") else None, effort=AG_EFFORT if args.agent not in ("ikrule", "ruleprev") else None,
                       handed_off=sorted(HANDED), n_handoff=len(HANDED),
                       agent_cost_usd=sum((r.get("cost_usd") or 0) for r in AG_TRACE),
                       decision_latency_s=float(np.mean([r["latency_s"] for r in AG_TRACE if "latency_s" in r])) if args.agent != "ikrule" and AG_TRACE else None,

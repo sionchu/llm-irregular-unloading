@@ -10,6 +10,7 @@
 #   -Agent ruleprev -Preview -PrevK 3 -Tag _k3                     agent_ruleprev_k3       same, at most 3 previews per decision
 #   -Agent ikrule -Tag _lift_arm -Arm                             agent_ikrule_lift_arm   any -Agent run with the physical KR210 (u1_arm.py)
 #   -Agent ikrule -Tag _dump -Arm -See deepgl -Dump             camera images + truth of every turn in data\rgbd\<sensor>_<seed>, to develop u1_see.py
+#   -Agent ruleprev -Preview -PrevK 3 -Tag _see -Arm -See deepgl   no true positions: a camera model + u1_see.py feed a rebuilt wall, any -Agent
 #   -Closed stab -Look 3 -Retreat ''                               cl_stab_look3           older front-only heuristics
 #   -Plan rule -Scene '' -Seeds (100..119) -Retreat '' -Grip ''    rule                    open-loop plan from data\plans
 #   -Obs                                                           camera images + tables in data\obs_<Scene>
@@ -37,7 +38,19 @@ foreach ($s in $Seeds) {
   if ($Dump) { $env:U1_SEE_DUMP = "$repo\data\rgbd\${See}_$s" } else { Remove-Item Env:U1_SEE_DUMP -ErrorAction SilentlyContinue }
   $t0 = Get-Date
   L "start $name $s"
+  $cell = $null
+  if ($See -and -not $Dump) {  # camera only: the real container runs as a second program (u1_cell.py)
+    $env:U1_IO = "$repo\data\cell\${name}_$s\$(Get-Date -f MMdd_HHmmss)"; $env:U1_NAME = $name
+    New-Item -ItemType Directory -Force $env:U1_IO | Out-Null
+    Remove-Item Env:U1_ROLE -ErrorAction SilentlyContinue
+    $cell = Start-Process $Isaac -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:U1_IO\cell.log" -RedirectStandardError "$env:U1_IO\cell_err.log" -ArgumentList "$PSScriptRoot\u1_sim_cl.py", '--seed', $s, '--agent', 'cell'
+    $env:U1_ROLE = 'twin'; $env:HF_HUB_OFFLINE = '1'
+  }
   & $Isaac "$PSScriptRoot\u1_sim_cl.py" --seed $s @a 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
+  if ($cell) {
+    if (-not $cell.WaitForExit(120000)) { taskkill /T /F /PID $cell.Id | Out-Null }
+    Select-String -Path "$env:U1_IO\cell.log" -Pattern '\[u1\] RESULT|Traceback|Error' | % { Add-Content $log ("  cell: " + $_.Line) }
+  }
   L "done $name $s $([int]((Get-Date) - $t0).TotalSeconds)s"
 }
 L "END"

@@ -365,7 +365,8 @@ def look(rgb, D, sensor, sam, rng, cand=None):
             ms, fs = [M[i]], [f]
         for m, g in zip(ms, fs):
             o = solid(g, np.median(rgb[::2, ::2][m], 0), D, K, T)
-            o.update(mask=m, q=q, mass=float(np.clip(DENSITY * np.prod(o["size"]) * (0.785 if o["kind"] == "tube" else 1), 0.3, 25)), face=g["face"])
+            o.update(mask=m, q=q, mass=float(np.clip(DENSITY * np.prod(o["size"]) * (0.785 if o["kind"] == "tube" else 1), 0.3, 25)), face=g["face"],
+                     pts=(lambda X: X[rng.choice(len(X), min(200, len(X)), replace=False)])(P[m & C]))
             out.append(o)
     seen = np.any([o["mask"] for o in out], 0) if out else np.zeros(C.shape, bool)
     return out, C & ~seen
