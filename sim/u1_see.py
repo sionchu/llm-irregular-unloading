@@ -252,6 +252,10 @@ def choose(M, sc, lv, P, C, tol, rng, rim=0.0):
         parts = [j for j in parts if not any(k != j and both[k, j] > 0.8 * area[j] and area[k] > area[j] for k in parts)]
         if len(parts) >= 2 and area[parts].sum() > 0.8 * area[i]:
             q[i] = min(q[i], 0.3)
+    whole = [j for j in range(len(M)) if lv[j] == 2 and q[j] > 0.6]
+    for i in np.flatnonzero(lv < 2):  # tape or one side of an item that is there as a whole
+        if any(both[i, j] > 0.85 * area[i] and area[j] > 1.2 * area[i] for j in whole):
+            q[i] = 0.0
     taken, out = np.zeros(F.shape[1], bool), []
     for i in np.argsort(-q):
         if q[i] < 0.45:
@@ -262,6 +266,34 @@ def choose(M, sc, lv, P, C, tol, rng, rim=0.0):
         taken |= F[i]
         out.append((int(i), fits[i], float(q[i])))
     return out
+
+
+def _split(m, f, M, lv, P, C):
+    """SAM can take two cartons of one width, stacked, for one. Each carton has one strip of tape down its face, so two strips of tape
+    end to end are two cartons. -> masks"""
+    if f["kind"] != "box":
+        return [m]
+    X, best = P[m & C], [m]
+    for a, b, ea, eb in ((f["t2"], f["t1"], f["e"][1], f["e"][0]), (f["t1"], f["t2"], f["e"][0], f["e"][1])):
+        S = []
+        for i in np.flatnonzero(lv == 0):
+            n = M[i].sum()
+            if n > 0.4 * m.sum() or (M[i] & m).sum() < 0.85 * n:
+                continue
+            Y = P[M[i] & C]
+            if len(Y) < 30:
+                continue
+            u, v = _span(Y @ a), _span(Y @ b)
+            if v[1] - v[0] < 0.10 and v[1] - v[0] < 0.4 * eb and u[1] - u[0] > 0.05 and not any(min(u[1], w[1]) - max(u[0], w[0]) > 0.02 for w in S):
+                S.append(u)
+        S.sort()
+        if len(S) >= 2 and sum(u[1] - u[0] for u in S) > 0.75 * ea:
+            cut = [(p[1] + q[0]) / 2 for p, q in zip(S[:-1], S[1:])]
+            k = np.full(C.shape, -1)
+            k[m & C] = np.searchsorted(cut, X @ a)
+            best = [k == i for i in range(len(S))]
+            break
+    return best
 
 
 def _far_end(X0, step, n_try, D, K, T):
@@ -327,10 +359,16 @@ def look(rgb, D, sensor, sam, rng, cand=None):
     C = cargo(P)
     tol = max(0.004, 3 * u1_rgbd.SENSORS[sensor]["k"] * 3.2 ** 2)
     out = []
-    for i, f, q in choose(M, sc, lv, P, C, tol, rng, 2 * 3.2 / K[0, 0]):
-        o = solid(f, np.median(rgb[::2, ::2][M[i]], 0), D, K, T)
-        o.update(mask=M[i], q=q, mass=float(np.clip(DENSITY * np.prod(o["size"]) * (0.785 if o["kind"] == "tube" else 1), 0.3, 25)), face=f["face"])
-        out.append(o)
+    rim = 2 * 3.2 / K[0, 0]
+    for i, f, q in choose(M, sc, lv, P, C, tol, rng, rim):
+        ms = _split(M[i], f, M, lv, P, C)
+        fs = [f] if len(ms) == 1 else [fit(P[_erode(m) & C], u1_rgbd.EYE, tol, rng, rim) for m in ms]
+        if any(g is None for g in fs):
+            ms, fs = [M[i]], [f]
+        for m, g in zip(ms, fs):
+            o = solid(g, np.median(rgb[::2, ::2][m], 0), D, K, T)
+            o.update(mask=m, q=q, mass=float(np.clip(DENSITY * np.prod(o["size"]) * (0.785 if o["kind"] == "tube" else 1), 0.3, 25)), face=g["face"])
+            out.append(o)
     seen = np.any([o["mask"] for o in out], 0) if out else np.zeros(C.shape, bool)
     return out, C & ~seen
 
