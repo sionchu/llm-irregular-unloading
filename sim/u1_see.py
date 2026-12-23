@@ -189,6 +189,7 @@ def fit(X, eye, tol, rng, rim=0.0):
         tb = _tube(X, [ev] + ([n] if round_ else [t1, t2]) + ([np.array([0, 0, 1.0])] if abs(ev[2]) > 0.9 else []), tol, rng)
         if tb:
             cov, a, c, r, m = tb
+            r *= 1.06  # the renderer draws a round side as a few flat strips, which lie inside the true circle
             cap = np.zeros(len(X), bool)
             if abs(a @ n) > 0.97:
                 cap[idx] = True
@@ -198,10 +199,6 @@ def fit(X, eye, tol, rng, rim=0.0):
                 a = -a
             s = _span(X[m] @ a)
             s = (s[0] - rim, s[1] + rim)
-            view = _unit(np.cross(np.cross(a, eye - X.mean(0)), a))
-            if abs(a @ n) <= 0.97:  # its outline is a little wider than the arc fitted to noisy points
-                r1 = float(np.clip(np.ptp(_span(X[m] @ np.cross(a, view))) / 2 + rim, r, r + 0.012))
-                c, r = c - view * (r1 - r), r1
             top = d * np.sign(a @ n) if cap.any() else s[1]
             u = X[m] - c
             curved = m.mean() > cover - 0.05 and np.std(np.linalg.norm(u - np.outer(u @ a, a), axis=1)) < 0.65 * np.std(F @ n)
