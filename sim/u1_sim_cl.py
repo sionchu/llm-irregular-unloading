@@ -37,7 +37,7 @@ if SEE:
 
     RES = u1_rgbd.SENSORS[SEE]["res"]
 app = SimulationApp({"headless": True, "width": RES[0], "height": RES[1], "renderer": "RaytracedLighting"},
-                    experience=os.path.join(os.path.dirname(os.path.abspath(__file__)), "twin.kit") if TWIN else "")
+                    experience=os.path.join(os.path.dirname(os.path.abspath(__file__)), "twin.kit") if TWIN and not os.environ.get("U1_DEV_FULL") else "")
 import carb.settings
 
 _cs = carb.settings.get_settings()
