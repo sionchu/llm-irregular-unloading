@@ -27,6 +27,11 @@ ap.add_argument("--look", type=int, default=0, help="physics lookahead over the 
 ap.add_argument("--agent", default="", help="IK agent: opus | astra | ikrule | ruleprev | replay")
 args = ap.parse_args()
 RES = tuple(int(v) for v in os.environ.get("U1_RES", "1280x720").split("x"))
+SEE = os.environ.get("U1_SEE", "")  # RGB-D camera model (u1_rgbd.SENSORS)
+if SEE:
+    import u1_rgbd
+
+    RES = u1_rgbd.SENSORS[SEE]["res"]
 app = SimulationApp({"headless": True, "width": RES[0], "height": RES[1], "renderer": "RaytracedLighting"})
 import carb.settings
 
@@ -67,6 +72,9 @@ LIMIT = 1500.0  # U1 isolates ORDER reasoning: suction limit set high on purpose
 CAM_EYE, CAM_TGT, FOCAL = np.array([0.0, -3.3, 1.30]), np.array([0.0, 0.3, 1.22]), 12.5
 if os.environ.get("U1_VISION") == "1":  # camera on the left door post, looking in past the robot
     CAM_EYE, CAM_TGT, FOCAL = np.array([-1.0, -2.0, 2.0]), np.array([0.15, 0.3, 1.18]), 10.0
+if SEE:
+    CAM_EYE, CAM_TGT = u1_rgbd.EYE, u1_rgbd.TGT
+    FOCAL = 20.955 / 2 / np.tan(np.radians(u1_rgbd.SENSORS[SEE]["hfov"]) / 2)
 if os.environ.get("U1_CAM"):  # "ex,ey,ez,tx,ty,tz,focal" for --frames recordings
     _c = [float(v) for v in os.environ["U1_CAM"].split(",")]
     CAM_EYE, CAM_TGT, FOCAL = np.array(_c[:3]), np.array(_c[3:6]), _c[6]
@@ -678,13 +686,13 @@ frames_dir = args.frames
 fcount = [0]
 rgb = None
 VISION = args.agent in ("opus", "replay") and os.environ.get("U1_VISION", "") == "1"  # the LLM also gets a camera image every turn
-if frames_dir or args.obs or args.datagen or args.vla or SHOW or VISION:
+if frames_dir or args.obs or args.datagen or args.vla or SHOW or VISION or SEE:
     import omni.replicator.core as rep
 
     rp = rep.create.render_product("/World/ShowCam" if SHOW else "/World/Cam", resolution=RES)
     rgb = rep.AnnotatorRegistry.get_annotator("rgb")
     rgb.attach(rp)
-    if VISION:
+    if VISION or SEE:
         depth = rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
         depth.attach(rp)
     rgb_pip = None
@@ -1678,10 +1686,8 @@ def _agp():
     return _agp0() + (AG_PREVIEW_NOTE if PREVIEW else "") + ((AG_BLIND_NOTE if NO_PHOTO else AG_VISION_NOTE) if VISION else "")
 
 
-def vision_image(t):
-    """Camera photo of this turn with item numbers on what the camera can see. Saved with the item outlines (pixels)."""
-    from PIL import Image, ImageDraw, ImageFont
-
+def photo():
+    """RGB and exact depth image of the camera, arm out of the view."""
     if ARM:  # the arm leaves the view first, as a real cell would do
         arm_play(ARM._timed([ARM.q, HOME, PHOTO], 0.8))
         wait_still(None)
@@ -1689,7 +1695,24 @@ def vision_image(t):
         app.update()  # FAST steps physics only; bring the renderer up to date
     for _ in range(3):
         img = snap()
-    D = np.asarray(depth.get_data()).reshape(RES[1], RES[0])
+    return img, np.asarray(depth.get_data()).reshape(RES[1], RES[0])
+
+
+def dump_rgbd(t, d):
+    """Development data for u1_see.py: what the camera returns (tNNN.npz) and, in its own file, the truth to score against."""
+    os.makedirs(d, exist_ok=True)
+    img, Z = photo()
+    np.savez_compressed(os.path.join(d, f"t{t:03d}.npz"), rgb=img, depth=u1_rgbd.observe(Z, SEE, SEE_RNG, SEE_BIAS), sensor=SEE)
+    P, Q = (v.numpy() for v in boxes.get_world_poses())
+    json.dump([dict(id=b["id"], kind=b.get("kind", "box"), p=P[k].tolist(), q=Q[k].tolist(), size=[b["w"], b["d"], b["h"]], mass=b["mass"])
+               for k, b in enumerate(B) if in_wall(k) and ids[k] not in HANDED], open(os.path.join(d, f"t{t:03d}_truth.json"), "w"))
+
+
+def vision_image(t):
+    """Camera photo of this turn with item numbers on what the camera can see. Saved with the item outlines (pixels)."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    img, D = photo()
     im = Image.fromarray(img)
     dr, fnt = ImageDraw.Draw(im), ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 20)
     inv, marks = np.linalg.inv(CM), {}
@@ -1726,6 +1749,8 @@ def _agp0():
     return AG_PROMPT_V3 if v == "v3" else (AG_PROMPT_V2 if CATCH else AG_PROMPT)
 
 
+SEE_RNG = np.random.default_rng(args.seed * 101 + 17)
+SEE_BIAS = u1_rgbd.SENSORS[SEE]["scale"] * float(SEE_RNG.normal()) if SEE else 0.0  # scale error of this camera, same all run
 PREVIEW = os.environ.get("U1_PREVIEW", "") == "1"
 PREV_RNG = np.random.default_rng(args.seed * 53 + 11)
 PREV_DRIFT = []
@@ -1978,6 +2003,8 @@ if args.agent:
         tab = [r for r in tab if r["id"] not in HANDED]
         if not [r for r in tab if AG_FAILS[r["id"]] < 2]:
             break
+        if os.environ.get("U1_SEE_DUMP"):
+            dump_rgbd(t, os.environ["U1_SEE_DUMP"])
         if args.agent == "replay":
             if t == 0:
                 _RT = json.load(open(os.environ["U1_REPLAY"]))
