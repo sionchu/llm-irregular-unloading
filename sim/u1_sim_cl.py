@@ -805,6 +805,7 @@ def catch_update():
 
 
 PUSH = [None]  # twin: forces on the items at every physics step, see settle_twin()
+FREE = [None]  # twin: the item on the pad gets none
 
 
 def step(n=1, target=None, arm_to=None):
@@ -1974,7 +1975,6 @@ def twin_handoff(bid, reason, t):
 CREEP, SAG, HOLD = 0.024, 0.006, 1.5  # m, m, times the weight
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
 FIRST, HELD, OBS = {}, set(), None  # where every item was first seen; items held by springs; last image
-FREE = [None]  # the item on the pad: no spring
 if CELL or TWIN:
     import sys as _sys0
 
