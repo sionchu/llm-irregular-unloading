@@ -2190,7 +2190,7 @@ if args.agent:
     if ARM and not TWIN:
         wait_still(None)
     if CELL:
-        run_cell(name.replace("agent_cell", os.environ.get("U1_NAME", "agent_cell")))
+        run_cell(os.environ["U1_NAME"])
         app_utils.stop()
         app.close()
         raise SystemExit
@@ -2198,6 +2198,9 @@ if args.agent:
         import u1_rgbd
 
         LINK, EYES, MEM = Link(os.environ["U1_IO"]), Link(os.path.join(os.environ["U1_IO"], "see")), Memory()
+        if os.environ.get("U1_DEV"):
+            exec(compile(open(os.environ["U1_DEV"]).read(), "dev", "exec"))
+            raise SystemExit
     for t in range(args.max_picks or 160):
         if TWIN and not twin_look(t):
             break
