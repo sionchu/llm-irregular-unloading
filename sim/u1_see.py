@@ -252,10 +252,8 @@ def choose(M, sc, lv, P, C, tol, rng, rim=0.0):
         parts = [j for j in parts if not any(k != j and both[k, j] > 0.8 * area[j] and area[k] > area[j] for k in parts)]
         if len(parts) >= 2 and area[parts].sum() > 0.8 * area[i]:
             q[i] = min(q[i], 0.3)
-    whole = [j for j in range(len(M)) if lv[j] == 2 and q[j] > 0.6]
-    for i in np.flatnonzero(lv < 2):  # tape or one side of an item that is there as a whole
-        if any(both[i, j] > 0.85 * area[i] and area[j] > 1.2 * area[i] for j in whole):
-            q[i] = 0.0
+    for i in np.flatnonzero(lv < 2):  # tape or one side of an item: its turn comes only if the whole item was refused
+        q[i] = min([q[i]] + [q[j] - 0.01 for j in range(len(M)) if lv[j] == 2 and q[j] > 0.6 and both[i, j] > 0.85 * area[i] and area[j] > 1.2 * area[i]])
     taken, out = np.zeros(F.shape[1], bool), []
     for i in np.argsort(-q):
         if q[i] < 0.45:
