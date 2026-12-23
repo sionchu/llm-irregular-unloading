@@ -1828,7 +1828,10 @@ def build_twin(items, q, y, props=()):
         UsdPhysics.MassAPI.Apply(x.GetPrim()).CreateMassAttr(o["mass"])
         rb = PhysxSchema.PhysxRigidBodyAPI.Apply(x.GetPrim())
         rb.CreateSleepThresholdAttr(0.0)
-        rb.CreateMaxDepenetrationVelocityAttr(0.1)  # measured sizes overlap by some mm: push apart gently
+        if TWIN_DEPEN:
+            rb.CreateMaxDepenetrationVelocityAttr(TWIN_DEPEN)  # measured sizes overlap by some mm: push apart gently
+        if TWIN_ITERS:
+            rb.CreateSolverPositionIterationCountAttr(TWIN_ITERS)
         s = TWIN_SHRINK
         if kind == "cyl_v":
             col = mesh_cyl(path + "/col", w / 2 - s, h - 2 * s, "z")
@@ -1933,7 +1936,7 @@ def twin_handoff(bid, reason, t):
     print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
 
 
-TWIN_SHRINK = 0.001  # m per side
+TWIN_SHRINK, TWIN_DEPEN, TWIN_ITERS = 0.0, 0.0, 0  # m per side, m/s, solver iterations (0 = PhysX default)
 FIRST, OBS = {}, None  # where every item was first seen; last image
 if CELL or TWIN:
     import sys as _sys0
