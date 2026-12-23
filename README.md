@@ -25,7 +25,7 @@ It is not perfect: on wall 300 one pick that previewed clean dropped 8 boxes.
 ### With the real arm in physics
 
 Above, only the suction pad moves in physics; the arm is an IK reachability check. `run.ps1 -Arm` (`sim/u1_arm.py`) drives the KR210 joints instead:
-speed-limited joints, and the arm collides with boxes and container. Same 5 walls, 212 items, one run each ([clip](media/kr210_physical_arm.mp4)):
+speed-limited joints, and the arm collides with boxes and container. Same 5 walls, 212 items, one run each ([video, Korean](media/arm_unload_KO.mp4), [raw clip](media/kr210_physical_arm.mp4)):
 
 | Decider, physical arm | Picked | Fell | Hand-offs | Previews | Decision |
 |---|---|---|---|---|---|
@@ -65,7 +65,7 @@ Limits: simulation only, perception uses simulator ground truth (no camera yet),
 - `sim/analysis/` summary tables from the results. No Isaac Sim needed.
 - `data/` walls, plans, results and summaries. `agent_*_trace.json` holds every decision and tool call.
 - `video/` Remotion 4 project for the KO/EN explainer video, plus the scripts that record its clips.
-- `media/` stills from the video.
+- `media/` stills and the physical-arm video.
 
 ## Running
 
@@ -78,8 +78,11 @@ powershell -File sim\run.ps1 -Agent ikrule -Tag _lift
 $env:U1_SC = 'irregular'; python sim\analysis\u1_summary.py
 # record clips from logged runs, then render the video
 powershell -File video\render_clips.ps1
+# physical-arm video: re-run the logged runs with physics, record every pose, render the recording
+powershell -File video\render_arm.ps1
 ```
 
 Results already in `data/` are skipped: use another `-Tag` or `-Seeds` to run again.
 Pass `-Isaac <path to python.bat>` if Isaac Sim is not in `C:\isaacsim`.
+Re-running a logged physical-arm run repeats it exactly: on wall 302 all 26 rule steps, 38 Opus steps and 358 preview calls came out the same.
 Fonts and rendered clips are not committed (see `video/public/README.md`).
