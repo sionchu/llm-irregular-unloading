@@ -1967,7 +1967,7 @@ def twin_look(t):
     with open(EYES.ask("see", obs=r["obs"], seed=args.seed * 1000 + t)["items"], "rb") as f:
         a = pickle.load(f)
     seen, left = a["items"], a["unexplained"]
-    items = MEM.update(seen, D, u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))
+    items = MEM.update(seen, D * a["scale"], u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))
     t1_ = time.perf_counter()
     s = settle_twin(items, np.array(r["q"]), r["y"])
     PREV_REF[0] = None

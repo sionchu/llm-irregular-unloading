@@ -18,11 +18,27 @@ MODEL = "facebook/sam2.1-hiera-large"
 WALL_X, ROOF_Z, BACK_Y = 1.15, 2.69, 0.67  # empty container, known to the robot
 
 
-def cargo(P):
-    """Pixels that belong to the load: inside the container (or fallen out just in front of it), off its walls."""
+def cargo(P, sensor):
+    """Pixels that belong to the load: inside the container (or fallen out just in front of it), off its walls by more than the noise."""
     x, y, z = P[..., 0], P[..., 1], P[..., 2]
+    m = 3 * u1_rgbd.SENSORS[sensor]["k"] * 3.5 ** 2
     with np.errstate(invalid="ignore"):
-        return (np.abs(x) < WALL_X - 0.02) & (z > 0.025) & (z < ROOF_Z - 0.03) & (y < BACK_Y - 0.03) & (y > -1.2)
+        return (np.abs(x) < WALL_X - max(0.02, m)) & (z > max(0.025, m)) & (z < ROOF_Z - max(0.03, m)) & (y < BACK_Y - max(0.03, m)) & (y > -1.2)
+
+
+def rescale(D, K, T):
+    """Factor that undoes the scale error of the depth camera: the one that puts most points on the floor, side walls and back of the
+    container, whose places are known. Within 0.3 % of 1 it stays 1."""
+    P = u1_rgbd.cloud(D, K, T)[::6, ::6].reshape(-1, 3)
+    P = P[np.isfinite(P[:, 0])] - T[:3, 3]
+    S, n = np.arange(0.96, 1.0401, 0.0025), []
+    for s in S:
+        x, y, z = (P * s + T[:3, 3]).T
+        ok = (np.abs(x) < WALL_X + 0.1) & (y > -0.5) & (y < BACK_Y + 0.1) & (z > -0.1)
+        d = np.min([np.abs(np.abs(x) - WALL_X), np.abs(y - BACK_Y), np.abs(z)], 0)[ok]
+        n.append(np.exp(-(d / 0.012) ** 2).sum())
+    s = float(S[int(np.argmax(n))])
+    return 1.0 if abs(s - 1) < 0.003 else s
 
 
 class Sam:
@@ -217,7 +233,7 @@ DENSITY = 120.0  # kg/m3, assumed for every item: a camera cannot weigh
 def pieces(rgb, D, sensor, sam, grid=20):
     """-> candidate masks at half resolution (n, h/2, w/2), score, level (0 = part, 1 = in between, 2 = whole, as SAM orders them)"""
     K, T = u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT)
-    C = cargo(u1_rgbd.cloud(D, K, T))
+    C = cargo(u1_rgbd.cloud(D, K, T), sensor)
     h, w = D.shape
     yy, xx = np.mgrid[grid // 2:h:grid, grid // 2:w:grid]
     ok = C[yy, xx]
@@ -394,9 +410,10 @@ def solid(f, rgb_med, D, K, T):
 def look(rgb, D, sensor, sam, rng, cand=None):
     """One RGB-D image -> list of items (centre, rotation, size, kind, mass guess) with the pixels they were seen on."""
     K, T = u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT)
+    D = D * rescale(D, K, T)
     M, sc, lv = cand if cand is not None else pieces(rgb, D, sensor, sam)
     P = u1_rgbd.cloud(D, K, T)[1::2, 1::2]  # the middle of a mask pixel lies between two image pixels; this one fits the true edges best
-    C = cargo(P)
+    C = cargo(P, sensor)
     if not len(M):
         return [], C
     tol = max(0.004, 3 * u1_rgbd.SENSORS[sensor]["k"] * 3.2 ** 2)
@@ -493,8 +510,9 @@ def main():
         dt = time.time() - t0
         _paint(rgb, out, f[:-4] + "_see.jpg")
         T = _truth(f[:-4] + "_truth.json")
-        P = u1_rgbd.cloud(D, u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))[1::2, 1::2]
-        C = cargo(P)
+        K, V = u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT)
+        P = u1_rgbd.cloud(D * rescale(D, K, V), K, V)[1::2, 1::2]
+        C = cargo(P, sensor)
         I = owner(P, C, T, 0.02 if sensor == "deepgl" else 0.06)
         px = np.bincount(I.ravel(), minlength=max(t["id"] for t in T) + 1)
         got = {}
@@ -549,7 +567,7 @@ def serve(folder):
         out, left = look(z["rgb"], z["depth"], str(z["sensor"]), sam, np.random.default_rng(m["seed"]))
         f = os.path.splitext(m["obs"])[0] + "_items.pkl"
         with open(f, "wb") as h:
-            pickle.dump(dict(items=out, unexplained=int(left.sum())), h)
+            pickle.dump(dict(items=out, unexplained=int(left.sum()), scale=rescale(z["depth"], u1_rgbd.intrinsics(str(z["sensor"])), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))), h)
         link.reply(items=f)
 
 
