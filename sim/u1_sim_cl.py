@@ -6,6 +6,7 @@
 import argparse
 import json
 import os
+import pickle
 import time
 
 import numpy as np
@@ -1891,15 +1892,17 @@ def twin_look(t):
     z = np.load(r["obs"])
     rgb_, D, sensor = z["rgb"], z["depth"], str(z["sensor"])
     t0_ = time.perf_counter()
-    seen, left = u1_see.look(rgb_, D, sensor, SAM, np.random.default_rng(args.seed * 1000 + t))
+    with open(EYES.ask("see", obs=r["obs"], seed=args.seed * 1000 + t)["items"], "rb") as f:
+        a = pickle.load(f)
+    seen, left = a["items"], a["unexplained"]
     items = MEM.update(seen, D, u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))
     t1_ = time.perf_counter()
     s = settle_twin(items, np.array(r["q"]), r["y"])
     PREV_REF[0] = None
     OBS = dict(rgb=rgb_, items=items)
-    json.dump(dict(items=[{k: v for k, v in o.items() if k not in ("mask", "pts")} for o in items], settle=s, unexplained_px=int(left.sum())),
+    json.dump(dict(items=[{k: v for k, v in o.items() if k not in ("mask", "pts")} for o in items], settle=s, unexplained_px=left),
               open(os.path.join(LINK.dir, f"t{t:03d}_items.json"), "w"), default=lambda a: a.tolist())
-    print(f"[u1] look t{t}: {len(seen)} seen, {len(items) - len(seen)} remembered, unexplained {int(left.sum())} px, settle {s}, "
+    print(f"[u1] look t{t}: {len(seen)} seen, {len(items) - len(seen)} remembered, unexplained {left} px, settle {s}, "
           f"see {t1_ - t0_:.1f}s build {time.perf_counter() - t1_:.1f}s", flush=True)
     return bool(items)
 
@@ -2193,9 +2196,8 @@ if args.agent:
         raise SystemExit
     if TWIN:
         import u1_rgbd
-        import u1_see
 
-        LINK, MEM, SAM = Link(os.environ["U1_IO"]), Memory(), u1_see.Sam()
+        LINK, EYES, MEM = Link(os.environ["U1_IO"]), Link(os.path.join(os.environ["U1_IO"], "see")), Memory()
     for t in range(args.max_picks or 160):
         if TWIN and not twin_look(t):
             break
@@ -2277,6 +2279,8 @@ if args.agent:
     if REC:
         REC.save()
     json.dump(AG_TRACE, open(os.path.join(DATA, "results" + SFX, f"{name}_{args.seed}_trace.json"), "w"), indent=1, default=str)
+    if TWIN:
+        EYES.ask("stop")
     (LINK.ask if TWIN else finish)(*(["finish"] if TWIN else [name]), extra=dict(agent=args.agent, model=AG_MODEL if args.agent not in ("ikrule", "ruleprev") else None, effort=AG_EFFORT if args.agent not in ("ikrule", "ruleprev") else None,
                       handed_off=sorted(HANDED), n_handoff=len(HANDED),
                       agent_cost_usd=sum((r.get("cost_usd") or 0) for r in AG_TRACE),

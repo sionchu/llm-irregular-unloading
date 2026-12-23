@@ -44,11 +44,13 @@ foreach ($s in $Seeds) {
     New-Item -ItemType Directory -Force $env:U1_IO | Out-Null
     Remove-Item Env:U1_ROLE -ErrorAction SilentlyContinue
     $cell = Start-Process $Isaac -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:U1_IO\cell.log" -RedirectStandardError "$env:U1_IO\cell_err.log" -ArgumentList "$PSScriptRoot\u1_sim_cl.py", '--seed', $s, '--agent', 'cell'
-    $env:U1_ROLE = 'twin'; $env:HF_HUB_OFFLINE = '1'
+    $env:HF_HUB_OFFLINE = '1'; New-Item -ItemType Directory -Force "$env:U1_IO\see" | Out-Null
+    $eyes = Start-Process python -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:U1_IO\see.log" -RedirectStandardError "$env:U1_IO\see_err.log" -ArgumentList "$PSScriptRoot\u1_see.py", 'serve', "$env:U1_IO\see"
+    $env:U1_ROLE = 'twin'
   }
   & $Isaac "$PSScriptRoot\u1_sim_cl.py" --seed $s @a 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
   if ($cell) {
-    if (-not $cell.WaitForExit(120000)) { taskkill /T /F /PID $cell.Id | Out-Null }
+    foreach ($p in $cell, $eyes) { if (-not $p.WaitForExit(60000)) { taskkill /T /F /PID $p.Id | Out-Null } }
     Select-String -Path "$env:U1_IO\cell.log" -Pattern '\[u1\] RESULT|Traceback|Error' | % { Add-Content $log ("  cell: " + $_.Line) }
   }
   L "done $name $s $([int]((Get-Date) - $t0).TotalSeconds)s"

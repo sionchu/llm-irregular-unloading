@@ -3,6 +3,8 @@ position, tilt and size of a box or tube. Nothing here reads the simulator state
 
     python u1_see.py show <tNNN.npz> [out.jpg]        what it finds in one image
     python u1_see.py score <dir> [dir ...]            against the truth files of run.ps1 -Dump
+    python u1_see.py serve <folder>                   answers the twin of a camera-only run (u1_cell.py); its own program because
+                                                      Isaac Sim's Python cannot load transformers next to its own torch
 """
 import os
 import sys
@@ -487,5 +489,25 @@ def main():
     print(f"TOTAL images {len(rows)} visible {V} found {len(G)} ({len(G) / V:.1%}), within 1.5 cm off the face and 5 cm along it {len(good)} ({len(good) / V:.1%}), extra {sum(r[4] for r in rows)}")
 
 
+def serve(folder):
+    """Every request names one image; the answer is a pickle with the items in it."""
+    import pickle
+
+    from u1_cell import Link
+
+    link, sam = Link(folder), Sam()
+    while True:
+        m = link.wait()
+        if m["cmd"] == "stop":
+            link.reply()
+            return
+        z = np.load(m["obs"])
+        out, left = look(z["rgb"], z["depth"], str(z["sensor"]), sam, np.random.default_rng(m["seed"]))
+        f = os.path.splitext(m["obs"])[0] + "_items.pkl"
+        with open(f, "wb") as h:
+            pickle.dump(dict(items=out, unexplained=int(left.sum())), h)
+        link.reply(items=f)
+
+
 if __name__ == "__main__":
-    main()
+    serve(sys.argv[2]) if sys.argv[1] == "serve" else main()
