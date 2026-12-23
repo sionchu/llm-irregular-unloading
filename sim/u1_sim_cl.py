@@ -869,6 +869,15 @@ def arm_play(traj):
     return max(err, ARM.error())
 
 
+def base_to(y1, q1):
+    q0_, y0_ = ARM.state()
+    n = max(1, int(abs(y1 - y0_) / BASE_V * 60 * 1.5))
+    for i in range(1, n + 1):
+        u = i / n
+        u = u * u * (3 - 2 * u)
+        step(1, arm_to=(q0_ + (q1 - q0_) * u, y0_ + (y1 - y0_) * u))
+
+
 def drive_base(y, secs=1.0):
     if not (SHOW and frames_dir) or abs(SHOW["base"][1, 3] - y) < 1e-3:
         return show_base(y)
@@ -1452,13 +1461,7 @@ def pick_g(g, name):
             return
         err_ = arm_play(plan_["pre"][0])
         if plan_["base"]:
-            y1_, q1_ = plan_["base"]
-            q0_, y0_ = ARM.state()
-            n_ = max(1, int(abs(y1_ - y0_) / BASE_V * 60 * 1.5))
-            for i_ in range(1, n_ + 1):
-                u_ = i_ / n_
-                u_ = u_ * u_ * (3 - 2 * u_)
-                step(1, arm_to=(q0_ + (q1_ - q0_) * u_, y0_ + (y1_ - y0_) * u_))
+            base_to(*plan_["base"])
             err_ = max(err_, arm_play(plan_["pre"][1]))
         segs_ = iter(plan_["segs"])
         go = lambda a_, b_, secs_, R_: ERRS_.append(arm_play(next(segs_)))
@@ -1690,6 +1693,8 @@ def photo():
     """RGB and exact depth image of the camera, arm out of the view."""
     if ARM:  # the arm leaves the view first, as a real cell would do
         arm_play(ARM._timed([ARM.q, HOME, PHOTO], 0.8))
+        if SEE and ARM.y > BASE_YS[0] + 0.01:  # and the base backs off: near the door the arm hides a third of the wall
+            base_to(BASE_YS[0], ARM.q)
         wait_still(None)
     for _ in range(3):
         app.update()  # FAST steps physics only; bring the renderer up to date
