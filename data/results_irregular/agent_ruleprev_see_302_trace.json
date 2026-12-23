@@ -1,0 +1,1661 @@
+[
+ {
+  "t": 0,
+  "latency_s": 16.63,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 33,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 33,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 5.7
+  }
+ },
+ {
+  "t": 1,
+  "latency_s": 46.89,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 9,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 14,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     41,
+     9
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 37,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     2,
+     7,
+     41,
+     25,
+     22,
+     21,
+     13,
+     30,
+     29,
+     27,
+     36,
+     42,
+     40
+    ]
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 42,
+   "reason": "no safe grasp in 3 previews"
+  }
+ },
+ {
+  "t": 2,
+  "latency_s": 36.91,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 9,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 19,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     31,
+     3,
+     10,
+     11,
+     18,
+     30
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 14,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     41,
+     9
+    ]
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 9,
+   "reason": "no safe grasp in 3 previews"
+  }
+ },
+ {
+  "t": 3,
+  "latency_s": 61.57,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 19,
+    "face": "front",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "picked",
+    "would_fall": [
+     31,
+     3,
+     10,
+     18,
+     11,
+     30
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 14,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     41
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 31,
+    "face": "front",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 31,
+    "face": "front",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 31,
+    "face": "front",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "picked",
+    "would_fall": [
+     3,
+     43,
+     19,
+     10,
+     18,
+     11,
+     30
+    ]
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 19,
+   "reason": "no safe grasp in 5 previews"
+  }
+ },
+ {
+  "t": 4,
+  "latency_s": 30.89,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 14,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     41
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 31,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     43
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 41,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 41,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 4.9
+  }
+ },
+ {
+  "t": 5,
+  "latency_s": 8.79,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 14,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 14,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 9.6
+  }
+ },
+ {
+  "t": 6,
+  "latency_s": 32.83,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 31,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 31,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     43
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 2,
+    "face": "front",
+    "du": 0.09,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 2,
+   "face": "front",
+   "du": 0.09,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 5.0
+  }
+ },
+ {
+  "t": 7,
+  "latency_s": 13.55,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 31,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 31,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 11.7
+  }
+ },
+ {
+  "t": 8,
+  "latency_s": 40.26,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 64,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": [
+     21,
+     50,
+     51
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 23,
+    "face": "front",
+    "du": 0.09,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     21,
+     64
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 23,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 23,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 9.1
+  }
+ },
+ {
+  "t": 9,
+  "latency_s": 39.2,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 64,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 23,
+    "face": "front",
+    "du": 0.09,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": [
+     21,
+     49,
+     64
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 23,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 23,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 9.1
+  }
+ },
+ {
+  "t": 10,
+  "latency_s": 15.61,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 64,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 23,
+   "reason": "two failed grips"
+  }
+ },
+ {
+  "t": 11,
+  "latency_s": 39.35,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 64,
+    "face": "top",
+    "du": -0.09,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 60,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     70,
+     53,
+     64,
+     50,
+     51
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 51,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 51,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 7.2
+  }
+ },
+ {
+  "t": 12,
+  "latency_s": 59.41,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 64,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": [
+     70,
+     13,
+     71,
+     27,
+     50,
+     51
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 64,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     70,
+     13,
+     71,
+     66,
+     27,
+     50,
+     51
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     50,
+     51
+    ]
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 64,
+   "reason": "no safe grasp in 4 previews"
+  }
+ },
+ {
+  "t": 13,
+  "latency_s": 40.83,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     50,
+     51
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 51,
+    "face": "top",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "picked",
+    "would_fall": [
+     70,
+     13
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 60,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 60,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "grip_lost",
+   "fell": null,
+   "motion_s": 8.8
+  }
+ },
+ {
+  "t": 14,
+  "latency_s": 40.47,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     53,
+     66,
+     13,
+     50,
+     51
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 51,
+    "face": "top",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 51,
+   "face": "top",
+   "du": 0.0,
+   "dv": -0.09,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 7.4
+  }
+ },
+ {
+  "t": 15,
+  "latency_s": 1.59,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_path",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_path",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_path",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 51,
+   "reason": "two failed grips"
+  }
+ },
+ {
+  "t": 16,
+  "latency_s": 36.52,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     55
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 55,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 55,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 55,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 5.8
+  }
+ },
+ {
+  "t": 17,
+  "latency_s": 48.33,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 70,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 70,
+   "reason": "no safe grasp in 3 previews"
+  }
+ },
+ {
+  "t": 18,
+  "latency_s": 10.38,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 13,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 13,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 5.8
+  }
+ },
+ {
+  "t": 19,
+  "latency_s": 13.67,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 84,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 84,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 7.5
+  }
+ },
+ {
+  "t": 20,
+  "latency_s": 28.42,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     61,
+     56
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 82,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 82,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 9.0
+  }
+ },
+ {
+  "t": 21,
+  "latency_s": 28.26,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     61,
+     56
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 82,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 82,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 9.0
+  }
+ },
+ {
+  "t": 22,
+  "latency_s": 14.37,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     61,
+     56
+    ]
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 82,
+   "reason": "two failed grips"
+  }
+ },
+ {
+  "t": 23,
+  "latency_s": 28.04,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     56
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 4,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 4,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 8.6
+  }
+ },
+ {
+  "t": 24,
+  "latency_s": 12.55,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 73,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 73,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 8.1
+  }
+ },
+ {
+  "t": 25,
+  "latency_s": 23.1,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     56,
+     61
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 75,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 75,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 5.9
+  }
+ },
+ {
+  "t": 26,
+  "latency_s": 22.99,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     56,
+     61
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 77,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 77,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 6.4
+  }
+ },
+ {
+  "t": 27,
+  "latency_s": 23.53,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     56,
+     61
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 77,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 77,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 6.8
+  }
+ },
+ {
+  "t": 28,
+  "latency_s": 52.46,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "grip_lost",
+    "would_fall": [
+     56,
+     61
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 58,
+    "face": "top",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "picked",
+    "would_fall": [
+     56,
+     61
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 56,
+   "reason": "no safe grasp in 5 previews"
+  }
+ },
+ {
+  "t": 29,
+  "latency_s": 50.57,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     90,
+     61,
+     59
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 58,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": [
+     90
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 90,
+   "reason": "no safe grasp in 5 previews"
+  }
+ },
+ {
+  "t": 30,
+  "latency_s": 49.68,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 26,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": [
+     61,
+     59
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 58,
+    "face": "top",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "picked",
+    "would_fall": [
+     61
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 26,
+   "reason": "no safe grasp in 5 previews"
+  }
+ },
+ {
+  "t": 31,
+  "latency_s": 36.53,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 58,
+    "face": "top",
+    "du": 0.0,
+    "dv": -0.09,
+    "result": "picked",
+    "would_fall": [
+     61
+    ]
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 61,
+   "reason": "no safe grasp in 4 previews"
+  }
+ },
+ {
+  "t": 32,
+  "latency_s": 8.32,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 58,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 58,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 6.7
+  }
+ },
+ {
+  "t": 33,
+  "latency_s": 8.17,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 93,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.09,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 93,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 6.7
+  }
+ },
+ {
+  "t": 34,
+  "latency_s": 30.57,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 92,
+    "face": "top",
+    "du": 0.073,
+    "dv": 0.0,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 79,
+   "reason": "no safe grasp in 4 previews"
+  }
+ },
+ {
+  "t": 35,
+  "latency_s": 21.13,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 92,
+    "face": "top",
+    "du": 0.0,
+    "dv": -0.073,
+    "result": "no_path",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 92,
+   "reason": "no safe grasp in 4 previews"
+  }
+ },
+ {
+  "t": 36,
+  "latency_s": 20.5,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 66,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.076,
+    "result": "no_grip",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "handoff",
+   "item": 66,
+   "reason": "no safe grasp in 3 previews"
+  }
+ },
+ {
+  "t": 37,
+  "latency_s": 8.34,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 87,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 87,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 8.4
+  }
+ },
+ {
+  "t": 38,
+  "latency_s": 15.4,
+  "calls": [
+   {
+    "tool": "preview_grasp",
+    "item": 28,
+    "face": "front",
+    "du": 0.0,
+    "dv": 0.071,
+    "result": "no_grip",
+    "would_fall": []
+   },
+   {
+    "tool": "preview_grasp",
+    "item": 28,
+    "face": "top",
+    "du": 0.0,
+    "dv": 0.0,
+    "result": "picked",
+    "would_fall": []
+   }
+  ],
+  "decision": {
+   "action": "execute",
+   "item": 28,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 8.7
+  }
+ }
+]
