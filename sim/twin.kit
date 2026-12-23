@@ -1,0 +1,66 @@
+# Isaac Sim without any rendering, for the planner program of a camera-only run (u1_cell.py): physics, robot kinematics, gripper.
+# About a quarter of the memory of the full app, so that both programs fit on one PC. Paths as in u1_arm.py: C:/isaacsim.
+[package]
+title = "Unloading twin"
+version = "1.0.0"
+
+[dependencies]
+"isaacsim.core.deprecation_manager" = { order = -100 }
+"isaacsim.simulation_app" = {}
+"isaacsim.core.version" = {}
+"isaacsim.core.simulation_manager" = {}
+"isaacsim.core.experimental.prims" = {}
+"isaacsim.core.experimental.utils" = {}
+"isaacsim.core.utils" = {}
+"isaacsim.robot.schema" = {}
+"isaacsim.robot.surface_gripper" = {}
+"isaacsim.robot_motion.lula" = {}
+"isaacsim.robot_motion.motion_generation" = {}
+"isaacsim.storage.native" = {}
+"omni.isaac.core_archive" = {}
+"omni.kit.loop-isaac" = {}
+"omni.pip.compute" = {}
+"omni.physx.tensors" = {}
+"omni.physics.physx" = {}
+"omni.physics.stageupdate" = {}
+"omni.kit.stage_template.core" = {}
+"omni.warp.core" = {}
+
+[settings]
+exts."omni.usd".locking.onClose = false
+foundation.verifyOsVersion.enabled = false
+physics.autoPopupSimulationOutputWindow = false
+
+[settings.app]
+name = "Unloading twin"
+version = "1.0.0"
+content.emptyStageOnStart = true
+fastShutdown = true
+file.ignoreUnsavedStage = true
+hangDetector.enabled = false
+settings.persistent = false
+useFabricSceneDelegate = false
+enableDeveloperWarnings = false
+runLoops.main.rateLimitEnabled = false
+runLoops.main.manualModeEnabled = true
+player.useFixedTimeStepping = false
+events.qualifiedNames = true
+
+[settings.app.exts.folders]
+'++' = [
+    "C:/isaacsim/apps",
+    "C:/isaacsim/exts",
+    "C:/isaacsim/extscache",
+    "C:/isaacsim/extsUser",
+    "C:/isaacsim/extsDeprecated",
+]
+
+[settings.persistent]
+app.primCreation.DefaultXformOpOrder = "xformOp:translate, xformOp:orient, xformOp:scale"
+app.primCreation.DefaultXformOpType = "Scale, Orient, Translate"
+app.primCreation.DefaultXformOpPrecision = "Double"
+app.primCreation.DefaultRotationOrder = "ZYX"
+app.primCreation.PrimCreationWithDefaultXformOps = true
+app.stage.upAxis = "Z"
+physics.resetOnStop = true
+simulation.defaultMetersPerUnit = 1.0
