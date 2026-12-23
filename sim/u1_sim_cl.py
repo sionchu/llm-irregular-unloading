@@ -1897,7 +1897,7 @@ def settle_twin(items, q, y):
     R0 = Rotation.from_quat(Q0[:, [1, 2, 3, 0]])
     m = np.array([b["mass"] for b in B])[:, None]
     inert = m * (np.array([[b["w"], b["d"], b["h"]] for b in B]) ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
-    held, w = np.array([[float(i in HELD)] for i in ids]), (9.81 / SAG) ** 0.5  # start with what was held in the last image
+    held, w = np.zeros((len(ids), 1)), (9.81 / SAG) ** 0.5
     unit = 9.81 * m * np.array([1.0, 0.1])  # its weight; its weight on a 10 cm lever
     top, used = np.full((len(ids), 2), HOLD), np.zeros((len(ids), 2))
 
@@ -1913,7 +1913,6 @@ def settle_twin(items, q, y):
             used[:, i] = np.minimum(n, top[:, i])
         boxes.apply_forces_and_torques_at_pos(f, t)
 
-    PUSH[0] = springs if held.any() else None
     for _ in range(12):
         for _ in range(4):
             step(15)
@@ -1941,6 +1940,15 @@ def settle_twin(items, q, y):
             need[far >= 0.015] = HOLD
         boxes.set_world_poses(positions=X0, orientations=Q0)
         still()
+        idle = (held[:, 0] > 0) & (used.max(1) < 0.15)  # stands by itself now that the others are held
+        if idle.any():
+            held[idle] = 0.0
+            step(60)
+            far = np.linalg.norm(boxes.get_world_poses()[0].numpy() - X0, axis=1)
+            if far.max() >= 0.015:
+                held[idle] = 1.0
+            boxes.set_world_poses(positions=X0, orientations=Q0)
+            still()
     HELD.clear()
     HELD.update(i for i, h in zip(ids, held[:, 0]) if h)
     return dict(held=sorted(HELD), push=[round(float(a), 2) for a, h in zip(top[:, 0], held[:, 0]) if h], sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
@@ -1996,7 +2004,7 @@ def twin_handoff(bid, reason, t):
 
 CREEP, SAG, HOLD = 0.024, 0.006, 1.5  # m, m, times the weight
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
-FIRST, HELD, SOLID, OBS = {}, set(), [], None  # where every item was first seen; items held by springs; their shapes; last image
+FIRST, HELD, SOLID, OBS = {}, set(), [], None  # where every item was first seen; items held by springs in the current image; their shapes; the image
 if CELL or TWIN:
     import sys as _sys0
 
