@@ -1882,7 +1882,7 @@ def settle_twin(items, q, y):
     """The real wall stands still, so the rebuilt one must stand too, although sizes are off by some mm and what the camera could not see is
     missing. First everything creeps down by at most CREEP to close the gaps. An item that then still slides or falls on its own is held by
     a soft spring, at most HOLD times its weight: something the camera missed carries it. -> which items are held
-    A preview lets go of the held items that rest on the picked one (loosened())."""
+    A preview lets go of the held items that rest on the picked one (loosened()) and of those that get pushed away by more than BREAK."""
     PUSH[0] = None
     build_twin(items, q, y)
     if not ids:
@@ -1899,11 +1899,13 @@ def settle_twin(items, q, y):
     inert = m * (np.array([[b["w"], b["d"], b["h"]] for b in B]) ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
     held, w = np.zeros((len(ids), 1)), (9.81 / SAG) ** 0.5
     unit = 9.81 * m * np.array([1.0, 0.1])  # its weight; its weight on a 10 cm lever
-    top, used = np.full((len(ids), 2), HOLD), np.zeros((len(ids), 2))
+    top, used, done = np.full((len(ids), 2), HOLD), np.zeros((len(ids), 2)), []
 
     def springs():
         X, Q = (v.numpy() for v in boxes.get_world_poses())
         V, W = (v.numpy() for v in boxes.get_velocities())
+        if done:  # pushed out of its place: whatever carried it there does not any more
+            FREE.update(np.flatnonzero(np.linalg.norm(X0 - X, axis=1) > BREAK).tolist())
         f = m * (w * w * (X0 - X) - 2 * w * V)
         t = inert * (w * w * (R0 * Rotation.from_quat(Q[:, [1, 2, 3, 0]]).inv()).as_rotvec() - 2 * w * W)
         for i, a in enumerate((f, t)):
@@ -1930,7 +1932,7 @@ def settle_twin(items, q, y):
         step(30)
         need = used.copy()
         for _ in range(3):
-            top[:] = np.minimum(HOLD, 1.2 * need + 0.1)
+            top[:] = np.minimum(HOLD, 1.05 * need + 0.05)
             boxes.set_world_poses(positions=X0, orientations=Q0)
             still()
             step(45)
@@ -1949,6 +1951,7 @@ def settle_twin(items, q, y):
                 held[idle] = 1.0
             boxes.set_world_poses(positions=X0, orientations=Q0)
             still()
+    done.append(1)
     HELD.clear()
     HELD.update(i for i, h in zip(ids, held[:, 0]) if h)
     return dict(held=sorted(HELD), push=[round(float(a), 2) for a, h in zip(top[:, 0], held[:, 0]) if h], sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
@@ -2002,7 +2005,7 @@ def twin_handoff(bid, reason, t):
     print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
 
 
-CREEP, SAG, HOLD = 0.024, 0.006, 1.5  # m, m, times the weight
+CREEP, SAG, HOLD, BREAK = 0.024, 0.006, 1.5, 0.025  # m, m, times the weight, m
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
 FIRST, HELD, SOLID, OBS = {}, set(), [], None  # where every item was first seen; items held by springs in the current image; their shapes; the image
 if CELL or TWIN:
