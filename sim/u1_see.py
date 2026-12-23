@@ -197,6 +197,11 @@ def fit(X, eye, tol, rng, rim=0.0):
             if a @ (eye - X.mean(0)) < 0:
                 a = -a
             s = _span(X[m] @ a)
+            s = (s[0] - rim, s[1] + rim)
+            view = _unit(np.cross(np.cross(a, eye - X.mean(0)), a))
+            if abs(a @ n) <= 0.97:  # its outline is a little wider than the arc fitted to noisy points
+                r1 = float(np.clip(np.ptp(_span(X[m] @ np.cross(a, view))) / 2 + rim, r, r + 0.012))
+                c, r = c - view * (r1 - r), r1
             top = d * np.sign(a @ n) if cap.any() else s[1]
             u = X[m] - c
             curved = m.mean() > cover - 0.05 and np.std(np.linalg.norm(u - np.outer(u @ a, a), axis=1)) < 0.65 * np.std(F @ n)
@@ -391,11 +396,11 @@ def look(rgb, D, sensor, sam, rng, cand=None):
     """One RGB-D image -> list of items (centre, rotation, size, kind, mass guess) with the pixels they were seen on."""
     K, T = u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT)
     M, sc, lv = cand if cand is not None else pieces(rgb, D, sensor, sam)
-    P = u1_rgbd.cloud(D, K, T)[::2, ::2]
+    P = u1_rgbd.cloud(D, K, T)[1::2, 1::2]  # the middle of a mask pixel lies between two image pixels; this one fits the true edges best
     C = cargo(P)
     tol = max(0.004, 3 * u1_rgbd.SENSORS[sensor]["k"] * 3.2 ** 2)
     out, S = [], []
-    rim = 2 * 3.2 / K[0, 0]
+    rim = 2.6 * 3.2 / K[0, 0]  # one mask pixel cut off, and masks end a little early (measured on the development walls)
     for i, f, q in choose(M, sc, lv, P, C, tol, rng, rim):
         ms = _split(M[i], f, M, lv, P, C)
         fs = [f] if len(ms) == 1 else [fit(P[_erode(m) & C], u1_rgbd.EYE, tol, rng, rim) for m in ms]
@@ -487,7 +492,7 @@ def main():
         dt = time.time() - t0
         _paint(rgb, out, f[:-4] + "_see.jpg")
         T = _truth(f[:-4] + "_truth.json")
-        P = u1_rgbd.cloud(D, u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))[::2, ::2]
+        P = u1_rgbd.cloud(D, u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))[1::2, 1::2]
         C = cargo(P)
         I = owner(P, C, T, 0.02 if sensor == "deepgl" else 0.06)
         px = np.bincount(I.ravel(), minlength=max(t["id"] for t in T) + 1)
