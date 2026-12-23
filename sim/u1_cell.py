@@ -95,15 +95,21 @@ def loosened(O, k):
     return out
 
 
+RING = np.stack([f(np.radians(np.arange(0, 180, 15))) for f in (np.cos, np.sin)], 1)
+
+
 def overlap(a, b):
-    """How deep two items are inside each other (m, <= 0: apart). Separating axes; for tubes slightly too large."""
+    """How deep two items are inside each other (m, <= 0: apart). Separating axes; the round side of a tube counts every 15 degrees."""
     d = a["c"] - b["c"]
-    V = [*a["R"].T, *b["R"].T] + [np.cross(p, q) for p in a["R"].T for q in b["R"].T]
-    for t, o in ((a, b), (b, a)):
-        if t["kind"] == "tube":
-            V.append(np.cross(t["R"][:, 2], np.cross(d, t["R"][:, 2])))
-    V = [v / n for v in V for n in [np.linalg.norm(v)] if n > 1e-3]
-    return min(_half(a, v) + _half(b, v) - abs(v @ d) for v in V)
+    V = [a["R"].T, b["R"].T, np.cross(a["R"].T[:, None], b["R"].T[None]).reshape(-1, 3)] + [RING @ o["R"][:, :2].T for o in (a, b) if o["kind"] == "tube"]
+    V = np.concatenate(V)
+    n = np.linalg.norm(V, axis=1)
+    V = V[n > 1e-3] / n[n > 1e-3, None]
+    h = 0.0
+    for o in (a, b):
+        e = np.abs(V @ o["R"])
+        h = h + (e[:, 2] * o["size"][2] / 2 + np.sqrt(np.maximum(0.0, 1 - e[:, 2] ** 2)) * o["size"][0] / 2 if o["kind"] == "tube" else e @ o["size"] / 2)
+    return float((h - np.abs(V @ d)).min())
 
 
 def untangle(items, tol=0.004):
