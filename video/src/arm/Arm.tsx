@@ -27,14 +27,14 @@ const Rise: React.FC<{ at?: number; children: React.ReactNode; style?: React.CSS
 };
 
 // a rendered shot; holds its last frame
-const Clip: React.FC<{ name: string; delay?: number; style?: React.CSSProperties; mark?: { id: number; color: string }[] }> = ({ name, delay = 0, style, mark = [] }) => {
-  const f = Math.max(0, useCurrentFrame() - delay);
+const Clip: React.FC<{ name: string; pos?: string; style?: React.CSSProperties; mark?: { id: number; color: string }[] }> = ({ name, pos, style, mark = [] }) => {
+  const f = useCurrentFrame();
   const s = A.shots[name];
   const i = Math.min(f, s.frames - 1);
   return (
     <div style={{ position: 'absolute', overflow: 'hidden', background: C.panel, ...style }}>
       <Freeze frame={i}>
-        <OffthreadVideo src={staticFile(`arm/${name}.mp4`)} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <OffthreadVideo src={staticFile(`arm/${name}.mp4`)} muted style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos }} />
       </Freeze>
       <Outline items={mark.map((m) => ({ ...m, pts: s.marks[m.id]?.[i] ?? null }))} />
     </div>
@@ -57,8 +57,9 @@ const Badge: React.FC<{ at: number; color: string; children: React.ReactNode; si
   );
 };
 
-const Shade: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '200px 80px 64px', background: 'linear-gradient(transparent, rgba(0,0,0,0.78) 62%)', color: '#fff' }}>{children}</div>
+// text on the empty dock wall right of the door, so nothing covers the boxes
+const Side: React.FC<{ children: React.ReactNode; left?: number }> = ({ children, left = 1440 }) => (
+  <div style={{ position: 'absolute', left, right: 16, top: 300, color: C.text, fontWeight: 700, lineHeight: 1.25 }}>{children}</div>
 );
 
 // ---- 1. rule: one box out, the wall comes down ----
@@ -68,10 +69,10 @@ const Hook: React.FC = () => {
   return (
     <AbsoluteFill>
       <Clip name="hook" style={{ inset: 0 }} />
-      <Shade>
-        <Rise at={4} style={{ fontSize: 50, fontWeight: 600 }}>박스 하나를 뺐더니</Rise>
-        <Rise at={end} style={{ fontSize: 88, fontWeight: 700, marginTop: 6 }}>14개가 같이 떨어졌습니다</Rise>
-      </Shade>
+      <Side>
+        <Rise at={4} style={{ fontSize: 52, fontWeight: 600 }}>박스 하나를<br />뺐더니</Rise>
+        <Rise at={end} style={{ fontSize: 80, marginTop: 28, color: C.red }}>14개가<br />같이<br />떨어졌습니다</Rise>
+      </Side>
       <Corner>정해진 규칙으로 고른 순서</Corner>
     </AbsoluteFill>
   );
@@ -85,10 +86,10 @@ const ASK = S(5.5);
 const Ask: React.FC = () => (
   <AbsoluteFill>
     <Clip name="wide" style={{ inset: 0 }} />
-    <Shade>
-      <Rise at={6} style={{ fontSize: 76, fontWeight: 700 }}>무엇을 먼저, 어느 면에서 집을까?</Rise>
-      <Rise at={34} style={{ fontSize: 40, fontWeight: 500, marginTop: 14 }}>이 판단을 Claude Opus 5.6에게 맡겼습니다</Rise>
-    </Shade>
+    <Side left={1500}>
+      <Rise at={6} style={{ fontSize: 72 }}>무엇을 먼저,<br />어느 면에서<br />집을까?</Rise>
+      <Rise at={34} style={{ fontSize: 38, fontWeight: 600, marginTop: 36, color: C.blue }}>이 판단을 Claude<br />Opus 5.6에게<br />맡겼습니다</Rise>
+    </Side>
   </AbsoluteFill>
 );
 
@@ -204,7 +205,7 @@ const Exec: React.FC = () => {
   const e = A.shots.exec32.frames - 12;
   return (
     <Loop step={4} title="로봇 팔이 집어 냅니다" side={<>
-      <Rise at={16}>팔은 KR210의 관절 속도 제한 안에서 움직이고, 닿으면 실제처럼 부딪힙니다.</Rise>
+      <Rise at={16}>팔은 KR210의 관절 속도 제한 안에서 움직이고, 벽이나 박스에 닿으면 부딪힙니다.</Rise>
       <Rise at={e} style={{ marginTop: 26, color: C.green, fontSize: 44, fontWeight: 700 }}>떨어진 박스 0개</Rise>
       <Rise at={e + 14} style={{ marginTop: 18 }}>그리고 처음부터 다시 봅니다.</Rise></>}>
       <Clip name="exec32" style={{ left: VX, top: VY, width: VW, height: VH }} mark={f < 40 ? [{ id: 32, color: C.green }] : []} />
@@ -223,7 +224,7 @@ const Num: React.FC<{ n: number; l: string; color: string; w: number }> = ({ n, 
 );
 const Race: React.FC = () => {
   const f = useCurrentFrame();
-  const w = 900, h = 640;
+  const w = 900, h = 700;
   return (
     <AbsoluteFill style={{ background: C.bg, color: C.text }}>
       <div style={{ position: 'absolute', left: 48, top: 40, fontSize: 50, fontWeight: 700 }}>같은 벽, 박스 40개를 끝까지</div>
@@ -233,7 +234,7 @@ const Race: React.FC = () => {
         return (
           <div key={n} style={{ position: 'absolute', left: 48 + k * (w + 24), top: 122, width: w }}>
             <div style={{ position: 'relative', width: w, height: h }}>
-              <Clip name={n} style={{ inset: 0 }} />
+              <Clip name={n} pos="15% 50%" style={{ inset: 0 }} />
               <div style={{ position: 'absolute', left: 20, top: 20, padding: '8px 18px', borderRadius: 6, background: k ? C.blue : '#3A3C40', color: '#fff', fontSize: 36, fontWeight: 700 }}>{t}</div>
             </div>
             <div style={{ display: 'flex', marginTop: 26 }}>
