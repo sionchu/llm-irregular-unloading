@@ -33,9 +33,11 @@ speed-limited joints, and the arm collides with boxes and container. Same 5 wall
 | Rule + preview, at most 3 per decision | 127 (59.9%) | 60 | 57 | 374 | 16-36 s |
 | Rule + preview, no cap | 150 (70.8%) | 59 | 29 | 654 | 32-50 s |
 | Claude Opus 5.6 + camera photo + preview | 169 (79.7%) | 42 | 19 | 715 | 35-74 s |
+| Claude Opus 5.6 + preview, no photo (`-Vision -Blind`) | 174 (82.1%) | 42 | 18 | 727 | 32-64 s |
 
-With a similar number of previews (715 against 654) Opus picked 19 more items than the rule and was ahead on all 5 walls, by 2 to 9 items. Drops were lower on 3 of 5 walls.
-One run per wall, and the same grasp does not always end the same way, so this is a lead, not proof. Opus without the photo has not been run.
+The photo showed no benefit: 169 picked with it, 174 without, same drops. The scene table already gives exact positions and sizes, so this says nothing about a robot that has to find the boxes itself.
+With a similar number of previews (715 and 727 against 654) both Opus runs beat the uncapped rule on all 5 walls, by 19 and 24 items in total.
+One run per wall, and the same grasp does not always end the same way, so a gap of 5 items is within what chance could give.
 Fell counts items that dropped after a pick or after a hand-off was taken out of the wall (rule + preview: 49 of its 60 after a hand-off). The pad-only table above
 does not count drops after hand-offs, so its hand-off rows are too low. It was also measured before a preview bug was fixed (each rollback shifted the wall a little and this added up).
 Pad only, rule + preview (max 3) after the fix: 169 picked, 8 fell including after hand-offs, 43 hand-offs.
