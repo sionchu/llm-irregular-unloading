@@ -77,25 +77,27 @@ def overlap(a, b):
 
 
 def untangle(items, tol=0.004):
-    """The guessed reach behind a face can run into a neighbour. Shorten the guess until it does not."""
-    for o in items:
-        if o["measured"]:
-            continue
-        near = [b for b in items if b is not o and np.linalg.norm(b["c"] - o["c"]) < (np.linalg.norm(b["size"]) + np.linalg.norm(o["size"])) / 2]
-        worst = lambda q: max([overlap(q, b) for b in near] + [0.0])
-        w0, best = worst(o), None
-        if w0 <= tol:
-            continue
+    """The guessed reach behind a face can run into its neighbours. Shorten the guess, starting with the item that is in the way most."""
+    near = {i: [j for j, b in enumerate(items) if j != i and np.linalg.norm(b["c"] - a["c"]) < (np.linalg.norm(b["size"]) + np.linalg.norm(a["size"])) / 2]
+            for i, a in enumerate(items)}
+    clash = lambda q, i: sum(max(0.0, overlap(q, items[j]) - tol) for j in near[i])
+    todo = {i for i, o in enumerate(items) if not o["measured"]}
+    while todo:
+        w, i = max((clash(items[i], i), i) for i in todo)
+        if w <= 0:
+            break
+        todo.remove(i)
+        o, best = items[i], (w, None)
         L0 = o["size"][o["deep"]]
-        for L in np.arange(L0 - 0.03, max(o["seen"], 0.10), -0.03):
+        for L in np.arange(L0 - 0.03, max(o["seen"], 0.10) - 0.001, -0.03):
             q = dict(o, size=o["size"].copy(), c=o["c"] + o["out"] * (L0 - L) / 2)
             q["size"][o["deep"]] = L
-            w = worst(q)
-            if w < 0.5 * w0 and (best is None or w < best[0] - 0.002):
-                best = (w, q)
-            if w <= tol:
+            v = clash(q, i)
+            if v < best[0] - 0.002:
+                best = (v, q)
+            if v <= 0:
                 break
-        if best:
+        if best[1]:
             o.update(size=best[1]["size"], c=best[1]["c"])
     return items
 

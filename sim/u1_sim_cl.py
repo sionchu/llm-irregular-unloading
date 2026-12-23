@@ -804,6 +804,9 @@ def catch_update():
         boxes.set_velocities(linear_velocities=np.zeros((1, 3)), angular_velocities=np.zeros((1, 3)), indices=[k])
 
 
+PUSH = [None]  # twin: forces on the items at every physics step, see settle_twin()
+
+
 def step(n=1, target=None, arm_to=None):
     """n x 1/60 s. arm_to = (joints, base y) for a physical arm step; without it the arm holds its last command."""
     for _ in range(n):
@@ -819,6 +822,8 @@ def step(n=1, target=None, arm_to=None):
             for u_ in (0.5, 1.0):
                 if ARM:
                     ARM.send(q0_ + (ARM.q - q0_) * u_, y0_ + (ARM.y - y0_) * u_, (ARM.q - q0_) * 60, (ARM.y - y0_) * 60)
+                if PUSH[0]:
+                    PUSH[0]()
                 SimulationManager.step()
             if REC:
                 v_ = ARM.art.get_dof_positions().numpy()[0][ARM.idx]
@@ -1815,13 +1820,12 @@ def run_cell(name):
             return
 
 
-def build_twin(items, q, y, props=()):
+def build_twin(items, q, y):
     """New wall from the perceived items. Physics is stopped for it: items cannot be added or resized while it runs."""
     global boxes, eoat, p0
     app_utils.stop()
     app.update()
     st.RemovePrim("/World/Boxes")
-    st.RemovePrim("/World/Props")
     B.clear()
     for o in items:
         R, (w, d, h), kind = o["R"], o["size"], o["kind"]
@@ -1847,8 +1851,6 @@ def build_twin(items, q, y, props=()):
             col = mesh_box(path + "/col", w, d, h)
         UsdShade.MaterialBindingAPI.Apply(col.GetPrim()).Bind(bagm if kind == "bag" else board, UsdShade.Tokens.weakerThanDescendants, "physics")
         B.append(dict(id=o["id"], kind=kind, w=float(w), d=float(d), h=float(h), mass=o["mass"], measured=bool(o["measured"]), q=[qw, qx, qy, qz], c=o["c"]))
-    for i, c in enumerate(props):
-        static_box(f"/World/Props/p{i}", (0.04, 0.04, 0.02), c, None, visible=False)
     ids[:] = [b["id"] for b in B]
     app_utils.play()
     app.update()
@@ -1867,39 +1869,39 @@ def still():
 
 
 def settle_twin(items, q, y):
-    """The real wall stands still, so the rebuilt one must stand too. An item that sinks or tips rests on something the camera did
-    not see: small fixed props go under the free part of its underside, and the wall is built again."""
-    props, moved = [], {}
-    for round_ in range(4):
-        build_twin(items, q, y, props)
-        if not ids:
-            return dict(props=0, moved={})
-        for _ in range(30):  # close the gaps of some mm between measured items without letting anything pick up speed
-            still()
-            step(1)
-        step(60)
-        still()
-        P = boxes.get_world_poses()[0].numpy()
-        moved = {ids[k]: float(np.linalg.norm(P[k] - B[k]["c"])) for k in range(len(ids))}
-        loose = [k for k in range(len(ids)) if moved[ids[k]] > 0.015]
-        if not loose or round_ == 3:
-            break
-        P0, R0 = [np.array(b["c"]) for b in B], [Rotation.from_quat([*b["q"][1:], b["q"][0]]) for b in B]
-        H = [np.array([b["w"], b["d"], b["h"]]) / 2 for b in B]
-        for k in sorted(loose, key=lambda k: P0[k][2])[:3]:  # lowest first: what stands on it follows
-            g = np.linspace(-0.85, 0.85, 7)
-            i = int(np.argmax(np.abs(R0[k].as_matrix()[2])))  # item axis that points up or down
-            o = [a for a in range(3) if a != i]
-            L = np.zeros((49, 3))
-            L[:, o[0]], L[:, o[1]] = (a.ravel() * H[k][b_] for a, b_ in zip(np.meshgrid(g, g), o))
-            L[:, i] = -np.sign(R0[k].as_matrix()[2, i]) * H[k][i]
-            U = R0[k].apply(L) + P0[k] - [0, 0, 0.012]
-            free = np.array([U[j][2] > 0.02 and not any(np.all(np.abs(R0[n].inv().apply(U[j] - P0[n])) < H[n] + 0.021) for n in range(len(B)) if n != k)
-                             for j in range(len(U))])
-            U = U[free]
-            if len(U):  # the outermost free points on four sides
-                props += [U[int(np.argmax(U[:, 0] * a + U[:, 1] * b_))] for a, b_ in ((1, 1), (1, -1), (-1, 1), (-1, -1))]
-    return dict(props=len(props), rounds=round_ + 1, moved={i: round(v, 3) for i, v in moved.items() if v > 0.01})
+    """The real wall stands still, so the rebuilt one must stand too, although sizes are off by some mm and supports are missing where the
+    camera could not see. Soft springs hold every item at its measured pose (its own weight = SAG) until the contacts carry what they
+    can; the force each spring still has then stays on as a constant: the support the camera missed."""
+    PUSH[0] = None
+    build_twin(items, q, y)
+    if not ids:
+        return dict(moved={}, held={})
+    m = np.array([b["mass"] for b in B])[:, None]
+    S = np.array([[b["w"], b["d"], b["h"]] for b in B])
+    inert = m * (S ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
+    X0, R0 = np.array([b["c"] for b in B]), Rotation.from_quat(np.array([[*b["q"][1:], b["q"][0]] for b in B]))
+    w2 = 9.81 / SAG
+    F = []
+
+    def springs():
+        X, Q = (v.numpy() for v in boxes.get_world_poses())
+        V, W = (v.numpy() for v in boxes.get_velocities())
+        turn = (R0 * Rotation.from_quat(Q[:, [1, 2, 3, 0]]).inv()).as_rotvec()
+        f, t = m * (w2 * (X0 - X) - 2 * w2 ** 0.5 * V), inert * (w2 * turn - 2 * w2 ** 0.5 * W)
+        F.append((f, t))
+        boxes.apply_forces_and_torques_at_pos(f, t)
+
+    PUSH[0] = springs
+    step(60)
+    f, t = np.mean([a[0] for a in F[-30:]], 0), np.mean([a[1] for a in F[-30:]], 0)
+    PUSH[0] = lambda: boxes.apply_forces_and_torques_at_pos(f, t)
+    still()
+    P1 = boxes.get_world_poses()[0].numpy().copy()
+    step(60)
+    P2 = boxes.get_world_poses()[0].numpy()
+    off, drift = np.linalg.norm(P1 - X0, axis=1), np.linalg.norm(P2 - P1, axis=1)
+    return dict(off={ids[k]: round(float(off[k]), 3) for k in range(len(ids)) if off[k] > 0.015}, drift={ids[k]: round(float(drift[k]), 3) for k in range(len(ids)) if drift[k] > 0.015},
+                held={ids[k]: round(float(np.linalg.norm(f[k]) / (9.81 * m[k, 0])), 2) for k in range(len(ids)) if np.linalg.norm(f[k]) > 0.3 * 9.81 * m[k, 0]})
 
 
 def twin_look(t):
@@ -1950,6 +1952,7 @@ def twin_handoff(bid, reason, t):
     print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
 
 
+SAG = 0.015  # m
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
 FIRST, OBS = {}, None  # where every item was first seen; last image
 if CELL or TWIN:
