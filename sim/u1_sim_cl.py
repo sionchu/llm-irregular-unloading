@@ -1158,6 +1158,7 @@ def _snapshot():
 def _restore(s):
     global GRNG
     grip.apply_gripper_action([-0.5])
+    FREE[0] = None
     boxes.set_world_poses(positions=s[0], orientations=s[1])
     still()
     if ARM:
@@ -1513,6 +1514,7 @@ def pick_g(g, name):
             gm = "model_drop"
     before = boxes.get_world_poses()[0].numpy().copy()
     rec_ev("held" if held else "miss")
+    FREE[0] = k if held else None
     _ph("lift" if "lift" in RETREAT else "pull", bid)
     for i_, p_ in enumerate(g["retreat"]):
         go(prev, p_, (2.4 if "slow" in RETREAT else 0.9) if i_ == len(g["retreat"]) - 1 else 0.6, g["R"])
@@ -1889,7 +1891,7 @@ def settle_twin(items, q, y):
     R0 = Rotation.from_quat(Q0[:, [1, 2, 3, 0]])
     m = np.array([b["mass"] for b in B])[:, None]
     inert = m * (np.array([[b["w"], b["d"], b["h"]] for b in B]) ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
-    held, w = np.zeros((len(ids), 1)), (9.81 / SAG) ** 0.5
+    held, w = np.array([[float(i in HELD)] for i in ids]), (9.81 / SAG) ** 0.5  # start with what was held in the last image
 
     def springs():
         X, Q = (v.numpy() for v in boxes.get_world_poses())
@@ -1897,12 +1899,18 @@ def settle_twin(items, q, y):
         f = m * (w * w * (X0 - X) - 2 * w * V)
         t = inert * (w * w * (R0 * Rotation.from_quat(Q[:, [1, 2, 3, 0]]).inv()).as_rotvec() - 2 * w * W)
         for a, top in ((f, HOLD * 9.81 * m), (t, HOLD * 0.98 * m)):  # torque: its weight on a 10 cm lever
+            if FREE[0] is not None:
+                a[FREE[0]] = 0.0
             a *= held * np.minimum(1, top / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9))
         boxes.apply_forces_and_torques_at_pos(f, t)
 
+    PUSH[0] = springs if held.any() else None
     for _ in range(12):
-        step(60)
-        far = np.linalg.norm(boxes.get_world_poses()[0].numpy() - X0, axis=1)
+        for _ in range(4):
+            step(15)
+            far = np.linalg.norm(boxes.get_world_poses()[0].numpy() - X0, axis=1)
+            if far.max() >= 0.015:
+                break
         boxes.set_world_poses(positions=X0, orientations=Q0)
         still()
         if far.max() < 0.015 or held.all():
@@ -1910,7 +1918,9 @@ def settle_twin(items, q, y):
         loose = [i for i in range(len(ids)) if far[i] >= 0.015 and not held[i]]  # of these only the ones that do not lie on another loose one
         held[[i for i in loose if not any(C[j][2] < C[i][2] - 0.03 and overlap(items[i], items[j]) > -0.02 for j in loose if j != i)] or far >= 0.015] = 1.0
         PUSH[0] = springs
-    return dict(held=[i for i, h in zip(ids, held[:, 0]) if h], sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
+    HELD.clear()
+    HELD.update(i for i, h in zip(ids, held[:, 0]) if h)
+    return dict(held=sorted(HELD), sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
 
 
 def twin_look(t):
@@ -1963,7 +1973,8 @@ def twin_handoff(bid, reason, t):
 
 CREEP, SAG, HOLD = 0.024, 0.006, 1.5  # m, m, times the weight
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
-FIRST, OBS = {}, None  # where every item was first seen; last image
+FIRST, HELD, OBS = {}, set(), None  # where every item was first seen; items held by springs; last image
+FREE = [None]  # the item on the pad: no spring
 if CELL or TWIN:
     import sys as _sys0
 
