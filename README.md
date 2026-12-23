@@ -31,11 +31,14 @@ speed-limited joints, and the arm collides with boxes and container. Same 5 wall
 |---|---|---|---|---|---|
 | Rule, lift then pull | 84 (39.6%) | 98 | 0 | 0 | - |
 | Rule + preview, at most 3 per decision | 127 (59.9%) | 60 | 57 | 374 | 16-36 s |
+| Rule + preview, no cap | 150 (70.8%) | 59 | 29 | 654 | 32-50 s |
 | Claude Opus 5.6 + camera photo + preview | 169 (79.7%) | 42 | 19 | 715 | 35-74 s |
 
-Not a like-for-like test of the LLM: Opus used about twice the previews and also tried pad offsets the rule only uses as a fallback. Opus without the photo has not been run.
+With a similar number of previews (715 against 654) Opus picked 19 more items than the rule and was ahead on all 5 walls, by 2 to 9 items. Drops were lower on 3 of 5 walls.
+One run per wall, and the same grasp does not always end the same way, so this is a lead, not proof. Opus without the photo has not been run.
 Fell counts items that dropped after a pick or after a hand-off was taken out of the wall (rule + preview: 49 of its 60 after a hand-off). The pad-only table above
 does not count drops after hand-offs, so its hand-off rows are too low. It was also measured before a preview bug was fixed (each rollback shifted the wall a little and this added up).
+Pad only, rule + preview (max 3) after the fix: 169 picked, 8 fell including after hand-offs, 43 hand-offs.
 
 Still idealised: unlimited motor torque, perfect gravity compensation, the base slides on a rail, a picked box disappears instead of being placed,
 and item numbers, sizes and positions come from the simulator (the photo is extra input, not the detector).
