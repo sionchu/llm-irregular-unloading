@@ -1896,14 +1896,15 @@ def settle_twin(items, q, y):
             a *= held * np.minimum(1, top / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9))
         boxes.apply_forces_and_torques_at_pos(f, t)
 
-    for _ in range(6):
+    for _ in range(12):
         step(60)
         far = np.linalg.norm(boxes.get_world_poses()[0].numpy() - X0, axis=1)
         boxes.set_world_poses(positions=X0, orientations=Q0)
         still()
         if far.max() < 0.015 or held.all():
             break
-        held[far >= 0.015] = 1.0
+        loose = [i for i in range(len(ids)) if far[i] >= 0.015 and not held[i]]  # of these only the ones that do not lie on another loose one
+        held[[i for i in loose if not any(C[j][2] < C[i][2] - 0.03 and overlap(items[i], items[j]) > -0.02 for j in loose if j != i)] or far >= 0.015] = 1.0
         PUSH[0] = springs
     return dict(held=[i for i, h in zip(ids, held[:, 0]) if h], sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
 
@@ -1963,7 +1964,7 @@ if CELL or TWIN:
     import sys as _sys0
 
     _sys0.path.insert(0, HERE)
-    from u1_cell import Link, Memory
+    from u1_cell import Link, Memory, overlap
 SEE_RNG = np.random.default_rng(args.seed * 101 + 17)
 SEE_BIAS = u1_rgbd.SENSORS[SEE]["scale"] * float(SEE_RNG.normal()) if SEE else 0.0  # scale error of this camera, same all run
 PREVIEW = os.environ.get("U1_PREVIEW", "") == "1"
