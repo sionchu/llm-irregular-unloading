@@ -44,6 +44,7 @@ foreach ($s in $Seeds) {
     New-Item -ItemType Directory -Force $env:U1_IO | Out-Null
     Remove-Item Env:U1_ROLE -ErrorAction SilentlyContinue
     $cell = Start-Process $Isaac -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:U1_IO\cell.log" -RedirectStandardError "$env:U1_IO\cell_err.log" -ArgumentList "$PSScriptRoot\u1_sim_cl.py", '--seed', $s, '--agent', 'cell'
+    while (-not $cell.HasExited -and -not (Select-String -Path "$env:U1_IO\cell.log" -Pattern '\[u1\] seed' -Quiet)) { Start-Sleep 1 }  # one start at a time: memory
     $env:HF_HUB_OFFLINE = '1'; New-Item -ItemType Directory -Force "$env:U1_IO\see" | Out-Null
     $eyes = Start-Process python -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:U1_IO\see.log" -RedirectStandardError "$env:U1_IO\see_err.log" -ArgumentList "$PSScriptRoot\u1_see.py", 'serve', "$env:U1_IO\see"
     $env:U1_ROLE = 'twin'
