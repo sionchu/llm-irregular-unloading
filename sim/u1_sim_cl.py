@@ -1884,6 +1884,7 @@ def settle_twin(items, q, y):
     a soft spring, at most HOLD times its weight: something the camera missed carries it. -> which items are held
     A preview lets go of the held items that rest on the picked one (loosened()) and of those that get pushed away by more than BREAK."""
     PUSH[0] = None
+    FREE.clear()  # item numbers of the previous image
     build_twin(items, q, y)
     if not ids:
         return dict(held=[])
