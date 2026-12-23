@@ -1870,8 +1870,9 @@ def still():
 
 def settle_twin(items, q, y):
     """The real wall stands still, so the rebuilt one must stand too, although sizes are off by some mm and supports are missing where the
-    camera could not see. Soft springs hold every item at its measured pose (its own weight = SAG) until the contacts carry what they
-    can; the force each spring still has then stays on as a constant: the support the camera missed."""
+    camera could not see. First everything creeps down by at most CREEP to close the gaps. Then a spring holds every item where it is
+    (its own weight = SAG). A spring whose item lies on something carries nothing; the force the others have stays on as a constant:
+    the support the camera missed."""
     PUSH[0] = None
     build_twin(items, q, y)
     if not ids:
@@ -1879,7 +1880,13 @@ def settle_twin(items, q, y):
     m = np.array([b["mass"] for b in B])[:, None]
     S = np.array([[b["w"], b["d"], b["h"]] for b in B])
     inert = m * (S ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
-    X0, R0 = np.array([b["c"] for b in B]), Rotation.from_quat(np.array([[*b["q"][1:], b["q"][0]] for b in B]))
+    for _ in range(int(CREEP / 0.002)):  # 2 mm per step: gravity over one step, then stopped again
+        still()
+        step(1)
+    still()
+    C = np.array([b["c"] for b in B])
+    X0, Q0 = (v.numpy().copy() for v in boxes.get_world_poses())
+    R0 = Rotation.from_quat(Q0[:, [1, 2, 3, 0]])
     w2 = 9.81 / SAG
     F = []
 
@@ -1899,7 +1906,7 @@ def settle_twin(items, q, y):
     P1 = boxes.get_world_poses()[0].numpy().copy()
     step(60)
     P2 = boxes.get_world_poses()[0].numpy()
-    off, drift = np.linalg.norm(P1 - X0, axis=1), np.linalg.norm(P2 - P1, axis=1)
+    off, drift = np.linalg.norm(P1 - C, axis=1), np.linalg.norm(P2 - P1, axis=1)
     return dict(off={ids[k]: round(float(off[k]), 3) for k in range(len(ids)) if off[k] > 0.015}, drift={ids[k]: round(float(drift[k]), 3) for k in range(len(ids)) if drift[k] > 0.015},
                 held={ids[k]: round(float(np.linalg.norm(f[k]) / (9.81 * m[k, 0])), 2) for k in range(len(ids)) if np.linalg.norm(f[k]) > 0.3 * 9.81 * m[k, 0]})
 
@@ -1952,7 +1959,7 @@ def twin_handoff(bid, reason, t):
     print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
 
 
-SAG = 0.015  # m
+CREEP, SAG = 0.024, 0.006  # m
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
 FIRST, OBS = {}, None  # where every item was first seen; last image
 if CELL or TWIN:
