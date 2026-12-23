@@ -5,6 +5,7 @@
 #   -Agent astra  -Tag _v3lift -Prompt v3                          agent_astra_v3lift      LLM
 #   -Agent astra  -Tag _v3prev -Prompt v3 -Preview                 agent_astra_v3prev      LLM + preview
 #   -Agent opus -Tag _56vis_arm -Prompt v3 -Preview -Vision -Model claude-opus-5-6 -Arm   LLM + preview + camera photo, physical KR210
+#   ... -Tag _56blind_arm ... -Vision -Blind                       same, but the photo is not sent to the LLM
 #   -Agent ruleprev -Preview                                       agent_ruleprev          rule + preview, no LLM
 #   -Agent ruleprev -Preview -PrevK 3 -Tag _k3                     agent_ruleprev_k3       same, at most 3 previews per decision
 #   -Agent ikrule -Tag _lift_arm -Arm                             agent_ikrule_lift_arm   any -Agent run with the physical KR210 (u1_arm.py)
@@ -12,7 +13,7 @@
 #   -Plan rule -Scene '' -Seeds (100..119) -Retreat '' -Grip ''    rule                    open-loop plan from data\plans
 #   -Obs                                                           camera images + tables in data\obs_<Scene>
 param([string]$Agent, [string]$Closed, [string]$Plan, [switch]$Obs, [int]$Look = 0, [string]$Tag = '', [int[]]$Seeds = 300..304,
-      [string]$Scene = 'irregular', [string]$Retreat = 'lift', [string]$Grip = 'A', [string]$Prompt = '', [switch]$Preview, [int]$PrevK = 0, [switch]$Arm, [switch]$Vision, [string]$Model = '',[switch]$NoWait, 
+      [string]$Scene = 'irregular', [string]$Retreat = 'lift', [string]$Grip = 'A', [string]$Prompt = '', [switch]$Preview, [int]$PrevK = 0, [switch]$Arm, [switch]$Vision, [switch]$Blind, [string]$Model = '',[switch]$NoWait, 
       [string]$Isaac = 'C:\isaacsim\python.bat')
 $repo = Split-Path $PSScriptRoot
 $sfx = if ($Scene) { "_$Scene" } else { '' }
@@ -25,7 +26,7 @@ New-Item -ItemType Directory -Force "$repo\logs" | Out-Null
 $log = "$repo\logs\$name.log"
 function L($m) { Add-Content $log "$(Get-Date -f s) $m" }
 $e = @{U1_SC = $Scene; U1_GRIP = $Grip; U1_RETREAT = $Retreat; U1_PROMPT = $Prompt; U1_TAG = $Tag; U1_PREVIEW = $(if ($Preview) { '1' } else { '' })
-       U1_RP_K = "$PrevK"; U1_CATCH = ''; U1_VISION = $(if ($Vision) { '1' } else { '' }); U1_AG_MODEL = $Model; U1_ARM = $(if ($Arm) { '1' } else { '' }); PYTHONIOENCODING = 'utf-8'}
+       U1_RP_K = "$PrevK"; U1_CATCH = ''; U1_VISION = $(if ($Vision) { '1' } else { '' }); U1_AG_MODEL = $Model; U1_VISION_BLIND = $(if ($Blind) { '1' } else { '' }); U1_ARM = $(if ($Arm) { '1' } else { '' }); PYTHONIOENCODING = 'utf-8'}
 foreach ($k in $e.Keys) { if ($e[$k]) { Set-Item "Env:$k" $e[$k] } else { Remove-Item "Env:$k" -ErrorAction SilentlyContinue } }
 foreach ($s in $Seeds) {
   $out = if ($Obs) { "$repo\data\obs$sfx\wall_${s}_table.json" } else { "$repo\data\results$sfx\${name}_$s.json" }

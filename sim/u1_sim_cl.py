@@ -1636,8 +1636,14 @@ execute_grasp and hand_off need image_note (what you saw in the photo that matte
 each one short sentence in Korean."""
 
 
+NO_PHOTO = os.environ.get("U1_VISION_BLIND", "") == "1"  # ablation: same run and logging as VISION, but the LLM never gets the photo
+AG_BLIND_NOTE = """
+execute_grasp and hand_off need image_note (what in the get_scene table matters here) and reason (why this action),
+each one short sentence in Korean."""
+
+
 def _agp():
-    return _agp0() + (AG_PREVIEW_NOTE if PREVIEW else "") + (AG_VISION_NOTE if VISION else "")
+    return _agp0() + (AG_PREVIEW_NOTE if PREVIEW else "") + ((AG_BLIND_NOTE if NO_PHOTO else AG_VISION_NOTE) if VISION else "")
 
 
 def vision_image(t):
@@ -1818,7 +1824,7 @@ def opus_decide(t, tries=0):
             try:
                 if tool == "get_scene":
                     res = dict(items=scene(), picked_so_far=len(gone), handed_off=len(HANDED))
-                    if img_:
+                    if img_ and not NO_PHOTO:
                         res["_image"] = img_
                 elif tool == "check_grasp":
                     res = check_grasp(int(a["item"]), a.get("face", "front"), float(a.get("du", 0)), float(a.get("dv", 0)), a.get("base_y"))
