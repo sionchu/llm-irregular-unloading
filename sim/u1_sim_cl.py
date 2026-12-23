@@ -1851,6 +1851,10 @@ def build_twin(items, q, y):
             col = mesh_box(path + "/col", w, d, h)
         UsdShade.MaterialBindingAPI.Apply(col.GetPrim()).Bind(bagm if kind == "bag" else board, UsdShade.Tokens.weakerThanDescendants, "physics")
         B.append(dict(id=o["id"], kind=kind, w=float(w), d=float(d), h=float(h), mass=o["mass"], measured=bool(o["measured"]), q=[qw, qx, qy, qz], c=o["c"]))
+    for i, a in enumerate(items):  # still inside each other: one of the two was measured wrong, so do not let them push each other away
+        hit = [b["id"] for b in items[:i] if overlap(a, b) > 0.01]
+        if hit:
+            UsdPhysics.FilteredPairsAPI.Apply(st.GetPrimAtPath(f"/World/Boxes/b{a['id']}")).CreateFilteredPairsRel().SetTargets([f"/World/Boxes/b{j}" for j in hit])
     ids[:] = [b["id"] for b in B]
     app_utils.play()
     app.update()

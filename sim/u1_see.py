@@ -192,6 +192,7 @@ def fit(X, eye, tol, rng, rim=0.0):
             cap = np.zeros(len(X), bool)
             if abs(a @ n) > 0.97:
                 cap[idx] = True
+                r = max(r, float(e.mean() / 2))  # its end is in view: the outline is wider than what the side points fit
             cov = float((m | cap).mean())
             if a @ (eye - X.mean(0)) < 0:
                 a = -a
