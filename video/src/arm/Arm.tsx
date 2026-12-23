@@ -216,6 +216,7 @@ const Exec: React.FC = () => {
 // ---- 4. same wall, whole run ----
 const T_LEN = Math.max(A.shots.tl_rule.frames, A.shots.tl_opus.frames);
 const RACE = T_LEN + S(3);
+const TWICE = '떨어진 박스를 나중에 집으면 두 곳에 모두 셉니다.';
 const Num: React.FC<{ n: number; l: string; color: string; w: number }> = ({ n, l, color, w }) => (
   <div style={{ width: w }}>
     <div style={{ fontSize: 100, fontWeight: 700, lineHeight: 1, color, fontVariantNumeric: 'tabular-nums' }}>{n}</div>
@@ -245,6 +246,7 @@ const Race: React.FC = () => {
           </div>
         );
       })}
+      <div style={{ position: 'absolute', left: 48, bottom: 24, fontSize: 26, color: C.dim }}>{TWICE}</div>
     </AbsoluteFill>
   );
 };
@@ -281,7 +283,8 @@ const Results: React.FC = () => {
           </div>
         );
       })}
-      <Rise at={100} style={{ position: 'absolute', left: 80, right: 80, bottom: 74, fontSize: 44, fontWeight: 700 }}>미리 해 보기가 가장 큰 차이를 만들었고, Opus가 더 집었습니다. 사진은 도움이 되지 않았습니다.</Rise>
+      <Rise at={100} style={{ position: 'absolute', left: 80, right: 80, bottom: 92, fontSize: 44, fontWeight: 700 }}>미리 해 보기가 가장 큰 차이를 만들었고, Opus가 더 집었습니다. 사진은 도움이 되지 않았습니다.</Rise>
+      <div style={{ position: 'absolute', left: 80, bottom: 40, fontSize: 28, color: C.dim }}>{TWICE}</div>
     </AbsoluteFill>
   );
 };
@@ -291,7 +294,7 @@ const END = S(7);
 const End: React.FC = () => (
   <AbsoluteFill style={{ background: C.bg, color: C.text, padding: '150px 160px' }}>
     <div style={{ fontSize: 64, fontWeight: 700 }}>아직 확인하지 못한 것</div>
-    {['실물 로봇이 아니라 시뮬레이션입니다', '박스 위치와 크기는 카메라가 아니라 정답값을 줬습니다', '벽마다 한 번씩만 돌려서 작은 차이는 우연일 수 있습니다', 'Opus는 한 번 판단하는 데 평균 35~74초가 걸렸습니다'].map((t, i) => (
+    {['실물 로봇이 아니라 시뮬레이션입니다', '박스 위치와 크기는 카메라가 아니라 정답값을 줬습니다', '벽마다 한 번씩만 돌려서 작은 차이는 우연일 수 있습니다', 'Opus는 한 번 판단하는 데 벽에 따라 평균 32~74초가 걸렸습니다'].map((t, i) => (
       <Rise key={t} at={12 + i * 16} style={{ fontSize: 46, fontWeight: 500, marginTop: i ? 34 : 60 }}>{t}</Rise>
     ))}
     <Rise at={90} style={{ position: 'absolute', left: 160, bottom: 110, fontSize: 32, color: C.dim }}>Isaac Sim, KUKA KR210. 움직임은 기록 그대로이고 창고 배경과 박스 질감은 영상용입니다.</Rise>
