@@ -806,7 +806,7 @@ def catch_update():
 
 
 PUSH = [None]  # twin: forces on the items at every physics step, see settle_twin()
-FREE = [None]  # twin: the item on the pad gets none
+FREE = set()  # twin: items that get none, because the pad carries them or took away what they rested on
 
 
 def step(n=1, target=None, arm_to=None):
@@ -1160,7 +1160,7 @@ def _snapshot():
 def _restore(s):
     global GRNG
     grip.apply_gripper_action([-0.5])
-    FREE[0] = None
+    FREE.clear()
     boxes.set_world_poses(positions=s[0], orientations=s[1])
     still()
     if ARM:
@@ -1516,7 +1516,9 @@ def pick_g(g, name):
             gm = "model_drop"
     before = boxes.get_world_poses()[0].numpy().copy()
     rec_ev("held" if held else "miss")
-    FREE[0] = k if held else None
+    FREE.clear()
+    if held and TWIN:
+        FREE.update(loosened(SOLID, k))
     _ph("lift" if "lift" in RETREAT else "pull", bid)
     for i_, p_ in enumerate(g["retreat"]):
         go(prev, p_, (2.4 if "slow" in RETREAT else 0.9) if i_ == len(g["retreat"]) - 1 else 0.6, g["R"])
@@ -1879,7 +1881,8 @@ def still():
 def settle_twin(items, q, y):
     """The real wall stands still, so the rebuilt one must stand too, although sizes are off by some mm and what the camera could not see is
     missing. First everything creeps down by at most CREEP to close the gaps. An item that then still slides or falls on its own is held by
-    a soft spring, at most HOLD times its weight: something the camera missed carries it. -> which items are held"""
+    a soft spring, at most HOLD times its weight: something the camera missed carries it. -> which items are held
+    A preview lets go of the held items that rest on the picked one (loosened())."""
     PUSH[0] = None
     build_twin(items, q, y)
     if not ids:
@@ -1890,20 +1893,24 @@ def settle_twin(items, q, y):
         step(1)
     still()
     X0, Q0 = (v.numpy().copy() for v in boxes.get_world_poses())
+    SOLID[:] = [dict(kind=o["kind"], c=x, R=o["R"], size=o["size"]) for o, x in zip(items, X0)]
     R0 = Rotation.from_quat(Q0[:, [1, 2, 3, 0]])
     m = np.array([b["mass"] for b in B])[:, None]
     inert = m * (np.array([[b["w"], b["d"], b["h"]] for b in B]) ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
     held, w = np.array([[float(i in HELD)] for i in ids]), (9.81 / SAG) ** 0.5  # start with what was held in the last image
+    unit = 9.81 * m * np.array([1.0, 0.1])  # its weight; its weight on a 10 cm lever
+    top, used = np.full((len(ids), 2), HOLD), np.zeros((len(ids), 2))
 
     def springs():
         X, Q = (v.numpy() for v in boxes.get_world_poses())
         V, W = (v.numpy() for v in boxes.get_velocities())
         f = m * (w * w * (X0 - X) - 2 * w * V)
         t = inert * (w * w * (R0 * Rotation.from_quat(Q[:, [1, 2, 3, 0]]).inv()).as_rotvec() - 2 * w * W)
-        for a, top in ((f, HOLD * 9.81 * m), (t, HOLD * 0.98 * m)):  # torque: its weight on a 10 cm lever
-            if FREE[0] is not None:
-                a[FREE[0]] = 0.0
-            a *= held * np.minimum(1, top / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9))
+        for i, a in enumerate((f, t)):
+            a[list(FREE)] = 0.0
+            n = np.maximum(np.linalg.norm(a, axis=1), 1e-9) / unit[:, i]
+            a *= held * np.minimum(1, top[:, i] / n)[:, None]
+            used[:, i] = np.minimum(n, top[:, i])
         boxes.apply_forces_and_torques_at_pos(f, t)
 
     PUSH[0] = springs if held.any() else None
@@ -1920,9 +1927,23 @@ def settle_twin(items, q, y):
         loose = [i for i in range(len(ids)) if far[i] >= 0.015 and not held[i]]  # of these only the ones that do not lie on another loose one
         held[[i for i in loose if not any(C[j][2] < C[i][2] - 0.03 and overlap(items[i], items[j]) > -0.02 for j in loose if j != i)] or far >= 0.015] = 1.0
         PUSH[0] = springs
+    if held.any():  # from now on no more than what the item needs to stand still, so that a real push still moves it
+        step(30)
+        need = used.copy()
+        for _ in range(3):
+            top[:] = np.minimum(HOLD, 1.2 * need + 0.1)
+            boxes.set_world_poses(positions=X0, orientations=Q0)
+            still()
+            step(45)
+            far = np.linalg.norm(boxes.get_world_poses()[0].numpy() - X0, axis=1)
+            if far.max() < 0.015:
+                break
+            need[far >= 0.015] = HOLD
+        boxes.set_world_poses(positions=X0, orientations=Q0)
+        still()
     HELD.clear()
     HELD.update(i for i, h in zip(ids, held[:, 0]) if h)
-    return dict(held=sorted(HELD), sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
+    return dict(held=sorted(HELD), push=[round(float(a), 2) for a, h in zip(top[:, 0], held[:, 0]) if h], sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
 
 
 def twin_look(t):
@@ -1975,12 +1996,12 @@ def twin_handoff(bid, reason, t):
 
 CREEP, SAG, HOLD = 0.024, 0.006, 1.5  # m, m, times the weight
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
-FIRST, HELD, OBS = {}, set(), None  # where every item was first seen; items held by springs; last image
+FIRST, HELD, SOLID, OBS = {}, set(), [], None  # where every item was first seen; items held by springs; their shapes; last image
 if CELL or TWIN:
     import sys as _sys0
 
     _sys0.path.insert(0, HERE)
-    from u1_cell import Link, Memory, overlap
+    from u1_cell import Link, Memory, loosened, overlap
 SEE_RNG = np.random.default_rng(args.seed * 101 + 17)
 SEE_BIAS = u1_rgbd.SENSORS[SEE]["scale"] * float(SEE_RNG.normal()) if SEE else 0.0  # scale error of this camera, same all run
 PREVIEW = os.environ.get("U1_PREVIEW", "") == "1"

@@ -23,7 +23,14 @@ def _get(path, max_s):
         if time.time() - t0 > max_s:
             raise SystemExit(f"[u1] no answer: {path}")
         time.sleep(0.02)
-    return json.load(open(path))
+    t0 = time.time()
+    while True:  # Windows: a file that was renamed a moment ago can still be locked
+        try:
+            return json.load(open(path))
+        except PermissionError:
+            if time.time() - t0 > 10:
+                raise
+            time.sleep(0.05)
 
 
 class Link:
@@ -63,6 +70,29 @@ def _half(o, v):
     if o["kind"] == "tube":
         return e[2] * o["size"][2] / 2 + np.sqrt(max(0.0, 1 - e[2] ** 2)) * o["size"][0] / 2
     return float(e @ o["size"]) / 2
+
+
+def extent(o):
+    """Half extents along the container axes."""
+    return np.array([_half(o, v) for v in np.eye(3)])
+
+
+def loosened(O, k):
+    """Items of O that lose their hold when item k is taken out: k, what rests on it or leans on it, and what rests on those in turn,
+    unless its middle still lies over something that stays."""
+    out = {k}
+    for i in sorted(range(len(O)), key=lambda i: O[i]["c"][2]):
+        if i in out:
+            continue
+        near = [j for j in range(len(O)) if j != i and overlap(O[i], O[j]) > -0.025]
+        below = [j for j in near if O[j]["c"][2] < O[i]["c"][2] - 0.03]
+        if not out.intersection(below) and not (abs(O[i]["R"][2]).max() < np.cos(np.radians(5)) and out.intersection(near)):
+            continue
+        X, e = O[i]["c"][0], extent(O[i])[0]
+        S = [(max(X - e, O[j]["c"][0] - f), min(X + e, O[j]["c"][0] + f)) for j in below if j not in out for f in [extent(O[j])[0]]]
+        if not S or not min(a for a, _ in S) <= X <= max(b for _, b in S):
+            out.add(i)
+    return out
 
 
 def overlap(a, b):
