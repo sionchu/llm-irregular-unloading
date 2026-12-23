@@ -52,7 +52,7 @@ def play(st, app, items, SHOW, leds, led_mats, res):
     import subprocess
 
     import omni.replicator.core as rep
-    from pxr import Gf, UsdGeom
+    from pxr import Gf, Sdf, UsdGeom, UsdShade
 
     spec = json.load(open(os.environ["U1_PLAY"]))
     d = np.load(spec["rec"])
@@ -80,6 +80,17 @@ def play(st, app, items, SHOW, leds, led_mats, res):
     for c in st.GetPrimAtPath("/World/Show").GetChildren():  # no conveyor in these runs
         if c.GetName().startswith("conv"):
             c.SetActive(False)
+    for path, k in (("/World/Dome", 0.7), ("/World/Show/DockLight", 0.45), ("/World/L0", 0.55), ("/World/L1", 0.55)):  # white walls clip otherwise
+        a = st.GetPrimAtPath(path).GetAttribute("inputs:intensity")
+        a.Set(a.Get() * k)
+    paint = UsdShade.Material.Define(st, "/World/Looks/ArmOrange")  # the asset is plain white and gets lost in front of the wall
+    s_ = UsdShade.Shader.Define(st, "/World/Looks/ArmOrange/S")
+    s_.CreateIdAttr("UsdPreviewSurface")
+    s_.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(0.85, 0.22, 0.02))
+    s_.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.45)
+    paint.CreateSurfaceOutput().ConnectToSource(s_.ConnectableAPI(), "surface")
+    for ln in ("link_1", "link_2", "link_3", "link_4", "link_5"):
+        UsdShade.MaterialBindingAPI.Apply(st.GetPrimAtPath(f"/World/Show/arm/{ln}")).Bind(paint, UsdShade.Tokens.strongerThanDescendants)
     foc = UsdGeom.Camera(st.GetPrimAtPath("/World/ShowCam")).GetFocalLengthAttr()
     rp = rep.create.render_product("/World/ShowCam", resolution=res)
     rgb = rep.AnnotatorRegistry.get_annotator("rgb")
