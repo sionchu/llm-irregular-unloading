@@ -174,19 +174,19 @@ def fit(X, eye, tol, rng, rim=0.0):
         return None
     # share of the face rectangle that has points, whole and near its four corners (a round face leaves those empty)
     q = np.stack([(F @ t1 - np.mean(s1)) / e[0], (F @ t2 - np.mean(s2)) / e[1]], 1)
-    g = np.maximum(6, np.round(e / 0.02)).astype(int)
+    g = np.maximum(10, np.round(e / 0.02)).astype(int)
     cell = np.zeros(g, bool)
     j = np.clip(((q + 0.5) * g).astype(int), 0, g - 1)
     cell[j[:, 0], j[:, 1]] = True
     yy, xx = np.meshgrid((np.arange(g[1]) + 0.5) / g[1] - 0.5, (np.arange(g[0]) + 0.5) / g[0] - 0.5)
-    corner = np.hypot(xx, yy) > 0.56
+    corner = np.hypot(xx, yy) > 0.6
     round_ = cell[corner].mean() < 0.35 and abs(e[0] - e[1]) < 0.25 * e.max() and cell[~corner].mean() > 0.7
     dep = max([0.0] + [float(d - np.percentile(X[p[2]] @ n, 1)) for p in side])
     out = dict(kind="box", face=t1 * np.mean(s1) + t2 * np.mean(s2) + n * d, n=n, t1=t1, t2=t2, e=e, dep=dep, cover=float(cover), fill=float(cell.mean()))
-    if round_ or cover < 0.85:
+    if round_ or cover < 0.85 or e.min() < 0.25:  # a narrow strip of a tube passes for a plane
         N = _normals(X, 40)
         ev = np.linalg.svd(N, full_matrices=False)[2][2]
-        tb = _tube(X, [ev] + ([n] if round_ else []) + ([np.array([0, 0, 1.0])] if abs(ev[2]) > 0.9 else []), tol, rng)
+        tb = _tube(X, [ev] + ([n] if round_ else [t1, t2]) + ([np.array([0, 0, 1.0])] if abs(ev[2]) > 0.9 else []), tol, rng)
         if tb:
             cov, a, c, r, m = tb
             cap = np.zeros(len(X), bool)
@@ -197,7 +197,9 @@ def fit(X, eye, tol, rng, rim=0.0):
                 a = -a
             s = _span(X[m] @ a)
             top = d * np.sign(a @ n) if cap.any() else s[1]
-            if cov > (0.7 if round_ else max(cover + 0.05, 0.8)) and (m.mean() > 0.1 or round_):
+            u = X[m] - c
+            curved = m.mean() > cover - 0.05 and np.std(np.linalg.norm(u - np.outer(u @ a, a), axis=1)) < 0.65 * np.std(F @ n)
+            if curved or cov > (0.7 if round_ else max(cover + 0.05, 0.8)) and (m.mean() > 0.1 or round_):
                 return dict(kind="tube", axis=a, face=c + a * top, rad=r, dep=float(top - s[0]) if m.mean() > 0.1 else 0.0, cover=cov, fill=1.0)
         if round_:  # only the end of a tube is visible
             return dict(kind="tube", axis=n, face=out["face"], rad=float(e.mean() / 2), dep=0.0, cover=float(cover), fill=1.0)
@@ -319,7 +321,8 @@ def _to_floor(o):
 
 def solid(f, rgb_med, D, K, T):
     """Shape -> closed item: kind, centre c, rotation R (columns = its w, d, h axes), size (w, d, h), measured = the reach behind the
-    face was seen to its end. What the camera cannot see is filled with HIDDEN."""
+    face was seen to its end. What the camera cannot see is filled with HIDDEN: size[deep], behind the face that looks along out, of which
+    `seen` metres are visible."""
     if f["kind"] == "tube":
         a, r = f["axis"], f["rad"]
         end = f["dep"] > 0.1 and _far_end(f["face"] - a * f["dep"], -a * 0.05, 1, D, K, T)
@@ -330,7 +333,8 @@ def solid(f, rgb_med, D, K, T):
         x = _unit(np.cross([0, 1.0, 0] if abs(a[1]) < 0.8 else [0, 0, 1.0], a))
         up = a if a[2] > 0 else -a
         x = _unit(np.cross(np.cross(up, x), up))
-        return _to_floor(dict(kind="tube", c=f["face"] - a * L / 2, R=np.column_stack([x, np.cross(up, x), up]), size=np.array([2 * r, 2 * r, L]), measured=end))
+        return _to_floor(dict(kind="tube", c=f["face"] - a * L / 2, R=np.column_stack([x, np.cross(up, x), up]), size=np.array([2 * r, 2 * r, L]), measured=end,
+                              out=a, deep=2, seen=f["dep"]))
     n, dep = f["n"], f["dep"]
     ends = dep > 0.08 and _far_end(np.array([f["face"] - n * dep + f["t1"] * f["e"][0] * a + f["t2"] * f["e"][1] * b
                                              for a in (-0.45, 0, 0.45) for b in (-0.45, 0, 0.45)]), -n * 0.05, 9, D, K, T)
@@ -348,7 +352,8 @@ def solid(f, rgb_med, D, K, T):
     Y = A[d] * (np.sign(A[d][1]) or 1.0)
     R = np.column_stack([np.cross(Y, H), Y, H])
     white = rgb_med.min() > 150 and rgb_med.max() - rgb_med.min() < 25  # polybags are white, cartons brown
-    return _to_floor(dict(kind="bag" if white else "box", c=c, R=R, size=np.array([s[w], s[d], s[h]]), measured=ends))
+    return _to_floor(dict(kind="bag" if white else "box", c=c, R=R, size=np.array([s[w], s[d], s[h]]), measured=ends,
+                          out=n, deep=[w, d, h].index(2), seen=dep))
 
 
 def look(rgb, D, sensor, sam, rng, cand=None):

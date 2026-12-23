@@ -57,6 +57,49 @@ def _grid(o, n=5):
     return np.stack(np.meshgrid(g, g, g), -1).reshape(-1, 3) * o["size"] @ o["R"].T + o["c"]
 
 
+def _half(o, v):
+    """Half extent of an item along direction v."""
+    e = np.abs(v @ o["R"])
+    if o["kind"] == "tube":
+        return e[2] * o["size"][2] / 2 + np.sqrt(max(0.0, 1 - e[2] ** 2)) * o["size"][0] / 2
+    return float(e @ o["size"]) / 2
+
+
+def overlap(a, b):
+    """How deep two items are inside each other (m, <= 0: apart). Separating axes; for tubes slightly too large."""
+    d = a["c"] - b["c"]
+    V = [*a["R"].T, *b["R"].T] + [np.cross(p, q) for p in a["R"].T for q in b["R"].T]
+    for t, o in ((a, b), (b, a)):
+        if t["kind"] == "tube":
+            V.append(np.cross(t["R"][:, 2], np.cross(d, t["R"][:, 2])))
+    V = [v / n for v in V for n in [np.linalg.norm(v)] if n > 1e-3]
+    return min(_half(a, v) + _half(b, v) - abs(v @ d) for v in V)
+
+
+def untangle(items, tol=0.004):
+    """The guessed reach behind a face can run into a neighbour. Shorten the guess until it does not."""
+    for o in items:
+        if o["measured"]:
+            continue
+        near = [b for b in items if b is not o and np.linalg.norm(b["c"] - o["c"]) < (np.linalg.norm(b["size"]) + np.linalg.norm(o["size"])) / 2]
+        worst = lambda q: max([overlap(q, b) for b in near] + [0.0])
+        w0, best = worst(o), None
+        if w0 <= tol:
+            continue
+        L0 = o["size"][o["deep"]]
+        for L in np.arange(L0 - 0.03, max(o["seen"], 0.10), -0.03):
+            q = dict(o, size=o["size"].copy(), c=o["c"] + o["out"] * (L0 - L) / 2)
+            q["size"][o["deep"]] = L
+            w = worst(q)
+            if w < 0.5 * w0 and (best is None or w < best[0] - 0.002):
+                best = (w, q)
+            if w <= tol:
+                break
+        if best:
+            o.update(size=best[1]["size"], c=best[1]["c"])
+    return items
+
+
 class Memory:
     """Gives every item a number that it keeps from image to image, and keeps items that the camera cannot see for a while."""
 
@@ -89,7 +132,7 @@ class Memory:
             if max([_inside(G, s).mean() for s in seen] + [0.0]) > 0.3 or any(_inside(s["c"], o)[0] for s in seen):
                 continue  # something else is seen in its place now
             kept.append(dict(o, age=o["age"] + 1))
-        self.items = seen + kept
+        self.items = untangle(seen + kept)
         return self.items
 
     def _gone(self, o, D, K, T):

@@ -981,9 +981,19 @@ gone = set()
 LOG = []
 
 
+def item_poses():
+    """What decisions are based on: in the twin the measured poses, not where its own rebuilt items have settled."""
+    if SEEN_POSES[0]:
+        return np.array([b["c"] for b in B]), np.array([b["q"] for b in B])
+    P, Q = boxes.get_world_poses()
+    return P.numpy(), Q.numpy()
+
+
+SEEN_POSES = [TWIN]
+
+
 def front_of(k):
-    P = boxes.get_world_poses()[0].numpy()
-    Q = boxes.get_world_poses()[1].numpy()
+    P, Q = item_poses()
     R = Rotation.from_quat([Q[k][1], Q[k][2], Q[k][3], Q[k][0]])
     return P[k], R, P[k] + R.apply([0, -B[k]["d"] / 2, 0])
 
@@ -992,7 +1002,7 @@ CLOSED = False
 
 
 def in_wall(k):
-    P = boxes.get_world_poses()[0].numpy()
+    P = item_poses()[0]
     if CLOSED:  # anything still inside the container and reachable from the door counts (re-perceived)
         return ids[k] not in gone and ids[k] not in CONVEYED and P[k][2] > -0.2 and P[k][1] > -0.75 and not (CATCH and P[k][1] < CATCH_Y0 and P[k][2] < 0.8)
     return ids[k] not in gone and P[k][2] > -0.5 and np.linalg.norm(P[k] - p0[k]) <= 0.25
@@ -1144,7 +1154,7 @@ def _restore(s):
     global GRNG
     grip.apply_gripper_action([-0.5])
     boxes.set_world_poses(positions=s[0], orientations=s[1])
-    boxes.set_velocities(linear_velocities=np.zeros((len(ids), 3)), angular_velocities=np.zeros((len(ids), 3)))
+    still()
     if ARM:
         ARM.teleport(*s[6])
     else:
@@ -1828,17 +1838,13 @@ def build_twin(items, q, y, props=()):
         UsdPhysics.MassAPI.Apply(x.GetPrim()).CreateMassAttr(o["mass"])
         rb = PhysxSchema.PhysxRigidBodyAPI.Apply(x.GetPrim())
         rb.CreateSleepThresholdAttr(0.0)
-        if TWIN_DEPEN:
-            rb.CreateMaxDepenetrationVelocityAttr(TWIN_DEPEN)  # measured sizes overlap by some mm: push apart gently
-        if TWIN_ITERS:
-            rb.CreateSolverPositionIterationCountAttr(TWIN_ITERS)
-        s = TWIN_SHRINK
+        rb.CreateSolverPositionIterationCountAttr(TWIN_ITERS)
         if kind == "cyl_v":
-            col = mesh_cyl(path + "/col", w / 2 - s, h - 2 * s, "z")
+            col = mesh_cyl(path + "/col", w / 2, h, "z")
         elif kind == "cyl_h":
-            col = mesh_cyl(path + "/col", h / 2 - s, d - 2 * s, "y")
+            col = mesh_cyl(path + "/col", h / 2, d, "y")
         else:
-            col = mesh_box(path + "/col", w - 2 * s, d - 2 * s, h - 2 * s)
+            col = mesh_box(path + "/col", w, d, h)
         UsdShade.MaterialBindingAPI.Apply(col.GetPrim()).Bind(bagm if kind == "bag" else board, UsdShade.Tokens.weakerThanDescendants, "physics")
         B.append(dict(id=o["id"], kind=kind, w=float(w), d=float(d), h=float(h), mass=o["mass"], measured=bool(o["measured"]), q=[qw, qx, qy, qz], c=o["c"]))
     for i, c in enumerate(props):
@@ -1852,8 +1858,12 @@ def build_twin(items, q, y, props=()):
     ARM.teleport(q, y)
     if ids:
         boxes.set_world_poses(positions=np.array([b["c"] for b in B]), orientations=np.array([b["q"] for b in B]))
-        boxes.set_velocities(linear_velocities=np.zeros((len(ids), 3)), angular_velocities=np.zeros((len(ids), 3)))
+        still()
     p0 = np.array([FIRST.setdefault(b["id"], b["c"]) for b in B]).reshape(-1, 3)
+
+
+def still():
+    boxes.set_velocities(linear_velocities=np.zeros((len(ids), 3)), angular_velocities=np.zeros((len(ids), 3)))
 
 
 def settle_twin(items, q, y):
@@ -1864,7 +1874,11 @@ def settle_twin(items, q, y):
         build_twin(items, q, y, props)
         if not ids:
             return dict(props=0, moved={})
+        for _ in range(30):  # close the gaps of some mm between measured items without letting anything pick up speed
+            still()
+            step(1)
         step(60)
+        still()
         P = boxes.get_world_poses()[0].numpy()
         moved = {ids[k]: float(np.linalg.norm(P[k] - B[k]["c"])) for k in range(len(ids))}
         loose = [k for k in range(len(ids)) if moved[ids[k]] > 0.015]
@@ -1936,7 +1950,7 @@ def twin_handoff(bid, reason, t):
     print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
 
 
-TWIN_SHRINK, TWIN_DEPEN, TWIN_ITERS = 0.0, 0.0, 0  # m per side, m/s, solver iterations (0 = PhysX default)
+TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
 FIRST, OBS = {}, None  # where every item was first seen; last image
 if CELL or TWIN:
     import sys as _sys0
@@ -1962,6 +1976,7 @@ def preview_grasp(bid, face="front", du=0.0, dv=0.0, base_y=None):
     if PREV_REF[0] is None:
         PREV_REF[0] = _snapshot()
     snap = PREV_REF[0]
+    SEEN_POSES[0] = False
     real_rng, GRNG = GRNG, np.random.default_rng(PREV_RNG.integers(1 << 30))
     _NOLIFT[0] = ("lift" in RETREAT) and not r.get("lift", True)
     g = grasp_plan(bid, face, r["du"], r["dv"])
@@ -1981,6 +1996,7 @@ def preview_grasp(bid, face="front", du=0.0, dv=0.0, base_y=None):
         drift = float(np.linalg.norm(P[far] - snap[0][far]))
         if drift < 0.01:
             break
+    SEEN_POSES[0] = TWIN
     PREV_DRIFT.append(round(drift, 4))
     print(f"[u1] preview {bid} {face}: {e['result']} fell={e['fell']} drift={drift:.4f} item {ids[far]} {np.round(P[far] - snap[0][far], 3).tolist()} tries {try_ + 1}", flush=True)
     return dict(ok=True, item=bid, face=face, du=r["du"], dv=r["dv"], base_y=r["ik"]["base_y"], result=e["result"],
