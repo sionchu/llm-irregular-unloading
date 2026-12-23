@@ -1869,46 +1869,43 @@ def still():
 
 
 def settle_twin(items, q, y):
-    """The real wall stands still, so the rebuilt one must stand too, although sizes are off by some mm and supports are missing where the
-    camera could not see. First everything creeps down by at most CREEP to close the gaps. Then a spring holds every item where it is
-    (its own weight = SAG). A spring whose item lies on something carries nothing; the force the others have stays on as a constant:
-    the support the camera missed."""
+    """The real wall stands still, so the rebuilt one must stand too, although sizes are off by some mm and what the camera could not see is
+    missing. First everything creeps down by at most CREEP to close the gaps. An item that then still slides or falls on its own is held by
+    a soft spring, at most HOLD times its weight: something the camera missed carries it. -> which items are held"""
     PUSH[0] = None
     build_twin(items, q, y)
     if not ids:
-        return dict(moved={}, held={})
-    m = np.array([b["mass"] for b in B])[:, None]
-    S = np.array([[b["w"], b["d"], b["h"]] for b in B])
-    inert = m * (S ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
+        return dict(held=[])
+    C = np.array([b["c"] for b in B])
     for _ in range(int(CREEP / 0.002)):  # 2 mm per step: gravity over one step, then stopped again
         still()
         step(1)
     still()
-    C = np.array([b["c"] for b in B])
     X0, Q0 = (v.numpy().copy() for v in boxes.get_world_poses())
     R0 = Rotation.from_quat(Q0[:, [1, 2, 3, 0]])
-    w2 = 9.81 / SAG
-    F = []
+    m = np.array([b["mass"] for b in B])[:, None]
+    inert = m * (np.array([[b["w"], b["d"], b["h"]] for b in B]) ** 2).sum(1, keepdims=True) / 18  # mean of the three axes
+    held, w = np.zeros((len(ids), 1)), (9.81 / SAG) ** 0.5
 
     def springs():
         X, Q = (v.numpy() for v in boxes.get_world_poses())
         V, W = (v.numpy() for v in boxes.get_velocities())
-        turn = (R0 * Rotation.from_quat(Q[:, [1, 2, 3, 0]]).inv()).as_rotvec()
-        f, t = m * (w2 * (X0 - X) - 2 * w2 ** 0.5 * V), inert * (w2 * turn - 2 * w2 ** 0.5 * W)
-        F.append((f, t))
+        f = m * (w * w * (X0 - X) - 2 * w * V)
+        t = inert * (w * w * (R0 * Rotation.from_quat(Q[:, [1, 2, 3, 0]]).inv()).as_rotvec() - 2 * w * W)
+        for a, top in ((f, HOLD * 9.81 * m), (t, HOLD * 0.98 * m)):  # torque: its weight on a 10 cm lever
+            a *= held * np.minimum(1, top / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9))
         boxes.apply_forces_and_torques_at_pos(f, t)
 
-    PUSH[0] = springs
-    step(60)
-    f, t = np.mean([a[0] for a in F[-30:]], 0), np.mean([a[1] for a in F[-30:]], 0)
-    PUSH[0] = lambda: boxes.apply_forces_and_torques_at_pos(f, t)
-    still()
-    P1 = boxes.get_world_poses()[0].numpy().copy()
-    step(60)
-    P2 = boxes.get_world_poses()[0].numpy()
-    off, drift = np.linalg.norm(P1 - C, axis=1), np.linalg.norm(P2 - P1, axis=1)
-    return dict(off={ids[k]: round(float(off[k]), 3) for k in range(len(ids)) if off[k] > 0.015}, drift={ids[k]: round(float(drift[k]), 3) for k in range(len(ids)) if drift[k] > 0.015},
-                held={ids[k]: round(float(np.linalg.norm(f[k]) / (9.81 * m[k, 0])), 2) for k in range(len(ids)) if np.linalg.norm(f[k]) > 0.3 * 9.81 * m[k, 0]})
+    for _ in range(6):
+        step(60)
+        far = np.linalg.norm(boxes.get_world_poses()[0].numpy() - X0, axis=1)
+        boxes.set_world_poses(positions=X0, orientations=Q0)
+        still()
+        if far.max() < 0.015 or held.all():
+            break
+        held[far >= 0.015] = 1.0
+        PUSH[0] = springs
+    return dict(held=[i for i, h in zip(ids, held[:, 0]) if h], sank=round(float(np.linalg.norm(X0 - C, axis=1).max()), 3), loose=round(float(far.max()), 3))
 
 
 def twin_look(t):
@@ -1959,7 +1956,7 @@ def twin_handoff(bid, reason, t):
     print(f"[u1] handoff {bid}: {reason[:80]}", flush=True)
 
 
-CREEP, SAG = 0.024, 0.006  # m
+CREEP, SAG, HOLD = 0.024, 0.006, 1.5  # m, m, times the weight
 TWIN_ITERS = 64  # solver position iterations: a stack rebuilt from exact poses then stands still
 FIRST, OBS = {}, None  # where every item was first seen; last image
 if CELL or TWIN:
