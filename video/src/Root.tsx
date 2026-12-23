@@ -6,6 +6,7 @@ import { LangCtx, Lang } from './i18n';
 import { STAGES, StageScene, stageDur } from './Stages';
 import { GridScene, GRID_DUR } from './Grid';
 import { Hook, HOOK_DUR, Ending, END_DUR } from './Cards';
+import { ArmVideo, ARM_DUR } from './arm/Arm';
 
 // every scene sits on simulation footage: no standalone explainer cards
 const PARTS: [string, number, React.FC][] = [
@@ -43,6 +44,7 @@ const Single: React.FC<{ part: string; lang: Lang }> = ({ part, lang }) => {
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="Arm-ko" component={ArmVideo} durationInFrames={ARM_DUR} fps={FPS} width={W} height={H} />
     {(['ko', 'en'] as Lang[]).map((lang) => (
       <React.Fragment key={lang}>
         <Composition id={`Main-${lang}`} component={Main as any} defaultProps={{ lang }} durationInFrames={TOTAL} fps={FPS} width={W} height={H} />

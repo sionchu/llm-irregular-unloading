@@ -45,8 +45,8 @@ def _look(eye, tgt):
 
 
 def play(st, app, items, SHOW, leds, led_mats, res):
-    """Render the shots listed in the U1_PLAY json: {"rec": npz, "out": dir, "shots": [{"name", "ranges": [[f0, f1], ..],
-    "every", "cam": [[eye xyz, target xyz, focal], ..] (one, or two for a slow move), "marks": [item ids], "sub"}]}.
+    """Render the shots listed in the U1_PLAY json: {"rec": npz, "out": dir, "shots": [{"name", "rows": [..], "blend": n (average n
+    rows into one frame, for time lapses), "cam": [[eye xyz, target xyz, focal], ..] (one, or two for a slow move), "marks": [item ids], "sub"}]}.
     Writes <out>/<name>.mp4 (30 fps) and <name>.json (row of every frame, pixel corners of the marked items)."""
     import shutil
     import subprocess
@@ -113,7 +113,10 @@ def play(st, app, items, SHOW, leds, led_mats, res):
             last_led[0] = s
 
     for sh in spec["shots"]:
-        rows = [f for a, b in sh["ranges"] for f in range(a, min(b, len(BX)), sh.get("every", 2))]
+        if os.path.exists(os.path.join(spec["out"], sh["name"] + ".mp4")):
+            continue
+        rows, bl = sh["rows"], int(sh.get("blend", 1))
+        acc = np.zeros((res[1], res[0], 3), "u2")
         cams = sh["cam"]
         out = os.path.join(spec["out"], sh["name"])
         px = {i: [] for i in sh.get("marks", [])}
@@ -132,7 +135,10 @@ def play(st, app, items, SHOW, leds, led_mats, res):
                     app.update()
                     rep.orchestrator.step(rt_subframes=4, delta_time=0.0, pause_timeline=False)
             rep.orchestrator.step(rt_subframes=int(sh.get("sub", 4)), delta_time=0.0, pause_timeline=False)
-            ff.stdin.write(np.ascontiguousarray(rgb.get_data()[:, :, :3]).tobytes())
+            acc += rgb.get_data()[:, :, :3]
+            if n % bl == bl - 1:
+                ff.stdin.write((acc // bl).astype("u1").tobytes())
+                acc[:] = 0
             Ci, k_ = np.linalg.inv(C), float(c[2]) / 20.955 * res[0]
             for i in px:
                 j = [b["id"] for b in items].index(i)
