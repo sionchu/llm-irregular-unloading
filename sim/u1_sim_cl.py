@@ -657,6 +657,15 @@ if SHOW:
                 x.ClearXformOpOrder()
                 x.AddTransformOp().Set(Gf.Matrix4d(_T(np.asarray(RR), np.asarray(pp)).T.tolist()))
 
+if SHOW and os.environ.get("U1_PLAY"):  # render a recorded run, no physics (u1_playback.py)
+    import sys as _sys0
+
+    _sys0.path.insert(0, HERE)
+    from u1_playback import play
+
+    play(st, app, B, SHOW, LED_B, LED_M, RES)
+    app.close()
+    raise SystemExit
 if not ARM:
     eoat.set_world_poses(*pose7(PARK))
 app_utils.play()
@@ -668,7 +677,7 @@ t0 = tl.get_current_time()
 frames_dir = args.frames
 fcount = [0]
 rgb = None
-VISION = args.agent == "opus" and os.environ.get("U1_VISION", "") == "1"  # the LLM also gets a camera image every turn
+VISION = args.agent in ("opus", "replay") and os.environ.get("U1_VISION", "") == "1"  # the LLM also gets a camera image every turn
 if frames_dir or args.obs or args.datagen or args.vla or SHOW or VISION:
     import omni.replicator.core as rep
 
@@ -749,6 +758,20 @@ if SHOW and os.environ.get("U1_SHOW_FROM"):
     FAST, frames_dir = True, None
 
 
+REC = None
+if os.environ.get("U1_REC"):  # record the whole run for u1_playback.py
+    if not (ARM and FAST):
+        raise SystemExit("U1_REC needs U1_ARM=1 and no --show / --frames")
+    from u1_playback import Rec
+
+    REC = Rec(os.environ["U1_REC"])
+
+
+def rec_ev(name_, **kw):
+    if REC:
+        REC.event(name_, **kw)
+
+
 def catch_update():
     if "gone" not in globals():  # wall still settling: belt idle
         return
@@ -785,6 +808,9 @@ def step(n=1, target=None, arm_to=None):
                 if ARM:
                     ARM.send(q0_ + (ARM.q - q0_) * u_, y0_ + (ARM.y - y0_) * u_, (ARM.q - q0_) * 60, (ARM.y - y0_) * 60)
                 SimulationManager.step()
+            if REC:
+                v_ = ARM.art.get_dof_positions().numpy()[0][ARM.idx]
+                REC.row(boxes, eoat, v_[:6], ARM.y0 + v_[6])
         else:
             if ARM:
                 ARM.send(ARM.q, ARM.y, (ARM.q - q0_) * 60, (ARM.y - y0_) * 60)
@@ -1406,6 +1432,7 @@ def pick_g(g, name):
     path = g["path"]
     first = path[0] + np.array([0, -0.25, 0]) if g["face"] == "top" else path[0]
     _ph("approach", bid)
+    rec_ev("approach", item=bid, face=g["face"], run=name)
     f0_, err_ = fcount[0], 0.0
     if ARM:
         plan_ = arm_plan(g, g.get("base_y"))
@@ -1437,6 +1464,7 @@ def pick_g(g, name):
         go(prev, p_, 0.5 if p_ is not path[-1] else 0.4, g["R"])
         prev = p_
     _ph("grip", bid)
+    rec_ev("grip")
     grip.apply_gripper_action([0.5])
     step(8, prev)
     held = bool(grip.get_gripped_objects()[0])
@@ -1451,6 +1479,7 @@ def pick_g(g, name):
         elif u_ < GRIP_P[0] + GRIP_P[1]:
             gm = "model_drop"
     before = boxes.get_world_poses()[0].numpy().copy()
+    rec_ev("held" if held else "miss")
     _ph("lift" if "lift" in RETREAT else "pull", bid)
     for i_, p_ in enumerate(g["retreat"]):
         go(prev, p_, (2.4 if "slow" in RETREAT else 0.9) if i_ == len(g["retreat"]) - 1 else 0.6, g["R"])
@@ -1506,6 +1535,7 @@ def pick_g(g, name):
         for _ in range(45):
             boxes.set_velocities(linear_velocities=np.array([[0.0, -1.1, 0.0]]), angular_velocities=np.zeros((1, 3)), indices=[k])
             step(1, prev)
+    rec_ev("release")
     grip.apply_gripper_action([-0.5])
     step(2, prev)
     if held_after:
@@ -1524,6 +1554,7 @@ def pick_g(g, name):
                     kind=B[k].get("kind", "box"), grip_model=gm, face=g["face"], du=g["du"], dv=g["dv"], base_y=g.get("base_y"), motion_s=round((fcount[0] - f0_) / 60, 1)))
     if ARM:
         LOG[-1]["arm_err_mm"] = round(max(ERRS_) * 1000, 1)
+    rec_ev("done", item=bid, result=LOG[-1]["result"], fell=fell)
     print(f"[u1] {name} pick {bid} {g['face']}: {LOG[-1]['result']} disturbed={moved} fell={fell}"
           + (f" motion {LOG[-1]['motion_s']}s arm_err {LOG[-1]['arm_err_mm']}mm" if ARM else ""), flush=True)
 
@@ -1560,6 +1591,7 @@ def handoff(bid, reason=""):
     boxes.set_world_poses(positions=np.array([[5 + len(HANDED) * 0.9, -3.8, 0.4]]), indices=[k])
     boxes.set_velocities(linear_velocities=np.zeros((1, 3)), angular_velocities=np.zeros((1, 3)), indices=[k])
     HANDED.add(bid)
+    rec_ev("handoff", item=bid)
     step(30, eoat.get_world_poses()[0].numpy()[0])
     if ARM:
         wait_still(None)
@@ -1948,7 +1980,8 @@ if args.agent:
             break
         if args.agent == "replay":
             if t == 0:
-                _RP = [r_.get("decision") for r_ in json.load(open(os.environ["U1_REPLAY"]))]
+                _RT = json.load(open(os.environ["U1_REPLAY"]))
+                _RP = [r_.get("decision") for r_ in _RT]
                 _F0, _F1 = int(os.environ.get("U1_SHOW_FROM", "0")), int(os.environ.get("U1_SHOW_TO", "9999"))
             if t >= len(_RP) or t > _F1:
                 break
@@ -1956,6 +1989,19 @@ if args.agent:
                 FAST, frames_dir = False, args.show
                 os.makedirs(frames_dir, exist_ok=True)
                 step(30, eoat.get_world_poses()[0].numpy()[0])
+            if ARM:  # everything the logged run did in the sim, in the same order: photo, previews, decision
+                rec_ev("turn", t=t)
+                if VISION:
+                    vision_image(t)
+                calls_ = []
+                for c_ in _RT[t].get("calls") or []:
+                    if c_["tool"] == "preview_grasp":
+                        a_ = c_.get("args") or c_
+                        r_ = preview_grasp(int(a_["item"]), a_.get("face", "front"), float(a_.get("du", 0)), float(a_.get("dv", 0)), a_.get("base_y"))
+                        same_ = r_.get("result") == c_.get("result") and (r_.get("would_fall") or []) == (c_.get("would_fall") or [])
+                        calls_.append(dict(tool="preview_grasp", args=a_, result=r_.get("result"), would_fall=r_.get("would_fall"), same=same_))
+                AG_TRACE.append(dict(t=t, calls=calls_, decision=_RP[t]))
+                rec_ev("decision", t=t)
             d_ = _RP[t]
             _EV0 = fcount[0] // max(1, args.show_every)
         elif args.agent == "ruleprev":
@@ -1998,6 +2044,8 @@ if args.agent:
             AG_FAILS[d_["item"]] += 1
         if args.agent == "replay":
             _EVW(t, d_, _EV0)
+    if REC:
+        REC.save()
     json.dump(AG_TRACE, open(os.path.join(DATA, "results" + SFX, f"{name}_{args.seed}_trace.json"), "w"), indent=1, default=str)
     finish(name, dict(agent=args.agent, model=AG_MODEL if args.agent not in ("ikrule", "ruleprev") else None, effort=AG_EFFORT if args.agent not in ("ikrule", "ruleprev") else None,
                       handed_off=sorted(HANDED), n_handoff=len(HANDED),
