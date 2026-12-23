@@ -10,8 +10,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 REC, OUT = os.path.join(HERE, "rec"), os.path.join(HERE, "clips", "arm")
-WIDE = [[-1.7, -4.1, 2.9], [0.0, -0.3, 1.05], 14]
-NEAR = [[-1.35, -3.2, 2.5], [0.05, 0.0, 1.05], 14]
+WIDE = [[1.75, -4.3, 2.7], [-0.25, -0.2, 1.1], 15]
+NEAR = [[1.9, -3.6, 2.4], [-0.1, -0.1, 1.05], 14]
 TL_FRAMES, TL_BLEND = 540, 4
 
 
@@ -42,27 +42,30 @@ def lapse(run):
     return [rows[int(i)] for i in np.linspace(0, len(rows) - 1, TL_FRAMES * TL_BLEND)]
 
 
+def put(run, s):
+    json.dump(dict(rec=f"{REC}/{run}.npz", out=OUT, shots=s), open(f"{REC}/shots_{run}.json", "w"))
+    print(run, {x["name"]: len(x["rows"]) // x.get("blend", 1) for x in s})
+
+
 def spec():
-    r, o = segs("rule302"), segs("opus302")
-    hook = [s for s in r if s["real"]][6]
+    hook = [s for s in segs("rule302") if s["real"]][6]
+    assert hook["item"] == 19 and len(hook["fell"]) == 14, hook
+    put("rule302", [dict(name="hook", rows=list(range(hook["f0"] + 60, hook["f1"], 3)), cam=[NEAR, NEAR], marks=[19]),
+                    dict(name="tl_rule", rows=lapse("rule302"), blend=TL_BLEND, cam=[WIDE, WIDE])])
+    if not os.path.exists(f"{REC}/opus302_events.json"):
+        return
+    o = segs("opus302")
     t6 = [s for s in o if s["turn"] == 6]
     p32 = next(s for s in t6 if not s["real"] and s["item"] == 32)
     p28 = next(s for s in t6 if not s["real"] and s["item"] == 28)
     x32 = next(s for s in t6 if s["real"])
-    assert hook["item"] == 19 and len(hook["fell"]) == 14 and len(p28["fell"]) == 8 and not p32["fell"] and x32["item"] == 32 and not x32["fell"], (hook, p32, p28, x32)
+    assert len(p28["fell"]) == 8 and not p32["fell"] and x32["item"] == 32 and not x32["fell"], (p32, p28, x32)
     t0 = next(e["f"] for e in events("opus302") if e["ev"] == "turn")
-    shots = {
-        "rule302": [dict(name="hook", rows=list(range(hook["f0"] + 60, hook["f1"], 3)), cam=[NEAR, NEAR], marks=[19]),
-                    dict(name="tl_rule", rows=lapse("rule302"), blend=TL_BLEND, cam=[WIDE, WIDE], sub=2)],
-        "opus302": [dict(name="wide", rows=[t0] * 165, cam=[WIDE, NEAR]),
-                    dict(name="prev32", rows=list(range(p32["f0"], p32["rel"], 3)), cam=[NEAR, NEAR], marks=[32]),
-                    dict(name="prev28", rows=list(range(p28["f0"], p28["f1"], 3)), cam=[NEAR, NEAR], marks=[28]),
+    put("opus302", [dict(name="wide", rows=[t0] * 165, cam=[WIDE, NEAR]),
+                    dict(name="prev32", rows=list(range(p32["f0"], p32["rel"], 3)), cam=[WIDE, WIDE], marks=[32]),
+                    dict(name="prev28", rows=list(range(p28["f0"], p28["f1"], 3)), cam=[WIDE, WIDE], marks=[28]),
                     dict(name="exec32", rows=list(range(x32["f0"], x32["rel"], 2)), cam=[NEAR, NEAR], marks=[32]),
-                    dict(name="tl_opus", rows=lapse("opus302"), blend=TL_BLEND, cam=[WIDE, WIDE], sub=2)],
-    }
-    for run, s in shots.items():
-        json.dump(dict(rec=f"{REC}/{run}.npz", out=OUT, shots=s), open(f"{REC}/shots_{run}.json", "w"))
-        print(run, {x["name"]: len(x["rows"]) // x.get("blend", 1) for x in s})
+                    dict(name="tl_opus", rows=lapse("opus302"), blend=TL_BLEND, cam=[WIDE, WIDE])])
 
 
 def data():
