@@ -32,7 +32,7 @@ class Sam:
         self.m = Sam2Model.from_pretrained(model, dtype=torch.float16 if self.dev == "cuda" else torch.float32).to(self.dev).eval()
         self.p = Sam2Processor.from_pretrained(model)
 
-    def masks(self, img, pts, size, batch=256):
+    def masks(self, img, pts, size, batch=64):
         """Three nested masks per prompt point, at `size` (h, w) -> masks (n, h, w) bool, predicted IoU, stability."""
         t = self.t
         with t.inference_mode():
@@ -49,6 +49,8 @@ class Sam:
                 M.append((lo > 0).flatten(0, 1).cpu().numpy())
                 S.append(o.iou_scores[0].flatten().float().cpu().numpy())
                 B.append((a / b).flatten().cpu().numpy())
+            del emb, o, lo
+        t.cuda.empty_cache()  # Isaac Sim shares this GPU
         return np.concatenate(M), np.concatenate(S), np.concatenate(B)
 
 
