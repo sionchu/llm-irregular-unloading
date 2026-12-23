@@ -219,15 +219,14 @@ def pieces(rgb, D, sensor, sam, grid=20):
     area, inside = M.sum((1, 2)), (M & C[::2, ::2]).sum((1, 2))
     good = np.flatnonzero((s > 0.6) & (b > 0.8) & (area > 120) & (inside > 0.6 * area))
     good = good[np.lexsort((-(s * b)[good], -lv[good]))]
+    F = M[good][:, ::2, ::2].reshape(len(good), -1).astype("f4")
+    both, a = F @ F.T, F.sum(1)
+    near = both > 0.85 * (a[:, None] + a[None] - both)
     keep = []
-    F = M.reshape(len(M), -1)
-    for i in good:  # drop near copies, whole items first
-        if keep:
-            k = np.array(keep)
-            both = (F[k] & F[i]).sum(1)
-            if (both > 0.85 * (area[k] + area[i] - both)).any():
-                continue
-        keep.append(i)
+    for i in range(len(good)):  # drop near copies, whole items first
+        if not near[i, keep].any():
+            keep.append(i)
+    keep = good[keep]
     return M[keep], (s * b)[keep], lv[keep]
 
 
