@@ -58,11 +58,14 @@ Same 5 walls, 212 items, one run each. The depth camera is a model of an industr
 | Decider, physical arm | Positions from | Picked | Fell | Hand-offs |
 |---|---|---|---|---|
 | Rule, lift then pull | simulator | 84 (39.6%) | 98 | 0 |
-| Rule, lift then pull | camera | 80 (37.7%) | 102 | 0 |
+| Rule, lift then pull | camera | 102 (48.1%) | 92 | 0 |
 | Rule + preview, at most 3 per decision | simulator | 127 (59.9%) | 60 | 57 |
-| Rule + preview, at most 3 per decision | camera | 107 (50.5%) | 54 | 70 |
+| Rule + preview, at most 3 per decision | camera | 112 (52.8%) | 57 | 71 |
 
-The rule hardly notices. The preview loses part of its gain: a wall rebuilt from one view does not fall exactly like the real one. With exact positions 20 items fell after a pick that previewed clean, with the camera 50.
+With exact positions the preview adds 43 picks to the rule, with the camera only 10; it still cuts the falls from 92 to 57, at the price of 71 hand-offs.
+A wall rebuilt from one view does not fall exactly like the real one: 46 items fell after picks that previewed clean, against 20 with exact positions.
+That the rule alone picked more with the camera than with exact positions says how much one run per wall can vary, not that the camera helps: an earlier version of the same camera run,
+with a bug that left some items of the rebuilt wall without support, picked 80.
 Claude Opus has not been run with camera positions.
 
 Assumed, not measured: how deep a box goes when only its front is visible (0.45 m) and its weight. Items that cannot stand alone in the rebuilt wall because of small errors get a weak spring.
