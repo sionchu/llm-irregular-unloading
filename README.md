@@ -61,12 +61,16 @@ Same 5 walls, 212 items, one run each. The depth camera is a model of an industr
 | Rule, lift then pull | camera | 102 (48.1%) | 92 | 0 |
 | Rule + preview, at most 3 per decision | simulator | 127 (59.9%) | 60 | 57 |
 | Rule + preview, at most 3 per decision | camera | 112 (52.8%) | 57 | 71 |
+| Claude Opus 5.6 + photo + preview | simulator | 169 (79.7%) | 42 | 19 |
+| Claude Opus 5.6 + photo + preview | camera | 167 (78.8%) | 66 | 24 |
 
-With exact positions the preview adds 43 picks to the rule, with the camera only 10; it still cuts the falls from 92 to 57, at the price of 71 hand-offs.
+Without the true positions Opus still picks as many items, but more of them fall first: 46 of its 167 had fallen and were taken from where they landed (27 of 169 with exact positions).
+It picked more than the rule with preview on all 5 walls. It also used more previews, 1049 against 448; the rule without a cap has not been measured with the camera yet.
+Opus took 46-82 s per decision and about $38 at list price for the 5 walls.
+
+For the rule, the preview adds 43 picks with exact positions but only 10 with the camera; it still cuts the falls from 92 to 57, at the price of 71 hand-offs.
 A wall rebuilt from one view does not fall exactly like the real one: 46 items fell after picks that previewed clean, against 20 with exact positions.
-That the rule alone picked more with the camera than with exact positions says how much one run per wall can vary, not that the camera helps: an earlier version of the same camera run,
-with a bug that left some items of the rebuilt wall without support, picked 80.
-Claude Opus has not been run with camera positions.
+That the rule alone picked more with the camera than with exact positions is most likely luck; there is one run per wall.
 
 Assumed, not measured: how deep a box goes when only its front is visible (0.45 m) and its weight. Items that cannot stand alone in the rebuilt wall because of small errors get a weak spring.
 The perception was tuned on walls 305-307, not on the 5 test walls. Photo and depth are simulated; no real camera was used.
