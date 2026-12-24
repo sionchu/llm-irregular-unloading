@@ -237,12 +237,15 @@ def pieces(rgb, D, sensor, sam, grid=20):
     h, w = D.shape
     yy, xx = np.mgrid[grid // 2:h:grid, grid // 2:w:grid]
     ok = C[yy, xx]
+    none = np.zeros((0, h // 2, w // 2), bool), np.zeros(0), np.zeros(0, int)
     if not ok.any():
-        return np.zeros((0, h // 2, w // 2), bool), np.zeros(0), np.zeros(0, int)
+        return none
     M, s, b = sam.masks(rgb, np.stack([xx[ok], yy[ok]], 1), (h // 2, w // 2))
     lv = np.arange(len(s)) % 3
     area, inside = M.sum((1, 2)), (M & C[::2, ::2]).sum((1, 2))
     good = np.flatnonzero((s > 0.6) & (b > 0.8) & (area > 120) & (inside > 0.6 * area))
+    if not len(good):
+        return none
     good = good[np.lexsort((-(s * b)[good], -lv[good]))]
     F = M[good][:, ::2, ::2].reshape(len(good), -1).astype("f4")
     both, a = F @ F.T, F.sum(1)
