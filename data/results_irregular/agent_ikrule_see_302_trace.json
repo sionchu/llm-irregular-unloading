@@ -3,7 +3,7 @@
   "t": 0,
   "decision": {
    "action": "execute",
-   "item": 14,
+   "item": 10,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
@@ -19,22 +19,6 @@
   "t": 1,
   "decision": {
    "action": "execute",
-   "item": 39,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 5.2
-  }
- },
- {
-  "t": 2,
-  "decision": {
-   "action": "execute",
    "item": 3,
    "face": "front",
    "du": 0.0,
@@ -48,10 +32,10 @@
   }
  },
  {
-  "t": 3,
+  "t": 2,
   "decision": {
    "action": "execute",
-   "item": 28,
+   "item": 45,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
@@ -60,14 +44,110 @@
   "outcome": {
    "result": "picked",
    "fell": null,
-   "motion_s": 5.4
+   "motion_s": 7.6
+  }
+ },
+ {
+  "t": 3,
+  "decision": {
+   "action": "execute",
+   "item": 58,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -1.8
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 10.8
   }
  },
  {
   "t": 4,
   "decision": {
    "action": "execute",
-   "item": 46,
+   "item": 58,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -1.8
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 10.8
+  }
+ },
+ {
+  "t": 5,
+  "decision": {
+   "action": "execute",
+   "item": 38,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 5.1
+  }
+ },
+ {
+  "t": 6,
+  "decision": {
+   "action": "execute",
+   "item": 12,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 7.5
+  }
+ },
+ {
+  "t": 7,
+  "decision": {
+   "action": "execute",
+   "item": 51,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 9.8
+  }
+ },
+ {
+  "t": 8,
+  "decision": {
+   "action": "execute",
+   "item": 54,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 13.2
+  }
+ },
+ {
+  "t": 9,
+  "decision": {
+   "action": "execute",
+   "item": 57,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
@@ -80,10 +160,42 @@
   }
  },
  {
-  "t": 5,
+  "t": 10,
   "decision": {
    "action": "execute",
-   "item": 13,
+   "item": 71,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 6.3
+  }
+ },
+ {
+  "t": 11,
+  "decision": {
+   "action": "execute",
+   "item": 78,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 9.2
+  }
+ },
+ {
+  "t": 12,
+  "decision": {
+   "action": "execute",
+   "item": 76,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
@@ -92,126 +204,14 @@
   "outcome": {
    "result": "picked",
    "fell": null,
-   "motion_s": 10.0
-  }
- },
- {
-  "t": 6,
-  "decision": {
-   "action": "execute",
-   "item": 45,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 5.4
-  }
- },
- {
-  "t": 7,
-  "decision": {
-   "action": "execute",
-   "item": 45,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 5.4
-  }
- },
- {
-  "t": 8,
-  "decision": {
-   "action": "execute",
-   "item": 33,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 5.6
-  }
- },
- {
-  "t": 9,
-  "decision": {
-   "action": "execute",
-   "item": 4,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 6.7
-  }
- },
- {
-  "t": 10,
-  "decision": {
-   "action": "execute",
-   "item": 60,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 5.6
-  }
- },
- {
-  "t": 11,
-  "decision": {
-   "action": "execute",
-   "item": 11,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 10.4
-  }
- },
- {
-  "t": 12,
-  "decision": {
-   "action": "execute",
-   "item": 60,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 6.6
+   "motion_s": 7.7
   }
  },
  {
   "t": 13,
   "decision": {
    "action": "execute",
-   "item": 65,
+   "item": 32,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
@@ -220,30 +220,46 @@
   "outcome": {
    "result": "picked",
    "fell": null,
-   "motion_s": 10.4
+   "motion_s": 5.6
   }
  },
  {
   "t": 14,
   "decision": {
    "action": "execute",
-   "item": 67,
+   "item": 85,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.8
   },
   "outcome": {
-   "result": "no_grip",
+   "result": "grip_lost",
    "fell": null,
-   "motion_s": 5.8
+   "motion_s": 8.2
   }
  },
  {
   "t": 15,
   "decision": {
    "action": "execute",
-   "item": 67,
+   "item": 53,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 9.7
+  }
+ },
+ {
+  "t": 16,
+  "decision": {
+   "action": "execute",
+   "item": 85,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
@@ -252,14 +268,14 @@
   "outcome": {
    "result": "no_grip",
    "fell": null,
-   "motion_s": 5.8
+   "motion_s": 8.2
   }
  },
  {
-  "t": 16,
+  "t": 17,
   "decision": {
    "action": "execute",
-   "item": 2,
+   "item": 83,
    "face": "front",
    "du": 0.0,
    "dv": 0.0,
@@ -272,58 +288,42 @@
   }
  },
  {
-  "t": 17,
+  "t": 18,
   "decision": {
    "action": "execute",
-   "item": 73,
+   "item": 13,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -2.3
+   "base_y": -2.8
   },
   "outcome": {
    "result": "picked",
    "fell": null,
-   "motion_s": 9.5
-  }
- },
- {
-  "t": 18,
-  "decision": {
-   "action": "execute",
-   "item": 18,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -1.8
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 10.6
+   "motion_s": 8.5
   }
  },
  {
   "t": 19,
   "decision": {
    "action": "execute",
-   "item": 18,
+   "item": 88,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
-   "base_y": -1.8
+   "base_y": -2.8
   },
   "outcome": {
-   "result": "no_grip",
+   "result": "picked",
    "fell": null,
-   "motion_s": 10.6
+   "motion_s": 9.1
   }
  },
  {
   "t": 20,
   "decision": {
    "action": "execute",
-   "item": 62,
+   "item": 92,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
@@ -339,199 +339,7 @@
   "t": 21,
   "decision": {
    "action": "execute",
-   "item": 61,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 6.9
-  }
- },
- {
-  "t": 22,
-  "decision": {
-   "action": "execute",
-   "item": 25,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 7.1
-  }
- },
- {
-  "t": 23,
-  "decision": {
-   "action": "execute",
-   "item": 75,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 7.0
-  }
- },
- {
-  "t": 24,
-  "decision": {
-   "action": "execute",
-   "item": 81,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 6.2
-  }
- },
- {
-  "t": 25,
-  "decision": {
-   "action": "execute",
-   "item": 58,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 6.6
-  }
- },
- {
-  "t": 26,
-  "decision": {
-   "action": "execute",
-   "item": 15,
-   "face": "front",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "grip_lost",
-   "fell": null,
-   "motion_s": 5.8
-  }
- },
- {
-  "t": 27,
-  "decision": {
-   "action": "execute",
-   "item": 87,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 7.0
-  }
- },
- {
-  "t": 28,
-  "decision": {
-   "action": "execute",
-   "item": 88,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 10.6
-  }
- },
- {
-  "t": 29,
-  "decision": {
-   "action": "execute",
-   "item": 88,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 10.6
-  }
- },
- {
-  "t": 30,
-  "decision": {
-   "action": "execute",
-   "item": 82,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 9.3
-  }
- },
- {
-  "t": 31,
-  "decision": {
-   "action": "execute",
-   "item": 82,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.3
-  },
-  "outcome": {
-   "result": "no_grip",
-   "fell": null,
-   "motion_s": 9.3
-  }
- },
- {
-  "t": 32,
-  "decision": {
-   "action": "execute",
-   "item": 79,
-   "face": "top",
-   "du": 0.0,
-   "dv": 0.0,
-   "base_y": -2.8
-  },
-  "outcome": {
-   "result": "picked",
-   "fell": null,
-   "motion_s": 6.6
-  }
- },
- {
-  "t": 33,
-  "decision": {
-   "action": "execute",
-   "item": 86,
+   "item": 100,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
@@ -544,11 +352,59 @@
   }
  },
  {
-  "t": 34,
+  "t": 22,
   "decision": {
    "action": "execute",
-   "item": 70,
-   "face": "top",
+   "item": 103,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 8.1
+  }
+ },
+ {
+  "t": 23,
+  "decision": {
+   "action": "execute",
+   "item": 103,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "no_grip",
+   "fell": null,
+   "motion_s": 8.1
+  }
+ },
+ {
+  "t": 24,
+  "decision": {
+   "action": "execute",
+   "item": 91,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 6.6
+  }
+ },
+ {
+  "t": 25,
+  "decision": {
+   "action": "execute",
+   "item": 41,
+   "face": "front",
    "du": 0.0,
    "dv": 0.0,
    "base_y": -2.8
@@ -560,10 +416,10 @@
   }
  },
  {
-  "t": 35,
+  "t": 26,
   "decision": {
    "action": "execute",
-   "item": 89,
+   "item": 27,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
@@ -572,14 +428,30 @@
   "outcome": {
    "result": "picked",
    "fell": null,
-   "motion_s": 8.0
+   "motion_s": 8.2
   }
  },
  {
-  "t": 36,
+  "t": 27,
   "decision": {
    "action": "execute",
-   "item": 29,
+   "item": 65,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 6.7
+  }
+ },
+ {
+  "t": 28,
+  "decision": {
+   "action": "execute",
+   "item": 109,
    "face": "top",
    "du": 0.0,
    "dv": 0.0,
@@ -592,7 +464,23 @@
   }
  },
  {
-  "t": 37,
+  "t": 29,
+  "decision": {
+   "action": "execute",
+   "item": 104,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3
+  },
+  "outcome": {
+   "result": "picked",
+   "fell": null,
+   "motion_s": 8.6
+  }
+ },
+ {
+  "t": 30,
   "decision": {
    "action": "finish"
   }
