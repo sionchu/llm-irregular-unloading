@@ -276,8 +276,8 @@ TEXT = [("race", 0.1, "race", 2.5, "Five walls. 212 boxes.", "top"), ("race", 2.
         ("try21", -0.1, "try11", -0.1, "*21*? No way through.", ""),
         ("try11", 0.0, "try11pull", 0.7, "*11*?", "big"), ("try11pull", 0.8, "real11", -0.02, "None. Go.", "big cut"),
         ("fast", 0.0, "turn7", 0.3, "Now *56*,|five cm right.", "ink"), ("turn7", 0.4, "turn12", -0.1, "Look. Try. Pull.", "ink"),
-        ("turn12", 0.0, "turn13", 0.5, "*66* slipped.|Once more.", "ink"), ("turn24", -0.1, "turn25", 0.5, "*70* is in the way.|It goes first.", "ink"),
-        ("turn40", -0.1, "hand", 0.0, "Pull *95*: _112 falls._|So *101*.", "ink"),
+        ("turn12", 0.0, "turn13", 0.5, "*66* slipped.|Once more.", "ink"), ("turn24", -0.1, "turn25", 0.5, "*70* is in the way.|It goes first.", ""),
+        ("turn40", -0.1, "hand", 0.0, "Pull *95*: _112 falls._|So *101*.", ""),
         ("hand", 0.1, "hand", 3.65, "I can't get a grip on *this one*.|A person takes it.", ""),
         ("end", 0.3, "end", 3.1, "Same wall last time:|eighteen left to a person.", ""), ("end", 3.2, "end", 5.0, "Today, *two*.", "big"),
         ("end", 5.1, "end", 7.6, "And *two* rolled away,|out of my sight.", ""),
@@ -317,8 +317,8 @@ def page(shots, stand):
     if os.path.exists(f"{OUT}/race.mp4"):
         clips.insert(0, f'      {video("race", 0, B["in"], 6, "race")}')
     clips = "\n".join(clips)
-    shades = "\n".join(f'      <div id="shade_{k}" class="clip shade {side}" data-start="{at(a, 0)}" data-duration="{round(at(b, 0) - at(a, 0), 3)}" data-track-index="{track}"></div>'
-                       for k, (a, b, side, track) in enumerate((("in", "points", "left wide", 1), ("hand", "end", "left", 1), ("end", "stop", "left wide", 1), ("fast", "end", "right", 4))))
+    shades = "\n".join(f'      <div id="shade_{k}" class="clip shade {side}" data-start="{at(a, x)}" data-duration="{round(at(b, 0) - at(a, x), 3)}" data-track-index="{track}"></div>'
+                       for k, (a, x, b, side, track) in enumerate((("in", 0, "points", "left wide", 1), ("turn14", 0, "end", "left", 1), ("end", 0, "stop", "left wide", 1), ("fast", 0, "end", "right", 4), ("end", 10.4, "stop", "low", 6))))
     lines = []
     for k, (a, x, b, y, s, st) in enumerate(TEXT):
         t0, t1 = at(a, x), at(b, y)

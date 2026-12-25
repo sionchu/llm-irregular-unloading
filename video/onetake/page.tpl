@@ -18,6 +18,7 @@
       .left { background: radial-gradient(ellipse 1500px 760px at 0% 100%, rgba(20, 17, 13, 0.88), rgba(20, 17, 13, 0.66) 42%, rgba(20, 17, 13, 0.22) 76%, rgba(20, 17, 13, 0)); }
       .right { background: radial-gradient(ellipse 900px 560px at 100% 100%, rgba(20, 17, 13, 0.86), rgba(20, 17, 13, 0.6) 46%, rgba(20, 17, 13, 0.18) 78%, rgba(20, 17, 13, 0)); }
       .left.wide { background: radial-gradient(ellipse 2050px 860px at 0% 100%, rgba(20, 17, 13, 0.92), rgba(20, 17, 13, 0.76) 46%, rgba(20, 17, 13, 0.3) 78%, rgba(20, 17, 13, 0)); }
+      .low { background: linear-gradient(to top, rgba(20, 17, 13, 0.94), rgba(20, 17, 13, 0.88) 34%, rgba(20, 17, 13, 0) 60%); }
       #dive { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
       #dive .real { width: 100%; height: 100%; }
       .race { position: absolute; left: @GX@px; top: @GY@px; width: @GW@px; height: @GH@px; filter: brightness(0.94) contrast(1.05); }
