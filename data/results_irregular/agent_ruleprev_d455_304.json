@@ -1,0 +1,1159 @@
+{
+ "seed": 304,
+ "method": "agent_ruleprev_d455",
+ "n_boxes": 39,
+ "picked": 18,
+ "collapse_events": 1,
+ "boxes_fell": 2,
+ "left": [
+  3,
+  4,
+  5,
+  8,
+  11,
+  13,
+  16,
+  18,
+  21,
+  22,
+  24,
+  26,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  37
+ ],
+ "on_floor": [
+  3,
+  4,
+  5,
+  8,
+  11,
+  13,
+  16,
+  18,
+  21,
+  22,
+  24,
+  26,
+  28,
+  29,
+  30,
+  32,
+  33,
+  34,
+  35,
+  37
+ ],
+ "log": [
+  {
+   "id": 38,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": -0.09,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.2,
+   "arm_err_mm": 61.9,
+   "t": 0,
+   "aim": {
+    "id": 23,
+    "kind": "box",
+    "c": [
+     0.7618637291521072,
+     0.13046015232778663,
+     2.3433996922633544
+    ],
+    "size": [
+     0.381381330671802,
+     0.45,
+     0.23378838716099168
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.2,
+   "arm_err_mm": 2.3,
+   "t": 1,
+   "aim": {
+    "id": 5,
+    "kind": "cyl_v",
+    "c": [
+     0.8404486708120158,
+     -0.0978213788066354,
+     2.0890124590703407
+    ],
+    "size": [
+     0.11321729582496266,
+     0.11321729582496266,
+     0.1496832262105805
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.0,
+   "arm_err_mm": 2.5,
+   "t": 2,
+   "aim": {
+    "id": 29,
+    "kind": "box",
+    "c": [
+     0.691353398881661,
+     0.23270297773324244,
+     2.1022847317431976
+    ],
+    "size": [
+     0.1499999999999998,
+     0.6203205384519273,
+     0.20559781927942042
+    ]
+   }
+  },
+  {
+   "id": 36,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.2,
+   "arm_err_mm": 2.7,
+   "t": 3,
+   "aim": {
+    "id": 29,
+    "kind": "box",
+    "c": [
+     0.6765331632933017,
+     0.23474431132913168,
+     2.099230529959076
+    ],
+    "size": [
+     0.11999999999999977,
+     0.5846105384303004,
+     0.23234238481476152
+    ]
+   }
+  },
+  {
+   "id": 32,
+   "result": "handoff",
+   "kind": "cyl_v",
+   "reason": "no safe grasp in 3 previews",
+   "fell_after": [],
+   "t": 4
+  },
+  {
+   "id": 23,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "cyl_v",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.2,
+   "arm_err_mm": 1.0,
+   "t": 5,
+   "aim": {
+    "id": 38,
+    "kind": "box",
+    "c": [
+     0.5293649766562997,
+     0.0813421977365926,
+     1.3120941142381262
+    ],
+    "size": [
+     0.1776045035604462,
+     0.11999999999999977,
+     0.3640654600413656
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "front",
+   "du": -0.09,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.4,
+   "arm_err_mm": 284.0,
+   "t": 6,
+   "aim": {
+    "id": 41,
+    "kind": "box",
+    "c": [
+     0.9868232016454035,
+     0.23084286679772043,
+     2.108275780390983
+    ],
+    "size": [
+     0.45,
+     0.49279187064146596,
+     0.18869665308016867
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "front",
+   "du": -0.09,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.4,
+   "arm_err_mm": 284.0,
+   "t": 7,
+   "aim": {
+    "id": 41,
+    "kind": "box",
+    "c": [
+     0.9868232016454035,
+     0.23084286679772043,
+     2.108275780390983
+    ],
+    "size": [
+     0.45,
+     0.49279187064146596,
+     0.18869665308016867
+    ]
+   }
+  },
+  {
+   "id": 35,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "two failed grips",
+   "fell_after": [],
+   "t": 8
+  },
+  {
+   "id": 27,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.0,
+   "arm_err_mm": 47.1,
+   "t": 9,
+   "aim": {
+    "id": 12,
+    "kind": "box",
+    "c": [
+     0.8490059804796976,
+     0.20204737250498173,
+     1.7760151014634908
+    ],
+    "size": [
+     0.4962400192459779,
+     0.45,
+     0.47802478105133744
+    ]
+   }
+  },
+  {
+   "id": 25,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 8.8,
+   "arm_err_mm": 3.6,
+   "t": 10,
+   "aim": {
+    "id": 15,
+    "kind": "box",
+    "c": [
+     0.859341882853772,
+     0.16748460355992992,
+     1.4176374194964645
+    ],
+    "size": [
+     0.4989461527766533,
+     0.36,
+     0.2778036888950886
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [
+    22
+   ],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": -0.09,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 9.2,
+   "arm_err_mm": 2.4,
+   "t": 11,
+   "aim": {
+    "id": 61,
+    "kind": "cyl_v",
+    "c": [
+     0.9049712301852092,
+     0.2163700208519245,
+     1.161375884982692
+    ],
+    "size": [
+     0.4948224675849764,
+     0.4948224675849764,
+     0.3831153984190263
+    ]
+   }
+  },
+  {
+   "id": 34,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "no safe grasp in 3 previews",
+   "fell_after": [],
+   "t": 12
+  },
+  {
+   "id": 22,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "no safe grasp in 3 previews",
+   "fell_after": [],
+   "t": 13
+  },
+  {
+   "id": 14,
+   "result": "picked",
+   "disturbed": [
+    9
+   ],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 6.2,
+   "arm_err_mm": 1.2,
+   "t": 14,
+   "aim": {
+    "id": 13,
+    "kind": "box",
+    "c": [
+     -0.4809966912074494,
+     -0.08297753317799533,
+     0.7661219432568973
+    ],
+    "size": [
+     0.48851903212760445,
+     0.11999999999999977,
+     0.3678203950750027
+    ]
+   }
+  },
+  {
+   "id": 30,
+   "result": "handoff",
+   "kind": "cyl_h",
+   "reason": "no safe grasp in 3 previews",
+   "fell_after": [],
+   "t": 15
+  },
+  {
+   "id": 15,
+   "result": "picked",
+   "disturbed": [
+    6,
+    12
+   ],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 10.0,
+   "arm_err_mm": 107.8,
+   "t": 16,
+   "aim": {
+    "id": 10,
+    "kind": "box",
+    "c": [
+     0.8596139115489636,
+     0.27296552499961013,
+     0.9583487966567349
+    ],
+    "size": [
+     0.49438663288748114,
+     0.45,
+     0.296736689194465
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.6,
+   "arm_err_mm": 1.0,
+   "t": 17,
+   "aim": {
+    "id": 73,
+    "kind": "cyl_v",
+    "c": [
+     0.4734420780086757,
+     0.10006185562102722,
+     0.9566908389213071
+    ],
+    "size": [
+     0.32069545791867515,
+     0.32069545791867515,
+     0.14877286849355864
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [
+    19,
+    20
+   ],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 8.2,
+   "arm_err_mm": 29.9,
+   "t": 18,
+   "aim": {
+    "id": 73,
+    "kind": "cyl_h",
+    "c": [
+     0.4813060207607898,
+     0.04857510669391975,
+     0.9509895709653245
+    ],
+    "size": [
+     0.10660365415343286,
+     0.26311979975404476,
+     0.10660365415343286
+    ]
+   }
+  },
+  {
+   "id": 10,
+   "result": "picked",
+   "disturbed": [
+    19,
+    20
+   ],
+   "fell": [
+    19,
+    20
+   ],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 5.8,
+   "arm_err_mm": 1.1,
+   "t": 19,
+   "aim": {
+    "id": 22,
+    "kind": "box",
+    "c": [
+     0.47789506284024547,
+     0.22991372144360447,
+     0.6648691987980615
+    ],
+    "size": [
+     0.2391814300226993,
+     0.45,
+     0.6545705968513751
+    ]
+   }
+  },
+  {
+   "id": 12,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8,
+   "motion_s": 5.8,
+   "arm_err_mm": 15.9,
+   "t": 20,
+   "aim": {
+    "id": 78,
+    "kind": "box",
+    "c": [
+     0.8585085478735145,
+     0.24960210424316456,
+     0.7026471865061877
+    ],
+    "size": [
+     0.48588974735426,
+     0.45,
+     0.2512512054171165
+    ]
+   }
+  },
+  {
+   "id": 9,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 7.5,
+   "arm_err_mm": 5.8,
+   "t": 21,
+   "aim": {
+    "id": 17,
+    "kind": "box",
+    "c": [
+     -0.7377095342335325,
+     0.04179281922951633,
+     0.5317045011402797
+    ],
+    "size": [
+     0.4362863674693696,
+     0.11999999999999977,
+     0.27733097596051687
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.3,
+   "motion_s": 9.6,
+   "arm_err_mm": 3.5,
+   "t": 22,
+   "aim": {
+    "id": 83,
+    "kind": "cyl_h",
+    "c": [
+     -0.690707828755315,
+     0.43845136459132,
+     0.612819035197457
+    ],
+    "size": [
+     0.3413082887575851,
+     0.46383628469302374,
+     0.3413082887575851
+    ]
+   }
+  },
+  {
+   "id": 21,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "no safe grasp in 3 previews",
+   "fell_after": [
+    28
+   ],
+   "t": 23
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.3,
+   "motion_s": 7.8,
+   "arm_err_mm": 1.6,
+   "t": 24,
+   "aim": {
+    "id": 83,
+    "kind": "cyl_v",
+    "c": [
+     -0.6919059974011167,
+     0.42976710643733107,
+     0.6050288593847186
+    ],
+    "size": [
+     0.3071832225437302,
+     0.3071832225437302,
+     0.4535317582180235
+    ]
+   }
+  },
+  {
+   "id": 37,
+   "result": "handoff",
+   "kind": "bag",
+   "reason": "two failed grips",
+   "fell_after": [],
+   "t": 25
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 7.0,
+   "arm_err_mm": 2.4,
+   "t": 26,
+   "aim": {
+    "id": 3,
+    "kind": "box",
+    "c": [
+     -0.03914903877291264,
+     -0.7064762204556552,
+     0.30841610702650324
+    ],
+    "size": [
+     0.3687128122896312,
+     0.23999999999999988,
+     0.6151096676471302
+    ]
+   }
+  },
+  {
+   "id": 6,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.09,
+   "base_y": -2.8,
+   "motion_s": 6.1,
+   "arm_err_mm": 58.6,
+   "t": 27,
+   "aim": {
+    "id": 67,
+    "kind": "box",
+    "c": [
+     0.8820233854572925,
+     0.26912262798280434,
+     0.3464165371444002
+    ],
+    "size": [
+     0.4642112557352313,
+     0.45,
+     0.48951539502868024
+    ]
+   }
+  },
+  {
+   "id": 28,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "no safe grasp in 3 previews",
+   "fell_after": [],
+   "t": 28
+  },
+  {
+   "id": 13,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "no safe grasp in 3 previews",
+   "fell_after": [],
+   "t": 29
+  },
+  {
+   "id": 17,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 6.1,
+   "arm_err_mm": 7.6,
+   "t": 30,
+   "aim": {
+    "id": 90,
+    "kind": "box",
+    "c": [
+     -0.3366177629168626,
+     -0.5083541289116391,
+     0.2447814215566919
+    ],
+    "size": [
+     0.5312912270889875,
+     0.35140426178748746,
+     0.48940660579904616
+    ]
+   }
+  },
+  {
+   "id": 1,
+   "result": "picked",
+   "disturbed": [
+    11
+   ],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 7.6,
+   "arm_err_mm": 4.7,
+   "t": 31,
+   "aim": {
+    "id": 95,
+    "kind": "cyl_h",
+    "c": [
+     0.012324974803469113,
+     0.027758214472984537,
+     0.3998620005955853
+    ],
+    "size": [
+     0.16350434734380234,
+     1.005334128226238,
+     0.16350434734380234
+    ]
+   }
+  },
+  {
+   "id": 7,
+   "result": "picked",
+   "disturbed": [
+    3
+   ],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 8.4,
+   "arm_err_mm": 4.1,
+   "t": 32,
+   "aim": {
+    "id": 102,
+    "kind": "cyl_h",
+    "c": [
+     -0.8940527482844518,
+     0.16636863596104515,
+     0.24350114768565662
+    ],
+    "size": [
+     0.3661512013768825,
+     0.4150605194144995,
+     0.3661512013768825
+    ]
+   }
+  },
+  {
+   "id": 39,
+   "result": "picked",
+   "disturbed": [
+    3
+   ],
+   "fell": [],
+   "kind": "cyl_h",
+   "grip_model": null,
+   "face": "front",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 8.1,
+   "arm_err_mm": 9.1,
+   "t": 33,
+   "aim": {
+    "id": 106,
+    "kind": "box",
+    "c": [
+     -0.9295045635194443,
+     0.5888506345225373,
+     0.2699563957568469
+    ],
+    "size": [
+     0.1776932147405281,
+     0.16729852136836992,
+     0.4912472684404305
+    ]
+   }
+  },
+  {
+   "id": 5,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "no safe grasp in 5 previews",
+   "fell_after": [],
+   "t": 34
+  },
+  {
+   "id": 20,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 7.2,
+   "arm_err_mm": 3.9,
+   "t": 35,
+   "aim": {
+    "id": 110,
+    "kind": "cyl_h",
+    "c": [
+     0.35363735014562225,
+     -0.28780380772001357,
+     0.18427160043066054
+    ],
+    "size": [
+     0.1271654451194043,
+     0.4091475942603142,
+     0.1271654451194043
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [
+    4,
+    8
+   ],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 9.0,
+   "arm_err_mm": 188.1,
+   "t": 36,
+   "aim": {
+    "id": 113,
+    "kind": "box",
+    "c": [
+     0.2689210742792239,
+     0.23712147150326182,
+     0.08639714481891227
+    ],
+    "size": [
+     0.30193749297887246,
+     0.45,
+     0.1727320664774598
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 7.2,
+   "arm_err_mm": 132.0,
+   "t": 37,
+   "aim": {
+    "id": 113,
+    "kind": "box",
+    "c": [
+     0.2543416721160393,
+     -0.014035929103725933,
+     0.08128180440051251
+    ],
+    "size": [
+     0.2968306215166547,
+     0.41468286805533655,
+     0.16533064925280042
+    ]
+   }
+  },
+  {
+   "id": 4,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "two failed grips",
+   "fell_after": [],
+   "t": 38
+  },
+  {
+   "id": 19,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "box",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.8,
+   "motion_s": 8.1,
+   "arm_err_mm": 2.7,
+   "t": 39,
+   "aim": {
+    "id": 111,
+    "kind": "box",
+    "c": [
+     0.46601901484682257,
+     -0.4672442040388764,
+     0.04574267133307322
+    ],
+    "size": [
+     0.2523821643458551,
+     0.40742039927330187,
+     0.09163047554938122
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": "bag",
+   "grip_model": "model_no_grip",
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 9.3,
+   "arm_err_mm": 3.0,
+   "t": 40,
+   "aim": {
+    "id": 116,
+    "kind": "bag",
+    "c": [
+     0.7668547711076967,
+     0.13268982116328798,
+     0.04444082414563037
+    ],
+    "size": [
+     0.3489001780756487,
+     0.37109434361207577,
+     0.0890624683166658
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 8.6,
+   "arm_err_mm": 3.9,
+   "t": 41,
+   "aim": {
+    "id": 117,
+    "kind": "cyl_h",
+    "c": [
+     0.7629559381632618,
+     0.09880375774517211,
+     -0.011749544771040094
+    ],
+    "size": [
+     0.2853346716334892,
+     0.35787311097411123,
+     0.2853346716334892
+    ]
+   }
+  },
+  {
+   "id": null,
+   "result": "no_grip",
+   "disturbed": [],
+   "fell": [],
+   "kind": null,
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 8.6,
+   "arm_err_mm": 3.8,
+   "t": 42,
+   "aim": {
+    "id": 117,
+    "kind": "cyl_h",
+    "c": [
+     0.7632350630085531,
+     0.09174525544398983,
+     -0.009022874339745756
+    ],
+    "size": [
+     0.27970296994647914,
+     0.3569119829511619,
+     0.27970296994647914
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "result": "picked",
+   "disturbed": [],
+   "fell": [],
+   "kind": "bag",
+   "grip_model": null,
+   "face": "top",
+   "du": 0.0,
+   "dv": 0.0,
+   "base_y": -2.3,
+   "motion_s": 8.7,
+   "arm_err_mm": 3.0,
+   "t": 43,
+   "aim": {
+    "id": 118,
+    "kind": "bag",
+    "c": [
+     0.7741719741763667,
+     0.12920718640529738,
+     0.04681186993918394
+    ],
+    "size": [
+     0.34136433841764996,
+     0.3708945884996956,
+     0.09376020234544859
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "result": "handoff",
+   "kind": "box",
+   "reason": "no safe grasp on any item",
+   "fell_after": [],
+   "t": 44
+  }
+ ],
+ "agent": "ruleprev",
+ "model": null,
+ "effort": null,
+ "handed_off": [
+  3,
+  30,
+  34,
+  41,
+  49,
+  57,
+  62,
+  70,
+  83,
+  92,
+  113,
+  119
+ ],
+ "n_handoff": 12,
+ "agent_cost_usd": 0,
+ "decision_latency_s": 15.56577777777778,
+ "grip_model_env": "A",
+ "preview": true,
+ "preview_drift_max": 0.0185,
+ "n_preview": 78
+}

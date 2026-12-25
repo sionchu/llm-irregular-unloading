@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>박스 하차 판단 뷰어</title>
+<meta name="claude:search" content="시뮬레이션 트럭 하차에서 LLM이 박스를 하나씩 고르는 과정을 넘겨 보는 화면. 판단마다 카메라 사진, 후보 검사, 물리 미리보기, 고른 이유와 결과를 보여주고 카메라에서 로봇 팔까지의 흐름도를 함께 강조한다. Decision replay, agent trace viewer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0c0f1a,#eef1ff);--zone:light-dark(#eef2ff,#151b31);--mute:light-dark(#525a75,#a3acc9);--blue:light-dark(#1240e0,#7f9bff);--red:light-dark(#c8102e,#ff7385);--ok:light-dark(#00733c,#4fd08d);--line:light-dark(#c4cdf0,#33406f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:16px}
+header{background:#1240e0;color:#fff;padding-block:14px}
+header .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+h1{font:600 26px/1.15 "Space Grotesk","Noto Sans KR",sans-serif;margin:0;flex:1 1 260px}
+h2{font-size:15px;margin:0 0 6px;color:var(--mute);font-weight:500}
+select,button{font:500 16px "Noto Sans KR",sans-serif;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}#play{background:var(--blue);color:var(--bg);border-color:var(--blue);min-width:96px}
+:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+#flow{display:block;width:100%;height:auto}
+#flow{min-width:620px}.scroll{overflow-x:auto}#flow rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}#flow text{fill:var(--ink);font:500 15px "Noto Sans KR",sans-serif;text-anchor:middle}#flow .s{font-size:13px;font-weight:400;fill:var(--mute)}
+#flow path{fill:none;stroke:var(--line);stroke-width:2}
+#flow .used rect{stroke:var(--blue);stroke-width:2}#flow path.used{stroke:var(--blue)}
+#flow .on rect{fill:var(--blue);stroke:var(--blue)}#flow .on text{fill:var(--bg)}
+.zone{background:var(--zone);padding-block:14px}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;padding-block:16px 32px}
+#pic{position:relative;background:#222;line-height:0}#pic img{width:100%;aspect-ratio:16/9}#pic svg{position:absolute;inset:0;width:100%;height:100%}
+#pic polygon{fill:none;stroke-width:5;stroke-linejoin:round}
+.key{font-size:14px;color:var(--mute);margin:8px 0 0}.key b{font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}input[type=range]{flex:1 1 180px;height:44px;accent-color:var(--blue)}
+#calls{list-style:none;margin:0 0 16px;padding:0}
+#calls button{display:block;width:100%;text-align:start;padding:8px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400;font-size:15px;line-height:1.4}
+#calls [aria-current=true]{background:var(--zone)}#calls b{font-weight:700}
+.bad{color:var(--red)}.good{color:var(--ok)}
+.say p{margin:0 0 12px}#head{font:600 24px/1.25 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 12px}
+#tot{font-size:15px}#tot b{font-size:22px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:22px}#flow text{font-size:19px}#flow .s{font-size:16px}}
+</style></head><body>
+<header><div class="in"><h1>Opus 5.6이 박스를 고르는 과정</h1><label>벽 <select id="wall"></select></label><div id="tot"></div></div></header>
+<div class="zone"><div class="in scroll"><svg id="flow" viewBox="0 0 1000 178" role="img" aria-label="카메라 사진이 Opus 5.6에 들어가고, 집기 검사와 물리 미리보기를 거쳐 로봇 팔 또는 사람에게 넘어가는 흐름"></svg></div></div>
+<main class="in">
+<section><div id="pic"><img id="img" alt="번호가 붙은 박스 벽 사진"><svg id="ov" viewBox="0 0 1280 720" aria-hidden="true"></svg></div>
+<p class="key"><b style="color:var(--blue)">파란 선</b> 살펴본 박스, <b class="bad">빨간 선</b> 미리보기에서 떨어진 박스, <b class="good">초록 선</b> 최종 선택</p>
+<div class="bar"><button id="play">재생</button><button id="prev">이전 판단</button><button id="next">다음 판단</button><input id="pos" type="range" min="0" value="0" aria-label="판단 번호"></div></section>
+<section class="say"><p id="head" aria-live="polite">불러오는 중</p><h2>사진에서 본 것</h2><p id="saw"></p><h2>고른 이유</h2><p id="why"></p><h2>도구 호출 순서</h2><ol id="calls"></ol><p id="out"></p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let W=[],T=[],t=0,c=0,timer=0;
+const N={cam:[10,59,150,'카메라','벽 사진'],llm:[220,59,170,'Opus 5.6','판단'],chk:[470,8,200,'집기 검사','관절 도달, 충돌'],pre:[470,110,200,'물리 미리보기','떨어질 박스'],arm:[790,8,200,'KR210 로봇 팔','집기 실행'],man:[790,110,200,'사람','넘김']};
+const P={cam:'M160 89H220',chk:'M390 80C430 80 430 38 470 38',pre:'M390 98C430 98 430 140 470 140',arm:'M390 89H720C755 89 755 38 790 38',man:'M390 89H720C755 89 755 140 790 140'};
+const node={get_scene:'cam',check_grasp:'chk',preview_grasp:'pre',execute_grasp:'arm',hand_off:'man'};
+const face={front:'앞면',top:'윗면'},res={picked:'집힘',no_grip:'못 집음',grip_lost:'놓침',no_path:'팔 경로 없음'};
+function flow(used,on,n){$('flow').innerHTML=Object.entries(P).map(([k,d])=>`<path d="${d}" class="${used.has(k)?'used':''}"/>`).join('')+Object.entries(N).map(([k,[x,y,w,a,b]])=>`<g class="${on===k?'on':used.has(k)||k==='llm'?'used':''}"><rect x="${x}" y="${y}" width="${w}" height="60" rx="4"/><text x="${x+w/2}" y="${y+26}">${a}${n[k]>1?' × '+n[k]:''}</text><text class="s" x="${x+w/2}" y="${y+47}">${b}</text></g>`).join('')}
+function hull(p){p=p.map(q=>[...q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=q=>{const r=[];for(const v of q){while(r.length>1&&(r.at(-1)[0]-r.at(-2)[0])*(v[1]-r.at(-2)[1])-(r.at(-1)[1]-r.at(-2)[1])*(v[0]-r.at(-2)[0])<=0)r.pop();r.push(v)}r.pop();return r};return[...h(p),...h(p.reverse())]}
+function line(x){const w=x.item!=null?`<b>${esc(x.item)}번</b> ${face[x.face]||''} `:'';
+if(x.tool==='get_scene')return'사진과 박스 목록 받음';
+if(x.tool==='check_grasp')return w+'검사: '+(x.ok?'<span class="good">가능</span>':'<span class="bad">불가</span> '+esc(x.error?'(대상 아님)':x.hits?`(패드가 ${[].concat(x.hits).join(', ').replace(/container\w*/g,'컨테이너')}에 걸림)`:x.arm?.length?`(팔이 ${x.arm.join(', ').replace(/container\w*/g,'컨테이너')}에 걸림)`:'(팔이 닿지 않음)'));
+if(x.tool==='preview_grasp')return w+'미리보기: '+(x.result?`<span class="${x.result==='picked'?'good':'bad'}">${res[x.result]||esc(x.result)}</span>, `+(x.fall?.length?`<span class="bad">${esc(x.fall.join(', '))}번 떨어짐</span>`:'떨어지는 박스 없음'):'<span class="bad">실행 불가</span>');
+if(x.tool==='execute_grasp')return w+(x.ok?'집기로 결정':'<span class="bad">집기 거부됨</span>');
+if(x.tool==='hand_off')return w+'사람에게 넘기기로 결정';return'종료'}
+function draw(){const u=T[t];if(!u)return;const seen=u.calls.slice(0,c+1),cur=u.calls[c]||{},used=new Set(seen.map(x=>node[x.tool])),n={};seen.forEach(x=>{const k=node[x.tool];n[k]=(n[k]||0)+1});
+flow(used,node[cur.tool],n);
+if(u.img&&$('img').getAttribute('src')!==u.img)$('img').src=u.img;
+const poly=(id,col)=>u.marks[id]?`<polygon points="${hull(u.marks[id]).join(' ')}" stroke="${col}"/>`:'',last=c>=u.calls.length-1,d=u.decision;
+$('ov').innerHTML=[...new Set(seen.map(x=>x.item))].filter(i=>i!=null&&!(last&&i===d.item)).map(i=>poly(i,'#2f62ff')).join('')+(cur.fall||[]).map(i=>poly(i,'#ff2d4a')).join('')+(last&&d.item!=null?poly(d.item,'#12c46b'):'');
+$('head').textContent=`판단 ${t+1} / ${T.length}: `+(d.action==='execute'?`${d.item}번 ${face[d.face]} 집기`:d.action==='handoff'?`${d.item}번 사람에게 넘김`:'종료');
+$('saw').textContent=u.saw||'기록 없음';$('why').textContent=u.why||'기록 없음';
+$('calls').innerHTML=u.calls.map((x,i)=>`<li><button data-i="${i}" aria-current="${i===c}">${line(x)}</button></li>`).join('');
+const o=u.outcome||{};$('out').innerHTML=(o.result?`실제 결과: <b class="${o.result==='picked'?'good':'bad'}">${res[o.result]||esc(o.result)}</b>, `+(o.fell?.length?`<b class="bad">${esc(o.fell.join(', '))}번 떨어짐</b>`:'떨어진 박스 없음')+'. ':o.after?(o.after.length?`넘긴 박스를 빼낸 뒤 <b class="bad">${esc(o.after.join(', '))}번 떨어짐</b>. `:'넘긴 뒤 떨어진 박스 없음. '):'')+`판단에 ${Math.round(u.latency||0)}초 걸림. 여기까지 ${u.picked}개 집음, ${u.fell}개 낙하, ${u.hand}개 넘김.`;
+$('pos').value=t;$('prev').disabled=t===0;$('next').disabled=t===T.length-1}
+const go=k=>{t=Math.max(0,Math.min(T.length-1,k));c=Math.max(0,T[t].calls.length-1);draw()};
+function stop(){clearInterval(timer);timer=0;$('play').textContent='재생'}
+$('play').onclick=()=>{if(timer)return stop();c=0;draw();$('play').textContent='멈춤';timer=setInterval(()=>{if(c<T[t].calls.length-1)c++;else if(t<T.length-1){t++;c=0}else return stop();draw()},1300)};
+$('prev').onclick=()=>{stop();go(t-1)};$('next').onclick=()=>{stop();go(t+1)};$('pos').oninput=e=>{stop();go(+e.target.value)};
+$('calls').onclick=e=>{const b=e.target.closest('button');if(b){stop();c=+b.dataset.i;draw()}};
+async function load(s){stop();T=await(await fetch(`wall_${s}.json`)).json();const w=W.find(w=>w.seed==s);$('pos').max=T.length-1;$('tot').innerHTML=`${w.n}개 중 <b>${w.picked}</b>개 집음, <b>${w.fell}</b>개 낙하, <b>${w.hand}</b>개 넘김`;go(0)}
+$('wall').onchange=e=>load(e.target.value);
+flow(new Set,'',{});
+fetch('walls.json').then(r=>r.json()).then(w=>{W=w;$('wall').innerHTML=w.map(x=>`<option>${+x.seed}</option>`).join('');return load(w[0].seed)}).catch(e=>{$('head').textContent='기록을 불러오지 못했습니다. 새로고침해 주세요.';console.error(e)});
+}</script></body></html>

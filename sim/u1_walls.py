@@ -10,7 +10,7 @@ import os
 import numpy as np
 
 W, H = 2.30, 2.50
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "walls")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "walls")
 
 
 def make_wall(seed):

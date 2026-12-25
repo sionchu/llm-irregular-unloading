@@ -1,6 +1,6 @@
 {
- "qwen3vl8b_img": {
-  "label": "B' Qwen3-VL-8B 로컬 (이미지만)",
+ "agent_astra_v3lift": {
+  "label": "agent_astra_v3lift",
   "walls": 10,
   "seeds": [
    300,
@@ -15,13 +15,98 @@
    309
   ],
   "boxes": 433,
-  "unloaded": 40,
-  "unload_rate": 0.092,
+  "unloaded": 341,
+  "unload_rate": 0.788,
   "walls_clean": 0,
-  "collapse_events_per_wall": 4.9,
-  "boxes_fell": 316,
+  "collapse_events_per_wall": 6.2,
+  "boxes_fell": 134,
   "latency_s": [
-   92.86568580009043
+   45.031111111111116
+  ]
+ },
+ "agent_astra_v3prev": {
+  "label": "agent_astra_v3prev",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 175,
+  "unload_rate": 0.825,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 0.8,
+  "boxes_fell": 8,
+  "latency_s": [
+   76.41538461538461
+  ]
+ },
+ "agent_ikrule_slow": {
+  "label": "agent_ikrule_slow",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 112,
+  "unload_rate": 0.528,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 8.6,
+  "boxes_fell": 114,
+  "latency_s": [
+   null
+  ]
+ },
+ "smolvla": {
+  "label": "C SmolVLA 미세조정 (폐루프)",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 49,
+  "unload_rate": 0.231,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 4.4,
+  "boxes_fell": 62,
+  "latency_s": [
+   0.6596629363484681
+  ]
+ },
+ "agent_ikrule": {
+  "label": "agent_ikrule",
+  "walls": 10,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "boxes": 433,
+  "unloaded": 219,
+  "unload_rate": 0.506,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 6.8,
+  "boxes_fell": 216,
+  "latency_s": [
+   null
   ]
  },
  "rule": {
@@ -49,8 +134,8 @@
    0.0017951000481843948
   ]
  },
- "rule_noisy": {
-  "label": "A' 규칙 + 인식 노이즈",
+ "agent_ikrule_lift": {
+  "label": "agent_ikrule_lift",
   "walls": 10,
   "seeds": [
    300,
@@ -65,13 +150,13 @@
    309
   ],
   "boxes": 433,
-  "unloaded": 169,
-  "unload_rate": 0.39,
+  "unloaded": 241,
+  "unload_rate": 0.557,
   "walls_clean": 0,
-  "collapse_events_per_wall": 5.9,
-  "boxes_fell": 135,
+  "collapse_events_per_wall": 6.8,
+  "boxes_fell": 192,
   "latency_s": [
-   0.001378099899739027
+   null
   ]
  },
  "rule_quad": {
@@ -99,8 +184,33 @@
    0.0017951000481843948
   ]
  },
- "smolvla": {
-  "label": "C SmolVLA 미세조정 (폐루프)",
+ "qwen3vl8b_img": {
+  "label": "B' Qwen3-VL-8B 로컬 (이미지만)",
+  "walls": 10,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "boxes": 433,
+  "unloaded": 40,
+  "unload_rate": 0.092,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 4.9,
+  "boxes_fell": 316,
+  "latency_s": [
+   92.86568580009043
+  ]
+ },
+ "agent_ruleprev": {
+  "label": "agent_ruleprev",
   "walls": 5,
   "seeds": [
    300,
@@ -110,16 +220,18 @@
    304
   ],
   "boxes": 212,
-  "unloaded": 49,
-  "unload_rate": 0.231,
+  "unloaded": 184,
+  "unload_rate": 0.868,
   "walls_clean": 0,
-  "collapse_events_per_wall": 4.4,
-  "boxes_fell": 62,
+  "collapse_events_per_wall": 1.4,
+  "boxes_fell": 14,
   "latency_s": [
-   0.6596629363484681
+   18.69952380952381
   ]
  },
- "_common": {
+ "agent_ikrule_liftnofb": {
+  "label": "agent_ikrule_liftnofb",
+  "walls": 5,
   "seeds": [
    300,
    301,
@@ -127,10 +239,300 @@
    303,
    304
   ],
-  "qwen3vl8b_img": 0.099,
-  "rule": 0.415,
-  "rule_noisy": 0.434,
-  "rule_quad": 0.439,
-  "smolvla": 0.231
+  "boxes": 212,
+  "unloaded": 112,
+  "unload_rate": 0.528,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 5.4,
+  "boxes_fell": 91,
+  "latency_s": [
+   null
+  ]
+ },
+ "agent_ruleprev_k3_ref": {
+  "label": "agent_ruleprev_k3_ref",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 169,
+  "unload_rate": 0.797,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 0.4,
+  "boxes_fell": 2,
+  "latency_s": [
+   10.00311111111111
+  ]
+ },
+ "agent_ikrule_lift_arm": {
+  "label": "agent_ikrule_lift_arm",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 84,
+  "unload_rate": 0.396,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 6.8,
+  "boxes_fell": 98,
+  "latency_s": [
+   null
+  ]
+ },
+ "rule_noisy": {
+  "label": "A' 규칙 + 인식 노이즈",
+  "walls": 10,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "boxes": 433,
+  "unloaded": 169,
+  "unload_rate": 0.39,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 5.9,
+  "boxes_fell": 135,
+  "latency_s": [
+   0.001378099899739027
+  ]
+ },
+ "agent_ruleprev_k3": {
+  "label": "agent_ruleprev_k3",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 172,
+  "unload_rate": 0.811,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 0.2,
+  "boxes_fell": 8,
+  "latency_s": [
+   8.695227272727275
+  ]
+ },
+ "agent_ruleprev_arm": {
+  "label": "agent_ruleprev_arm",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 150,
+  "unload_rate": 0.708,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 3.0,
+  "boxes_fell": 36,
+  "latency_s": [
+   48.40325581395349
+  ]
+ },
+ "agent_ruleprev_k3_arm": {
+  "label": "agent_ruleprev_k3_arm",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 127,
+  "unload_rate": 0.599,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 1.4,
+  "boxes_fell": 20,
+  "latency_s": [
+   28.033500000000004
+  ]
+ },
+ "agent_ikrule_liftslow": {
+  "label": "agent_ikrule_liftslow",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 112,
+  "unload_rate": 0.528,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 7.8,
+  "boxes_fell": 112,
+  "latency_s": [
+   null
+  ]
+ },
+ "cl_rule": {
+  "label": "cl_rule",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 125,
+  "unload_rate": 0.59,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 12.0,
+  "boxes_fell": 78,
+  "latency_s": [
+   0.0014019267317572875
+  ]
+ },
+ "agent_opus_56vis_arm": {
+  "label": "agent_opus_56vis_arm",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 169,
+  "unload_rate": 0.797,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 2.6,
+  "boxes_fell": 37,
+  "latency_s": [
+   61.16363636363635
+  ]
+ },
+ "cl_stab": {
+  "label": "cl_stab",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 124,
+  "unload_rate": 0.585,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 10.4,
+  "boxes_fell": 78,
+  "latency_s": [
+   0.002154533830113136
+  ]
+ },
+ "cl_stab_look3": {
+  "label": "cl_stab_look3",
+  "walls": 5,
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304
+  ],
+  "boxes": 212,
+  "unloaded": 109,
+  "unload_rate": 0.514,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 10.4,
+  "boxes_fell": 85,
+  "latency_s": [
+   7.850933099961907
+  ]
+ },
+ "agent_opus": {
+  "label": "agent_opus",
+  "walls": 1,
+  "seeds": [
+   300
+  ],
+  "boxes": 44,
+  "unloaded": 25,
+  "unload_rate": 0.568,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 3.0,
+  "boxes_fell": 6,
+  "latency_s": [
+   19.4
+  ]
+ },
+ "agent_opus_v2": {
+  "label": "agent_opus_v2",
+  "walls": 1,
+  "seeds": [
+   300
+  ],
+  "boxes": 44,
+  "unloaded": 32,
+  "unload_rate": 0.727,
+  "walls_clean": 0,
+  "collapse_events_per_wall": 7.0,
+  "boxes_fell": 10,
+  "latency_s": [
+   17.05918367346939
+  ]
+ },
+ "_common": {
+  "seeds": [
+   300
+  ],
+  "agent_astra_v3lift": 0.818,
+  "agent_astra_v3prev": 0.727,
+  "agent_ikrule_slow": 0.614,
+  "smolvla": 0.136,
+  "agent_ikrule": 0.636,
+  "rule": 0.614,
+  "agent_ikrule_lift": 0.636,
+  "rule_quad": 0.659,
+  "qwen3vl8b_img": 0.068,
+  "agent_ruleprev": 0.795,
+  "agent_ikrule_liftnofb": 0.636,
+  "agent_ruleprev_k3_ref": 0.705,
+  "agent_ikrule_lift_arm": 0.295,
+  "rule_noisy": 0.523,
+  "agent_ruleprev_k3": 0.818,
+  "agent_ruleprev_arm": 0.795,
+  "agent_ruleprev_k3_arm": 0.636,
+  "agent_ikrule_liftslow": 0.523,
+  "cl_rule": 0.636,
+  "agent_opus_56vis_arm": 0.886,
+  "cl_stab": 0.523,
+  "cl_stab_look3": 0.477,
+  "agent_opus": 0.568,
+  "agent_opus_v2": 0.727
  }
 }
