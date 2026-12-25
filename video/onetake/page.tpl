@@ -12,14 +12,19 @@
       html, body { margin: 0; background: #14110d; }
       #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #14110d; font-family: "Barlow", sans-serif; }
       #ground { position: absolute; inset: 0; background: #14110d; }
-      .real { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      .real { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; filter: brightness(0.94) contrast(1.05); }
       #mind, #tags { position: absolute; inset: 0; width: 1920px; height: 1080px; }
-      .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(to top, rgba(20, 17, 13, 0.82), rgba(20, 17, 13, 0.5) 45%, rgba(20, 17, 13, 0)); }
+      .shade { position: absolute; inset: 0; }
+      .left { background: radial-gradient(ellipse 1500px 760px at 0% 100%, rgba(20, 17, 13, 0.88), rgba(20, 17, 13, 0.66) 42%, rgba(20, 17, 13, 0.22) 76%, rgba(20, 17, 13, 0)); }
+      .right { background: radial-gradient(ellipse 900px 560px at 100% 100%, rgba(20, 17, 13, 0.86), rgba(20, 17, 13, 0.6) 46%, rgba(20, 17, 13, 0.18) 78%, rgba(20, 17, 13, 0)); }
       .line { position: absolute; left: 112px; bottom: 100px; margin: 0; color: #fbf5ea; font-weight: 600; font-size: 84px; line-height: 0.98; letter-spacing: -0.012em; white-space: nowrap; }
       .line .w { display: inline-block; white-space: pre; }
       .line .pick { color: #ff8a1f; }
       .line .fall { color: #ff5a6c; }
       .line.big { font-size: 132px; }
+      .line.ink { color: #1c1712; }  
+      .line.ink.big { font-size: 118px; }
+      .line.ink .fall { color: #cf1236; }
       .line.small { bottom: 48px; font-size: 36px; font-weight: 500; letter-spacing: 0; color: #d9cfbd; }
       .tally { position: absolute; right: 112px; bottom: 100px; margin: 0; display: grid; grid-template-columns: auto auto; column-gap: 22px; row-gap: 2px; color: #fbf5ea; font-size: 46px; font-weight: 600; line-height: 1.02; }
       .tally b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }

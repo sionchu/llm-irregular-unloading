@@ -10,7 +10,7 @@ out, sub, only = (sys.argv[1:] + ["", "4", ""][len(sys.argv) - 1:])[:3]
 d = json.load(open(f"{HERE}/shots.json"))
 os.makedirs(out, exist_ok=True)
 for s in d["shots"]:
-    s["sub"] = int(sub)
+    s["sub"] = min(s["sub"], int(sub))
     key, f = hashlib.md5(json.dumps(s).encode()).hexdigest(), os.path.join(out, s["name"])
     if os.path.exists(f + ".mp4") and not (os.path.exists(f + ".key") and open(f + ".key").read() == key):
         os.remove(f + ".mp4")
