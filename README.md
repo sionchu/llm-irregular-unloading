@@ -61,16 +61,30 @@ Same 5 walls, 212 items, one run each. The depth camera is a model of an industr
 | Rule, lift then pull | camera | 102 (48.1%) | 92 | 0 |
 | Rule + preview, at most 3 per decision | simulator | 127 (59.9%) | 60 | 57 |
 | Rule + preview, at most 3 per decision | camera | 112 (52.8%) | 57 | 71 |
+| Rule + preview, no cap | simulator | 150 (70.8%) | 59 | 29 |
+| Rule + preview, no cap | camera | 140 (66.0%) | 81 | 44 |
 | Claude Opus 5.6 + photo + preview | simulator | 169 (79.7%) | 42 | 19 |
 | Claude Opus 5.6 + photo + preview | camera | 167 (78.8%) | 66 | 24 |
 
 Without the true positions Opus still picks as many items, but more of them fall first: 46 of its 167 had fallen and were taken from where they landed (27 of 169 with exact positions).
-It picked more than the rule with preview on all 5 walls. It also used more previews, 1049 against 448; the rule without a cap has not been measured with the camera yet.
-Opus took 46-82 s per decision and about $38 at list price for the 5 walls.
+With a similar number of previews (1049 against 1002) it picked more than the uncapped rule on all 5 walls, 27 items in total, and let fewer fall.
+Opus took 46-82 s per decision and about $38 at list price for the 5 walls; the uncapped rule took 31-58 s.
+Whether the photo helps when positions come from the camera was not tested.
 
-For the rule, the preview adds 43 picks with exact positions but only 10 with the camera; it still cuts the falls from 92 to 57, at the price of 71 hand-offs.
+With at most 3 previews per decision, the preview adds 43 picks to the rule with exact positions but only 10 with the camera; it still cuts the falls from 92 to 57, at the price of 71 hand-offs.
 A wall rebuilt from one view does not fall exactly like the real one: 46 items fell after picks that previewed clean, against 20 with exact positions.
 That the rule alone picked more with the camera than with exact positions is most likely luck; there is one run per wall.
+
+A cheaper camera, the model of a RealSense D455 (`-See d455`: noise 1 cm at 3 m, 1 % scale error, corrected with the known container walls), same walls and policies:
+
+| Decider, camera only | Camera | Picked | Fell | Hand-offs | Tries without a grip |
+|---|---|---|---|---|---|
+| Rule, lift then pull | DEEP-GL | 102 (48.1%) | 92 | 0 | 36 of 138 |
+| Rule, lift then pull | D455 | 75 (35.4%) | 107 | 0 | 117 of 192 |
+| Rule + preview, at most 3 per decision | DEEP-GL | 112 (52.8%) | 57 | 71 | 31 of 143 |
+| Rule + preview, at most 3 per decision | D455 | 97 (45.8%) | 63 | 77 | 114 of 211 |
+
+With the D455 more than half of the grasps do not hold. The likely reason, not checked further: the pad stops where the camera puts the face, and that is off by more than the suction allows.
 
 Assumed, not measured: how deep a box goes when only its front is visible (0.45 m) and its weight. Items that cannot stand alone in the rebuilt wall because of small errors get a weak spring.
 The perception was tuned on walls 305-307, not on the 5 test walls. Photo and depth are simulated; no real camera was used.
