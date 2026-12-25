@@ -53,7 +53,7 @@ A third one rebuilds the wall from those estimates before every decision, and ch
 
 ![photo, depth and estimated items](media/camera_only.jpg)
 
-[Film of wall 300](media/one_thought.mp4) (105 s): the rule and Opus on all five walls at once, then wall 300 from the inside: what the robot sees, guesses and tries before each pull, and all 48 decisions. Every movement is replayed from the logged runs.
+[Film of wall 300](media/one_thought.mp4) (108 s): the rule and Opus on all five walls at once, then wall 300 from the inside: what the robot sees, guesses and tries before each pull, and all 48 decisions. Every movement is replayed from the logged runs.
 
 Same 5 walls, 212 items, one run each. The depth camera is a model of an industrial one (3 mm accuracy at 3 m, class of the Mech-Eye DEEP-GL):
 

@@ -266,7 +266,7 @@ function build({ film, pose, arm, cam, clouds }) {
 
   // the opening: the counts beside and on the ten walls. Without race.mp4 (not rendered yet) the walls are plain fields
   const out = [], stand = !document.getElementById("race");
-  ["rule", "opus"].forEach((key, r) => out.push({ side: [...document.querySelectorAll(`#side_${key} b`)], wall: film.race[r].map((_, j) => document.querySelector(`#wall_${key}_${j} b`)) }));
+  ["rule", "opus"].forEach((key, r) => out.push({ side: [...document.getElementById("side_" + key).querySelectorAll("b")], wall: film.race[r].map((_, j) => document.getElementById(`wall_${key}_${j}`).firstElementChild) }));
   function race(f) {
     const k = film.frame[Math.min(f, B.dive - 1)], [gx, gy, w, h, dx, dy] = film.tile;
     out.forEach((o, r) => {

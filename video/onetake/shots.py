@@ -12,7 +12,7 @@ def spec(name, rec, out, shots):
     """Write rec\\shots_<name>.json and drop the clips that no longer match their shot."""
     os.makedirs(out, exist_ok=True)
     for s in shots:
-        key, f = hashlib.md5(json.dumps(s).encode()).hexdigest(), os.path.join(out, s["name"])
+        key, f = hashlib.md5(json.dumps({k: v for k, v in s.items() if k != "start"}).encode()).hexdigest(), os.path.join(out, s["name"])
         if os.path.exists(f + ".mp4") and not (os.path.exists(f + ".key") and open(f + ".key").read() == key):
             os.remove(f + ".mp4")
         open(f + ".key", "w").write(key)

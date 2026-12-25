@@ -2,7 +2,7 @@
 
 GOAL: the viewer sees who does better (a fixed rule or Claude Opus 5.6, same five walls), then follows one decision from the inside (see, guess, choose, try, act, be wrong, look again) and knows what each part of the setup adds.
 OUTPUT: HyperFrames, 1920 x 1080, 30 fps, ten small walls first, then one camera path without a cut in space.
-TIME: 105 s.
+TIME: 108 s.
 
 LOOK
 - Real wall: rendered by Isaac Sim from the recorded run, bright grey dock, orange arm.

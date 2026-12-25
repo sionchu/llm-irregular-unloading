@@ -152,11 +152,11 @@ def build():
     beat("in")
     add(1.5, t0["look"] - 56, w="real", look=0)
     add(2.2, t0["look"] - 56, t0["look"] + 4, w="real", look=0)
-    add(1.7, t0["look"] + 4, w="real", look=0)
+    add(2.4, t0["look"] + 4, w="real", look=0)
     beat("sweep")
     add(0.9, t0["look"], w="real", look=0)
     beat("points")
-    add(5.6, p41["f0"], w="mind", look=0, tape="mind_000", show="points")
+    add(6.1, p41["f0"], w="mind", look=0, tape="mind_000", show="points")
     beat("tag")
     add(4.4, p41["f0"], w="mind", look=0, tape="mind_000", show="tag")
     beat("rise")
@@ -165,9 +165,9 @@ def build():
     beat("rule0")
     add(4.9, p41["f0"], w="mind", look=0, tape="mind_000", show="rule")
     beat("mine")
-    add(1.3, p41["f0"], w="mind", look=0, tape="mind_000", show="box")
+    add(2.0, p41["f0"], w="mind", look=0, tape="mind_000", show="box")
     beat("mine41")
-    add(2.0, p41["f0"], w="mind", look=0, tape="mind_000", show="box", pick=41)
+    add(2.7, p41["f0"], w="mind", look=0, tape="mind_000", show="box", pick=41)
     # try it in the head
     beat("try41")
     add(0.7, p41["f0"], w="mind", look=0, tape="mind_000", show="box", pick=41)
@@ -242,7 +242,7 @@ KEYS = [("race", 0, RACE_CAM), ("in", 0.1, RACE_CAM), ("in", 1.7, [-2.0, -4.9, 2
         ("points", 3.4, [1.75, -2.5, 1.95, -0.55, 0.1, 1.15, 13.0]), ("tag", 0.0, [1.45, -2.75, 1.8, -0.55, 0.1, 1.15, 13.0]),
         ("tag", 3.4, [-0.1, -3.0, 1.6, -0.5, 0.1, 1.2, 13.0]), ("rise", 0.4, [0.3, -3.05, 1.9, -0.5, 0.1, 1.15, 13.0]),
         ("rise", 2.6, [2.75, -1.75, 2.6, -0.4, 0.2, 1.1, 14.0]), ("rise", 3.8, [2.75, -1.8, 2.6, -0.4, 0.2, 1.1, 14.0]),
-        ("rule0", 1.0, FACE), ("mine41", 1.4, FACE), ("try41", 1.2, PULL), ("look1", 0.4, PULL),
+        ("rule0", 1.0, FACE), ("mine41", 2.1, FACE), ("try41", 1.2, PULL), ("look1", 0.4, PULL),
         ("try56", 0.3, [-1.5, -3.2, 2.35, -0.45, 0.1, 1.1, 14.5]), ("back56", 0.3, [-1.5, -3.2, 2.35, -0.5, 0.1, 1.1, 14.5]),
         ("try11pull", 0, [-1.7, -3.35, 2.5, -0.6, 0.0, 1.2, 14.5]), ("fast", 0, [-1.7, -3.35, 2.5, -0.55, 0.0, 1.1, 14.5]),
         ("turn12", 0, [-1.5, -3.3, 2.4, -0.4, 0.0, 0.85, 14.5]),
@@ -258,8 +258,8 @@ def camera(n):
 
 # what the robot thinks: (from beat, seconds, to beat, seconds, words, style). *orange* _red_, | = a new line
 TEXT = [("race", 0.1, "race", 2.5, "Five walls. 212 boxes.", "top"), ("race", 2.6, "race", 4.9, "Same camera. Same arm.", "top"),
-        ("race", 5.0, "result", 0.0, "Only who decides is different.", "top"), ("result", 0.1, "rewind", -0.05, "*27* more out. More on every wall.", "top"),
-        ("rewind", 0.0, "dive", 0.4, "How? From the start.", "top"),
+        ("race", 5.0, "result", -0.05, "Only who decides is different.", "top"), ("result", 0.0, "rewind", -0.4, "*27* more out. More on every wall.", "top"),
+        ("rewind", -0.35, "dive", 0.4, "How? From the start.", "top"),
         ("in", 0.2, "in", 2.75, "Last time, I was told|where every box was.", ""),
         ("in", 2.85, "sweep", 0.1, "Now: one camera, a whole arm,|and *Claude Opus 5.6*.", ""),
         ("points", 0.2, "points", 2.1, "One picture.", ""), ("points", 2.2, "points", 4.2, "And how far away|each dot is.", ""),
