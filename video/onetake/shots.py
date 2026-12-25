@@ -6,7 +6,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REC = os.path.join(os.path.dirname(HERE), "rec")
-out, sub, only = (sys.argv[1:] + ["4", ""])[:3]
+out, sub, only = (sys.argv[1:] + ["", "4", ""][len(sys.argv) - 1:])[:3]
 d = json.load(open(f"{HERE}/shots.json"))
 os.makedirs(out, exist_ok=True)
 for s in d["shots"]:

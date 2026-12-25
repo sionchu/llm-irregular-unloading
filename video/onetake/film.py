@@ -173,7 +173,7 @@ def build():
         a = max(p["f0"], p["grip"] - 12)
         add(0.65 * d if d > 0.5 else d, a, p["rel"] - 1, w="real", look=t, pick=pick, run=1)
     beat("end")
-    add(12.6, len(cell.box) - 1, w="real", look=48)
+    add(14.6, len(cell.box) - 1, w="real", look=48)
     beat("stop")
 
 
@@ -189,7 +189,7 @@ KEYS = [("in", 0, [-3.0, -7.4, 3.5, -0.2, -1.4, 1.35, 13.0]), ("in", 2.0, [-2.3,
         ("try11pull", 0, [-1.7, -3.35, 2.5, -0.6, 0.0, 1.2, 14.5]), ("fast", 0, [-1.7, -3.35, 2.5, -0.55, 0.0, 1.1, 14.5]),
         ("turn12", 0, [-1.5, -3.3, 2.4, -0.4, 0.0, 0.85, 14.5]),
         ("hand", 0.4, [-1.0, -2.75, 1.75, -0.05, -0.1, 0.5, 15.5]), ("hand", 2.6, [-0.95, -2.7, 1.7, -0.05, -0.1, 0.5, 15.5]),
-        ("end", 0.6, [-1.15, -3.1, 1.9, -0.1, 0.0, 0.7, 14.5]), ("end", 6.5, [-2.7, -6.6, 3.2, 0.05, -1.3, 1.3, 13.0]), ("end", 12.6, [-2.8, -6.8, 3.25, 0.05, -1.3, 1.3, 13.0])]
+        ("end", 0.6, [-1.15, -3.1, 1.9, -0.1, 0.0, 0.7, 14.5]), ("end", 5.4, [-2.7, -6.6, 3.2, 0.05, -1.45, 0.95, 13.0]), ("end", 14.6, [-2.85, -6.9, 3.3, 0.05, -1.45, 0.95, 13.0])]
 
 
 def camera(n):
@@ -211,8 +211,12 @@ TEXT = [("in", 0.3, "in", 2.75, "Last time, I was told|where every box was.", ""
         ("try11", 0.0, "try11pull", 0.7, "*11*?", "big"), ("try11pull", 0.8, "real11", -0.02, "None. Go.", "big cut"),
         ("fast", 0.0, "turn8", 0.0, "Look. Try. Pull.", ""), ("turn8", 0.1, "hand", 0.0, "Again.", ""),
         ("hand", 0.1, "hand", 2.85, "I can't get a grip on *this one*.|A person takes it.", ""),
-        ("end", 0.3, "end", 3.3, "Same wall last time:|eighteen left to a person.", ""), ("end", 3.4, "end", 5.9, "Today, *two*.", "big"),
-        ("end", 6.0, "end", 8.9, "Five walls with the answers:|175 out, 8 fell.", ""), ("end", 9.0, "stop", 0.0, "With one camera:|*167* out, _66 fell._", "cut")]
+        ("end", 0.3, "end", 3.1, "Same wall last time:|eighteen left to a person.", ""), ("end", 3.2, "end", 5.0, "Today, *two*.", "big"),
+        ("end", 5.1, "end", 7.6, "And *two* rolled away,|out of my sight.", ""),
+        ("end", 7.7, "end", 10.4, "Five walls with the answers:|175 out, 8 fell.", ""), ("end", 10.5, "stop", 0.0, "With one camera:|*167* out, _66 fell._", "cut")]
+# the line under a line: whose numbers these are
+NOTES = [("end", 0.7, "end", 3.1, "Claude Opus 5.5, told where every box was: 25 out, 6 fell."), ("end", 3.5, "end", 5.0, "40 out, 20 fell."),
+         ("end", 8.1, "end", 10.4, "GPT-6 Astra, 212 boxes."), ("end", 10.9, "stop", 0.0, "Claude Opus 5.6, 212 boxes. One run per wall, simulated, not yet on a real robot.")]
 
 
 def words(s):
@@ -245,8 +249,9 @@ def page(shots, stand):
                      f'{" data-cut=1" if "cut" in st else ""}>{words(red(s))}</p>')
     a, b = at("fast", 0.0), at("end", 0.0)
     lines.append(f'      <div id="tally" class="clip tally" data-start="{a}" data-duration="{round(b - a, 3)}" data-track-index="3"><b id="n_out">0</b><span>out</span><b id="n_fell">0</b><span>fell</span><b id="n_hand">0</b><span>for a person</span></div>')
-    t = at("end", 9.4)
-    lines.append(f'      <p id="note" class="clip line small" style="bottom: 52px" data-start="{t}" data-duration="{round(at("stop", 0) - t, 3)}" data-track-index="3" data-cut=1>{words("Of 212 boxes, one run per wall. Simulated, not yet on a real robot.")}</p>')
+    for k, (a, x, b, y, t) in enumerate(NOTES):
+        t0, t1 = at(a, x), at(b, y)
+        lines.append(f'      <p id="note_{k}" class="clip line small" data-start="{t0}" data-duration="{round(t1 - t0, 3)}" data-track-index="3"{" data-cut=1" if b == "stop" else ""}>{words(t)}</p>')
     h = open(f"{HERE}/index.tpl.html", encoding="utf8").read()
     for k, v in dict(STAND="1" if stand else "0", DUR=f"{len(F) / FPS:.4f}", CLIPS=clips, SHADES=shades, LINES="\n".join(lines)).items():
         h = h.replace(f"@{k}@", v)
