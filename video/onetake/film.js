@@ -409,7 +409,7 @@ function build({ film, pose, arm, cam, clouds }) {
       o.holder.visible = nx < e;
       o.mat.color.set(C.pick);
       o.mat.colorWrite = mine;
-      o.mat.opacity = mine ? (s.run ? 0.55 * (1 - smooth(u / 0.45)) : 0.55 * smooth((u - 0.6) / 0.2)) : 1;
+      o.mat.opacity = mine ? (s.run ? 0.55 * (1 - smooth(u / 0.45)) : 0.55 * smooth(s.hand ? (u - 0.1) / 0.1 : (u - 0.6) / 0.2)) : 1;
       o.edge.material.color.set(mine ? C.pick : 0xffffff);
       o.edge.material.linewidth = mine ? 5 : 2;
       o.edge.material.opacity = s.run ? (mine ? 1 : 0.6) * (1 - smooth((u - 0.1) / 0.4)) : mine ? 1 : 0.75;

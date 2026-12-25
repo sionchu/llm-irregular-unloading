@@ -1,5 +1,5 @@
 # The whole film. Needs video\rec\see300_cell.npz (video\record_see.ps1), Node, ffmpeg, and Python with numpy and scipy. Log: logs\onetake.log
-#   film.py (shots, index.html) -> Isaac Sim clips of the real wall (existing ones are kept) -> assets\real_*.mp4 -> HyperFrames -> video\out\one_thought.mp4
+#   film.py (shots, index.html) -> Isaac Sim clips of the real wall (existing ones are kept) -> assets\real_*.mp4 -> HyperFrames -> video\out\one_thought.mp4, smaller: media\one_thought.mp4
 # -Scale 2 renders the clips at half size for a quick look, -NoFilm stops after them.
 param([int]$Scale = 1, [int]$Sub = 4, [string]$Only = '', [switch]$NoFilm, [string]$Isaac = 'C:\isaacsim\python.bat')
 $repo = Split-Path (Split-Path $PSScriptRoot)
@@ -23,6 +23,7 @@ python film.py 2>&1 | Select-Object -Last 1 | % { L "$_" }  # index.html now pla
 if (-not $NoFilm) {
   New-Item -ItemType Directory -Force "$repo\video\out" | Out-Null
   npx -y hyperframes@0.10.71 render --quality delivery --fps 30 --output "$repo\video\out\one_thought.mp4" 2>&1 | Select-Object -Last 5 | % { L "$_" }
+  ffmpeg -y -loglevel error -i "$repo\video\out\one_thought.mp4" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -c:a copy -movflags +faststart "$repo\media\one_thought.mp4"
 }
 Pop-Location
 L "END"
