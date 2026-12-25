@@ -53,6 +53,8 @@ A third one rebuilds the wall from those estimates before every decision, and ch
 
 ![photo, depth and estimated items](media/camera_only.jpg)
 
+[Film of wall 300](media/one_thought.mp4) (76 s): what the robot sees, guesses and tries before each pull, then all 48 decisions. Every movement is replayed from the logged run.
+
 Same 5 walls, 212 items, one run each. The depth camera is a model of an industrial one (3 mm accuracy at 3 m, class of the Mech-Eye DEEP-GL):
 
 | Decider, physical arm | Positions from | Picked | Fell | Hand-offs |
