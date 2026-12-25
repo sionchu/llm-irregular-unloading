@@ -827,7 +827,7 @@ def step(n=1, target=None, arm_to=None):
                 if PUSH[0]:
                     PUSH[0]()
                 SimulationManager.step()
-            if REC:
+            if REC and boxes is not None:
                 v_ = ARM.art.get_dof_positions().numpy()[0][ARM.idx]
                 REC.row(boxes, eoat, v_[:6], ARM.y0 + v_[6])
         else:
