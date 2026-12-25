@@ -108,7 +108,7 @@ Limits: simulation only, most results use positions from the simulator (see "Cam
 - `sim/` Isaac Sim code: `u1_sim_cl.py` (sim, tools, decision loops, replay), `u1_mcp.py` (tools for the LLM), `u1_rgbd.py` (camera models), `u1_see.py` (items from photo and depth), `u1_cell.py` (link between the real and the rebuilt wall), `u1_planners.py` and `u1_rule.py` (rules), `u1_walls*.py` (wall generators), `u1_llm_prompt.py` and `u1_qwen.py` (image-only VLM baseline). `run.ps1` runs every experiment.
 - `sim/analysis/` summary tables from the results. No Isaac Sim needed.
 - `data/` walls, plans, results and summaries. `agent_*_trace.json` holds every decision and tool call.
-- `video/` Remotion 4 project for the KO/EN explainer video, plus the scripts that record its clips.
+- `video/` Remotion 4 project for the KO/EN explainer video, plus the scripts that record its clips. `video/onetake/` the camera-only run as one continuous shot ([HyperFrames](https://github.com/heygen-com/hyperframes) page, `SPEC.md`).
 - `media/` stills and the physical-arm video.
 
 ## Running
@@ -127,6 +127,8 @@ $env:U1_SC = 'irregular'; python sim\analysis\u1_summary.py
 powershell -File video\render_clips.ps1
 # physical-arm video: re-run the logged runs with physics, record every pose, render the recording
 powershell -File video\render_arm.ps1
+# camera-only film: replay the logged run from its saved messages, record every pose, render the film
+powershell -File video\record_see.ps1 -To 8; powershell -File video\onetake\render.ps1
 ```
 
 Results already in `data/` are skipped: use another `-Tag` or `-Seeds` to run again.

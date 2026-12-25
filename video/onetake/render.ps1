@@ -1,0 +1,28 @@
+# The whole film. Needs video\rec\see300_cell.npz (video\record_see.ps1), Node, ffmpeg, and Python with numpy and scipy. Log: logs\onetake.log
+#   film.py (shots, index.html) -> Isaac Sim clips of the real wall (existing ones are kept) -> assets\real_*.mp4 -> HyperFrames -> video\out\one_thought.mp4
+# -Scale 2 renders the clips at half size for a quick look, -NoFilm stops after them.
+param([int]$Scale = 1, [int]$Sub = 4, [string]$Only = '', [switch]$NoFilm, [string]$Isaac = 'C:\isaacsim\python.bat')
+$repo = Split-Path (Split-Path $PSScriptRoot)
+$log = "$repo\logs\onetake.log"
+$out = if ($Scale -gt 1) { "$repo\video\clips\onetake_small" } else { "$repo\video\clips\onetake" }
+function L($m) { Add-Content $log "$(Get-Date -f s) $m" }
+$env:HYPERFRAMES_NO_TELEMETRY = '1'
+Push-Location $PSScriptRoot
+if (-not (Test-Path node_modules)) { npm install --no-audit --no-fund 2>&1 | % { L "$_" } }
+node setup.mjs
+python film.py 2>&1 | % { L "$_" }
+Pop-Location
+python "$PSScriptRoot\shots.py" $out $Sub $Only 2>&1 | % { L "$_" }
+$env:PYTHONIOENCODING = 'utf-8'; $env:U1_SC = 'irregular'; $env:U1_RES = "$(1920 / $Scale)x$(1080 / $Scale)"; $env:U1_PLAY = "$repo\video\rec\shots_onetake.json"
+foreach ($k in 'U1_ARM', 'U1_REC', 'U1_VISION', 'U1_REPLAY', 'U1_ROLE', 'U1_TAPE', 'U1_IO', 'U1_SEE') { Remove-Item "Env:$k" -ErrorAction SilentlyContinue }
+L "start scale $Scale"
+& $Isaac "$repo\sim\u1_sim_cl.py" --seed 300 --show $out 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
+Copy-Item "$out\real_*.mp4" "$PSScriptRoot\assets\" -Force
+Push-Location $PSScriptRoot
+python film.py 2>&1 | Select-Object -Last 1 | % { L "$_" }  # index.html now plays the clips
+if (-not $NoFilm) {
+  New-Item -ItemType Directory -Force "$repo\video\out" | Out-Null
+  npx -y hyperframes@0.10.71 render --quality delivery --fps 30 --output "$repo\video\out\one_thought.mp4" 2>&1 | Select-Object -Last 5 | % { L "$_" }
+}
+Pop-Location
+L "END"
