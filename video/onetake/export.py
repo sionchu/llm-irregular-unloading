@@ -3,6 +3,7 @@
   cell.npz     real wall, 30 poses a second: boxes (n, items, 7) int16 (mm, quaternion x 32767, w first), arm (n, 14), the row of every pose
   mind_NNN.npz the same for the previews made on image NNN, in the wall rebuilt from that image (only the images in MINDS)
   look_NNN.npz point cloud of image NNN: p int16 mm, rgb, item (id, 0 = none)
+  rule0.json   the tries of the rule before its first pull on the same wall
   run.json     true items, items found in every image, events, decisions with their previews"""
 import glob
 import json
@@ -57,8 +58,23 @@ def cloud(t, step):
     return int(ok.sum())
 
 
+def rule_first():
+    """What the rule tried before its first pull on the same wall, with the item numbers of the film's first picture (each run numbers its own)."""
+    rule = "agent_ruleprev_seefull"
+    item = lambda f: {o["id"]: np.array(o["c"]) for o in load(f)["items"]}
+    mine = item(f"{TAPE}/t000_items.json")
+    same = {}
+    for i, c in item(sorted(glob.glob(os.path.join(REPO, "data", "cell", f"{rule}_{SEED}", "*")))[-1] + "/t000_items.json").items():
+        j = min(mine, key=lambda k: np.linalg.norm(mine[k] - c))
+        if np.linalg.norm(mine[j] - c) < 0.05:
+            same[i] = j
+    calls = load(f"{REPO}/data/results_irregular/{rule}_{SEED}_trace.json")[0]["calls"]
+    return [dict(item=same[c["item"]], result=c["result"], fell=sorted(same[i] for i in c["would_fall"] if i in same)) for c in calls]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    json.dump(rule_first(), open(f"{OUT}/rule0.json", "w"), separators=(",", ":"))
     trace = load(f"{REPO}/data/results_irregular/{RUN}_{SEED}_trace.json")
     res = load(f"{REPO}/data/results_irregular/{RUN}_{SEED}.json")
     looks = {}

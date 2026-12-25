@@ -238,7 +238,9 @@ function build({ film, pose, arm, cam, clouds }) {
     real.visible = armG.visible = shell.visible = floor.visible = false;
     canvas.style.clipPath = "none";
     const isReal = s.w === "real", clipName = document.body.dataset.stand === "1" ? null : "x";
-    R.setClearColor(C.ground, isReal ? 0 : 1);
+    R.setClearColor(C.ground, isReal || s.w === "race" ? 0 : 1);
+    if (f < B.in) race(f);
+    if (s.w === "race") return R.render(scene, eye);
 
     if (isReal && !clipName) {  // stand-in while the clip of the real wall is not rendered yet
       R.setClearColor(0x8a8f94, 1);
@@ -260,6 +262,21 @@ function build({ film, pose, arm, cam, clouds }) {
     tally(f, s);
     if (isReal && s.look > 5 && s.look < 48) marks(f, s);
     R.render(scene, eye);
+  }
+
+  // the opening: the counts beside and on the ten walls. Without race.mp4 (not rendered yet) the walls are plain fields
+  const out = [], stand = !document.getElementById("race");
+  ["rule", "opus"].forEach((key, r) => out.push({ side: [...document.querySelectorAll(`#side_${key} b`)], wall: film.race[r].map((_, j) => document.querySelector(`#wall_${key}_${j} b`)) }));
+  function race(f) {
+    const k = film.frame[Math.min(f, B.dive - 1)], [gx, gy, w, h, dx, dy] = film.tile;
+    out.forEach((o, r) => {
+      const v_ = film.race[r].map((c) => c[k]);
+      o.side.forEach((e, i) => (e.textContent = v_.reduce((a, c) => a + c[i], 0)));
+      o.wall.forEach((e, j) => {
+        e.textContent = v_[j][0];
+        if (stand && f < B.dive) (tags.fillStyle = "#8a8f94"), tags.fillRect(gx + j * (w + dx), gy + r * (h + dy), w, h);
+      });
+    });
   }
 
   function cloud(k, { bare = 0.5, sweep = 9, show = 1, fat = 1, walls = 1 } = {}) {
@@ -348,8 +365,23 @@ function build({ film, pose, arm, cam, clouds }) {
       }
       return;
     }
+    if (s.show === "rule") {  // the rule's own list on the same wall, one try after the other
+      const t = sec("rule0") - 0.45, k = t < 0 ? -1 : t < 1.0 ? 0 : Math.min(film.rule0.length - 1, 1 + Math.floor((t - 1.0) / 0.25)), c = film.rule0[k], last = k === film.rule0.length - 1;
+      for (const o of list) {
+        home(o);
+        plain(o);
+        o.holder.visible = true;
+        o.clip.constant = 99;
+        paint(o, o.id === c?.item ? C.pick : C.fall, o.id === c?.item || c?.fell.includes(o.id) ? 1 : 0);
+      }
+      film.rule0.slice(0, k + 1).forEach((r, j) => {
+        const o = list.find((x) => x.id === r.item), now = j === k;
+        chip(r.item, faceOf(o), now && last ? 1.5 : 1, now ? "#fff" : "#ff5a6c");
+      });
+      return;
+    }
     // a try: recorded poses of the preview
-    const f0 = B[{ 41: "try41", 56: "try56", 11: "try11" }[s.pick]], bad = s.look === 5 && s.pick === 56 ? film.fell[56] : [];
+    const f0 = B[{ 41: "mine41", 56: "try56", 21: "try21", 11: "try11" }[s.pick]], bad = s.look === 5 && s.pick === 56 ? film.fell[56] : [];
     for (const o of list) {
       setPose(o, f);
       o.clip.constant = 99;
@@ -362,6 +394,7 @@ function build({ film, pose, arm, cam, clouds }) {
     armG.visible = !!s.arm;
     if (s.arm) setArm(f);
     const p = list.find((o) => o.id === s.pick), a = (f - f0) / fps;
+    if (s.pick === 21 && a > 0.55) paint(p, C.fall, 1);  // the arm finds no way
     if (p && !s.arm) chip(p.id, faceOf(p), 1.5 * (0.6 + 0.4 * outExpo(a / 0.25)));
   }
 
@@ -412,6 +445,7 @@ function build({ film, pose, arm, cam, clouds }) {
       o.mat.opacity = mine ? (s.run ? 0.55 * (1 - smooth(u / 0.45)) : 0.55 * smooth(s.hand ? (u - 0.1) / 0.1 : (u - 0.6) / 0.2)) : 1;
       o.edge.material.color.set(mine ? C.pick : 0xffffff);
       o.edge.material.linewidth = mine ? 5 : 2;
+      if (s.risk?.includes(o.id)) o.edge.material.color.set(o.id === s.risk[0] ? C.pick : C.fall), (o.edge.material.linewidth = 5);
       o.edge.material.opacity = s.run ? (mine ? 1 : 0.6) * (1 - smooth((u - 0.1) / 0.4)) : mine ? 1 : 0.75;
     }
     if (s.scan && e < 1) {

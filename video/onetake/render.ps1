@@ -1,5 +1,5 @@
-# The whole film. Needs video\rec\see300_cell.npz (video\record_see.ps1), Node, ffmpeg, and Python with numpy and scipy. Log: logs\onetake.log
-#   film.py (shots, index.html) -> Isaac Sim clips of the real wall (existing ones are kept) -> assets\real_*.mp4 -> HyperFrames -> video\out\one_thought.mp4, smaller: media\one_thought.mp4
+# The whole film. Needs the recordings video\rec\see300..304_cell.npz and rule300..304_cell.npz (video\record_see.ps1), Node, ffmpeg, and Python with numpy and scipy. Log: logs\onetake.log
+#   film.py (shots, index.html) -> Isaac Sim clips of the real wall (existing ones are kept) -> assets\real_*.mp4, race.py: assets\race.mp4 -> HyperFrames -> video\out\one_thought.mp4, smaller: media\one_thought.mp4
 # -Scale 2 renders the clips at half size for a quick look, -NoFilm stops after them.
 param([int]$Scale = 1, [int]$Sub = 4, [string]$Only = '', [switch]$NoFilm, [string]$Isaac = 'C:\isaacsim\python.bat')
 $repo = Split-Path (Split-Path $PSScriptRoot)
@@ -19,6 +19,14 @@ L "start scale $Scale"
 & $Isaac "$repo\sim\u1_sim_cl.py" --seed 300 --show $out 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
 Copy-Item "$out\real_*.mp4" "$PSScriptRoot\assets\" -Force
 Push-Location $PSScriptRoot
+$race = "$repo\video\clips\race"; $env:U1_RES = '504x776'
+python race.py shots $race 2>&1 | % { L "$_" }
+foreach ($k in 'rule', 'opus') { foreach ($s in 300..304) {
+  if (Test-Path "$race\$k$s.mp4") { continue }
+  $env:U1_PLAY = "$repo\video\rec\shots_race_$k$s.json"
+  & $Isaac "$repo\sim\u1_sim_cl.py" --seed $s --show $race 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
+} }
+python race.py grid $race 2>&1 | % { L "$_" }
 python film.py 2>&1 | Select-Object -Last 1 | % { L "$_" }  # index.html now plays the clips
 if (-not $NoFilm) {
   New-Item -ItemType Directory -Force "$repo\video\out" | Out-Null
