@@ -56,7 +56,8 @@ def _look(eye, tgt):
 
 def play(st, app, items, SHOW, leds, led_mats, res):
     """Render the shots listed in the U1_PLAY json: {"rec": npz, "out": dir, "shots": [{"name", "rows": [..], "blend": n (average n
-    rows into one frame, for time lapses), "cam": [[eye xyz, target xyz, focal], ..] (one, or two for a slow move), "marks": [item ids], "sub"}]}.
+    rows into one frame, for time lapses), "cam": [[eye xyz, target xyz, focal], ..] (one, or two for a slow move) or "path": the same for every
+    row, "marks": [item ids], "sub"}]}.
     Writes <out>/<name>.mp4 (30 fps) and <name>.json (row of every frame, pixel corners of the marked items)."""
     import shutil
     import subprocess
@@ -138,7 +139,7 @@ def play(st, app, items, SHOW, leds, led_mats, res):
             continue
         rows, bl = sh["rows"], int(sh.get("blend", 1))
         acc = np.zeros((res[1], res[0], 3), "u2")
-        cams = sh["cam"]
+        path, cams = sh.get("path"), sh.get("cam")
         out = os.path.join(spec["out"], sh["name"])
         px = {i: [] for i in sh.get("marks", [])}
         ff = subprocess.Popen([shutil.which("ffmpeg"), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{res[0]}x{res[1]}",
@@ -146,7 +147,7 @@ def play(st, app, items, SHOW, leds, led_mats, res):
         for n, f in enumerate(rows):
             u = n / max(1, len(rows) - 1)
             u = u * u * (3 - 2 * u)
-            c = [np.asarray(cams[0][i], float) * (1 - u) + np.asarray(cams[-1][i], float) * u for i in range(3)]
+            c = path[n] if path else [np.asarray(cams[0][i], float) * (1 - u) + np.asarray(cams[-1][i], float) * u for i in range(3)]
             C = _look(c[0], c[1])
             put(c_op, C)
             foc.Set(float(c[2]))
