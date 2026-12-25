@@ -10,7 +10,7 @@ class Rec:
     """One row per 1/60 s: item poses, pad pose, arm joints, base y. Events carry the row they happened at."""
 
     def __init__(self, path):
-        self.path, self.rows, self.ev = path, [], []
+        self.path, self.rows, self.ev, self.n = path, [], [], None
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
 
     def row(self, boxes, eoat, q, y):
@@ -21,9 +21,19 @@ class Rec:
     def event(self, name, **kw):
         self.ev.append(dict(f=len(self.rows), ev=name, **kw))
 
+    def part(self, n):
+        """The list of items changes here (twin, new image n): one file per image, <path>_NNN.npz."""
+        if self.rows and self.n is not None:
+            self.save()
+        self.rows, self.ev, self.n = [], [], n
+
     def save(self):
-        np.savez_compressed(self.path, boxes=np.stack([r[0] for r in self.rows]), arm=np.stack([r[1] for r in self.rows]))
-        json.dump(self.ev, open(os.path.splitext(self.path)[0] + "_events.json", "w"), indent=0)
+        if not self.rows:
+            return
+        root, x = os.path.splitext(self.path)
+        root += "" if self.n is None else f"_{self.n:03d}"
+        np.savez_compressed(root + x, boxes=np.stack([r[0] for r in self.rows]), arm=np.stack([r[1] for r in self.rows]))
+        json.dump(self.ev, open(root + "_events.json", "w"), indent=0)
 
 
 def _mat(p, q_wxyz):
