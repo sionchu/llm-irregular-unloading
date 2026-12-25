@@ -25,7 +25,7 @@
       .line.ink { color: #1c1712; }  
       .line.ink.big { font-size: 118px; }
       .line.ink .fall { color: #cf1236; }
-      .line.small { bottom: 48px; font-size: 36px; font-weight: 500; letter-spacing: 0; color: #d9cfbd; }
+      .line.small { bottom: 44px; font-size: 41px; font-weight: 500; letter-spacing: 0; color: #d9cfbd; }
       .tally { position: absolute; right: 112px; bottom: 100px; margin: 0; display: grid; grid-template-columns: auto auto; column-gap: 22px; row-gap: 2px; color: #fbf5ea; font-size: 46px; font-weight: 600; line-height: 1.02; }
       .tally b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
     </style>
