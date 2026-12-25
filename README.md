@@ -53,7 +53,7 @@ A third one rebuilds the wall from those estimates before every decision, and ch
 
 ![photo, depth and estimated items](media/camera_only.jpg)
 
-[Film of wall 300](media/one_thought.mp4) (76 s): what the robot sees, guesses and tries before each pull, then all 48 decisions. Every movement is replayed from the logged run.
+[Film of wall 300](media/one_thought.mp4) (105 s): the rule and Opus on all five walls at once, then wall 300 from the inside: what the robot sees, guesses and tries before each pull, and all 48 decisions. Every movement is replayed from the logged runs.
 
 Same 5 walls, 212 items, one run each. The depth camera is a model of an industrial one (3 mm accuracy at 3 m, class of the Mech-Eye DEEP-GL):
 
@@ -130,7 +130,9 @@ powershell -File video\render_clips.ps1
 # physical-arm video: re-run the logged runs with physics, record every pose, render the recording
 powershell -File video\render_arm.ps1
 # camera-only film: replay the logged run from its saved messages, record every pose, render the film
-powershell -File video\record_see.ps1 -To 8; powershell -File video\onetake\render.ps1
+powershell -File video\record_see.ps1 -To 8
+powershell -Command "& video\record_see.ps1 -Seeds 301,302,303,304 -Roles cell; & video\record_see.ps1 -Seeds 300,301,302,303,304 -Roles cell -Run agent_ruleprev_seefull -Name rule"
+powershell -File video\onetake\render.ps1
 ```
 
 Results already in `data/` are skipped: use another `-Tag` or `-Seeds` to run again.

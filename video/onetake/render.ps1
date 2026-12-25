@@ -22,8 +22,8 @@ Push-Location $PSScriptRoot
 $race = "$repo\video\clips\race"; $env:U1_RES = '504x776'
 python race.py shots $race 2>&1 | % { L "$_" }
 foreach ($k in 'rule', 'opus') { foreach ($s in 300..304) {
-  if (Test-Path "$race\$k$s.mp4") { continue }
   $env:U1_PLAY = "$repo\video\rec\shots_race_$k$s.json"
+  if ((Test-Path "$race\$k$s.mp4") -or -not (Test-Path $env:U1_PLAY)) { continue }
   & $Isaac "$repo\sim\u1_sim_cl.py" --seed $s --show $race 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
 } }
 python race.py grid $race 2>&1 | % { L "$_" }

@@ -23,7 +23,7 @@ PHOTO = -0.9599  # joint 1 while the image is taken
 SEEDS, RACE = range(300, 305), 225  # frames from full to empty
 ROWS = dict(rule=("agent_ruleprev_seefull", "A fixed rule"), opus=("agent_opus_56see", "Claude Opus 5.6"))
 TILE, GAP, GRID = (252, 388), (14, 16), (492, 180)  # px, px between, top left corner
-RACE_CAM = [-2.2, -5.2, 3.1, 0.0, -0.3, 1.05, 15.5]  # of the full frame; a tile is the middle of it
+RACE_CAM = [-2.2, -5.0, 3.1, -0.12, -0.25, 1.05, 14.6]  # of the full frame; a tile is the middle of it
 
 
 def moments(run_, seed):
@@ -266,7 +266,7 @@ TEXT = [("race", 0.1, "race", 2.5, "Five walls. 212 boxes.", "top"), ("race", 2.
         ("points", 4.3, "tag", 0.0, "That's all I get.", ""),
         ("tag", 0.2, "tag", 1.75, "*That's* one. *That's* one.", ""), ("tag", 1.9, "rise", 0.1, "Forty-three.", "big"),
         ("rise", 0.15, "rise", 2.35, "I can't see|how deep they go.", ""), ("rise", 2.45, "rule0", -0.05, "Say 45 centimetres.", ""),
-        ("rule0", 0.05, "rule0", 2.6, "Which one first?|A rule starts at the top.", ""), ("rule0", 2.7, "mine", 0.0, "Nine tries,|then *this one*.", ""),
+        ("rule0", 0.05, "rule0", 2.6, "Which one first?|A rule starts at the top.", ""), ("rule0", 2.7, "mine", 0.0, "On the ninth try,|*this one*.", ""),
         ("mine", 0.1, "mine41", 0.0, "I look at the whole wall.", ""), ("mine41", 0.1, "try41", 0.0, "*41*. It stands straight.|Nothing on top.", ""),
         ("try41", 0.1, "try41ok", -0.2, "What if I pull *41*?", ""), ("try41ok", -0.1, "real41", -0.02, "Nothing falls.", "cut"),
         ("real41", 0.1, "real41", 1.7, "So I pull it.", "ink"), ("fell41", -0.35, "wrong", 0.0, "_Eleven fall._", "big ink cut"),
@@ -283,7 +283,7 @@ TEXT = [("race", 0.1, "race", 2.5, "Five walls. 212 boxes.", "top"), ("race", 2.
         ("end", 5.1, "end", 7.6, "And *two* rolled away,|out of my sight.", ""),
         ("end", 7.7, "end", 10.4, "Five walls with the answers:|175 out, 8 fell.", ""), ("end", 10.5, "stop", 0.0, "With one camera:", "over cut")]
 # the line under a line: whose numbers these are
-NOTES = [("race", 0.6, "rewind", 0.0, "Both may try a pull in simulation first, as often as they like: @tries@ tries. One run per wall."),
+NOTES = [("race", 0.6, "rewind", 0.0, "Both may try a pull in their head first: @tries@ tries. One run per wall, simulated."),
          ("end", 0.7, "end", 3.1, "Claude Opus 5.5: 25 out, 6 fell."), ("end", 3.5, "end", 5.0, "40 out, 20 fell."),
          ("end", 8.1, "end", 10.4, "GPT-6 Astra, 212 boxes."), ("end", 12.4, "stop", 0.0, "212 boxes. One run per wall, simulated, not yet on a real robot.")]
 # the last picture: one thing added at a time
