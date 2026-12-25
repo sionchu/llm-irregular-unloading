@@ -23,7 +23,7 @@ python film.py 2>&1 | Select-Object -Last 1 | % { L "$_" }  # index.html now pla
 if (-not $NoFilm) {
   New-Item -ItemType Directory -Force "$repo\video\out" | Out-Null
   npx -y hyperframes@0.10.71 render --quality delivery --fps 30 --output "$repo\video\out\one_thought.mp4" 2>&1 | Select-Object -Last 5 | % { L "$_" }
-  ffmpeg -y -loglevel error -i "$repo\video\out\one_thought.mp4" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -c:a copy -movflags +faststart "$repo\media\one_thought.mp4"
+  ffmpeg -y -loglevel error -i "$repo\video\out\one_thought.mp4" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -c:a copy -movflags +faststart "$repo\media\one_thought.mp4"
 }
 Pop-Location
 L "END"
