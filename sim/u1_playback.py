@@ -57,7 +57,7 @@ def _look(eye, tgt):
 def play(st, app, items, SHOW, leds, led_mats, res):
     """Render the shots listed in the U1_PLAY json: {"rec": npz, "out": dir, "shots": [{"name", "rows": [..], "blend": n (average n
     rows into one frame, for time lapses), "cam": [[eye xyz, target xyz, focal], ..] (one, or two for a slow move) or "path": the same for every
-    row, "marks": [item ids], "sub"}]}.
+    row, "marks": [item ids], "keep": [[item id, row], ..] (from that row on the item stays where it is then), "sub"}]}.
     Writes <out>/<name>.mp4 (30 fps) and <name>.json (row of every frame, pixel corners of the marked items)."""
     import shutil
     import subprocess
@@ -116,8 +116,10 @@ def play(st, app, items, SHOW, leds, led_mats, res):
             seek_rows[a["f"]:b["f"]] = True
     last_led = [None]
 
+    kept = {}  # item index -> last row it moves in
+
     def pose(f):
-        for o, b in zip(b_op, BX[f]):
+        for o, b in zip(b_op, (BX[min(f, kept.get(j, f))][j] for j in range(BX.shape[1]))):
             put(o, _mat(b[:3] if b[0] < 4 else [0, 0, -50], b[3:]))
         a = AR[f]
         put(e_op, _mat(a[:3], a[3:7]))
@@ -141,6 +143,8 @@ def play(st, app, items, SHOW, leds, led_mats, res):
         acc = np.zeros((res[1], res[0], 3), "u2")
         path, cams = sh.get("path"), sh.get("cam")
         out = os.path.join(spec["out"], sh["name"])
+        kept.clear()
+        kept.update({[b["id"] for b in items].index(i): r for i, r in sh.get("keep", [])})
         px = {i: [] for i in sh.get("marks", [])}
         ff = subprocess.Popen([shutil.which("ffmpeg"), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{res[0]}x{res[1]}",
                                "-r", "30", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p", out + ".tmp.mp4"], stdin=subprocess.PIPE)

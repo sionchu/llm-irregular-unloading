@@ -56,8 +56,8 @@ function build({ film, pose, arm, cam, clouds }) {
     g.setAttribute("position", new THREE.BufferAttribute(p, 3));
     g.setAttribute("a", new THREE.BufferAttribute(a, 2));
     const mat = new THREE.ShaderMaterial({
-      uniforms: { F: { value: 1200 }, step: { value: strides[k] }, items: { value: itemCol }, show: { value: 1 }, bare: { value: 0.5 }, sweep: { value: 9 }, head: { value: new THREE.Vector3(-0.8, -3.1, 2.05) } },
-      vertexShader: `attribute vec2 a; uniform float F, step, bare, sweep, show; uniform sampler2D items; uniform vec3 head; varying vec3 c; varying float keep;
+      uniforms: { fat: { value: 1 }, walls: { value: 1 }, F: { value: 1200 }, step: { value: strides[k] }, items: { value: itemCol }, show: { value: 1 }, bare: { value: 0.5 }, sweep: { value: 9 }, head: { value: new THREE.Vector3(-0.8, -3.1, 2.05) } },
+      vertexShader: `attribute vec2 a; uniform float F, step, bare, sweep, show, fat, walls; uniform sampler2D items; uniform vec3 head; varying vec3 c; varying float keep;
         void main() {
           vec4 v = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * v;
@@ -68,11 +68,11 @@ function build({ film, pose, arm, cam, clouds }) {
           c = a.y > 0.5 ? mix(lum, t.rgb * (0.35 + 0.75 * a.x), t.a) : lum * bare;
           float near = clamp(1.0 - (sweep - x) * 7.0, 0.0, 1.0);
           c = mix(c, vec3(1.0, 0.86, 0.68), near * near);
-          keep = x < sweep ? show : 0.0;
-          gl_PointSize = keep > 0.0 ? clamp(d / 1200.0 * step * F / -v.z * 1.12, 1.3, 9.0) : 0.0;
-          if (keep <= 0.0) gl_Position = vec4(9.0);
+          keep = x < sweep && t.a < 1.5 ? show * (a.y > 0.5 ? 1.0 : walls) : 0.0;
+          gl_PointSize = max(1.3, d / 1200.0 * step * F / -v.z * 1.08 * fat) * keep;
+          if (keep < 0.05) gl_Position = vec4(9.0);
         }`,
-      fragmentShader: `varying vec3 c; varying float keep; void main() { vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25) discard; gl_FragColor = vec4(c * keep, 1.0); }`,
+      fragmentShader: `varying vec3 c; varying float keep; void main() { vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25) discard; gl_FragColor = vec4(c, 1.0); }`,
     });
     const o = new THREE.Points(g, mat);
     o.frustumCulled = false;
@@ -147,7 +147,7 @@ function build({ film, pose, arm, cam, clouds }) {
   pad.position.z = padE.position.z = -0.06;
   padG.add(pad, padE);
   armG.add(...bones, ...balls, padG);
-  armG.traverse((o) => ((o.castShadow = o.receiveShadow = true), (o.frustumCulled = false)));
+  armG.traverse((o) => ((o.receiveShadow = true), (o.frustumCulled = false)));  // its shadow would hide the wall
   scene.add(armG);
   const up = new THREE.Vector3(0, 1, 0), pa = new THREE.Vector3(), pb = new THREE.Vector3();
   function setArm(f) {
@@ -195,6 +195,7 @@ function build({ film, pose, arm, cam, clouds }) {
     }
     return { ...film.states[lo].s, f0: film.states[lo].f, f1: film.states[lo + 1]?.f ?? n };
   };
+  let line = W;  // where the sensor's light line stands, px
   const v = new THREE.Vector3();
   const px = (p) => (v.set(...p).project(eye), [(v.x + 1) * W / 2, (1 - v.y) * H / 2, v.z]);
 
@@ -230,6 +231,7 @@ function build({ film, pose, arm, cam, clouds }) {
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     tags.clearRect(0, 0, W, H);
+    line = W;
     for (const d of dots) d.visible = false;
     for (const g of Object.values(looks)) g.visible = false;
     real.visible = armG.visible = shell.visible = floor.visible = false;
@@ -245,7 +247,7 @@ function build({ film, pose, arm, cam, clouds }) {
     }
     if (isReal && f >= B.sweep && f < B.points) {  // the sensor's line runs over the wall; behind it only dots are left
       const u = (f - B.sweep) / (B.points - B.sweep), e = -0.72 + 1.44 * smooth(u), X = ((e + 1) / 2) * W;
-      cloud(0, { bare: 0.55, sweep: e });
+      cloud(0, { bare: 0.55, sweep: e, fat: 1.7 });
       R.setClearColor(C.ground, 1);
       real.visible = floor.visible = shell.visible = armG.visible = false;
       canvas.style.clipPath = `inset(0 ${W - X}px 0 0)`;
@@ -253,17 +255,21 @@ function build({ film, pose, arm, cam, clouds }) {
       tags.fillRect(X - 2.5, 0, 5, H);
     }
     if (!isReal) mind(f, s, sec);
+    if (s.under) canvas.style.clipPath = `inset(0 ${W - clamp(line, 0, W)}px 0 0)`;
+    tally(f, s);
     if (isReal && s.look > 5 && s.look < 48) marks(f, s);
     R.render(scene, eye);
   }
 
-  function cloud(k, { bare = 0.5, sweep = 9, show = 1 } = {}) {
+  function cloud(k, { bare = 0.5, sweep = 9, show = 1, fat = 1, walls = 1 } = {}) {
     const d = dots[k], F = (cam[0], eye.projectionMatrix.elements[5] * H / 2);
     d.visible = show > 0;
     Object.assign(d.material.uniforms.F, { value: F });
     d.material.uniforms.bare.value = bare;
     d.material.uniforms.sweep.value = sweep;
     d.material.uniforms.show.value = show;
+    d.material.uniforms.fat.value = fat;
+    d.material.uniforms.walls.value = walls;
   }
   const colour = (id, r, g, b, a) => {
     itemCol.image.data.set([r, g, b, a], id * 4);
@@ -273,7 +279,7 @@ function build({ film, pose, arm, cam, clouds }) {
   function mind(f, s, sec) {
     itemCol.image.data.fill(0);
     itemCol.needsUpdate = true;
-    if (s.show === "points") return cloud(0, { bare: 0.55 });
+    if (s.show === "points") return cloud(0, { bare: 0.55, fat: 1.7 - 0.7 * smooth((sec("points") - 0.2) / 1.2) });
     if (s.show === "tag" || s.show === "rise") {
       const t = sec("tag"), rise = sec("rise");
       const list = look(0).userData.items;
@@ -284,17 +290,19 @@ function build({ film, pose, arm, cam, clouds }) {
         colour(o.id, 1.0 * hot + 0.93 * tone * (1 - hot), 0.5 * hot + 0.88 * tone * (1 - hot), 0.12 * hot + 0.8 * tone * (1 - hot), 1);
       }
       const up = clamp((rise - 0.5) / 2.0);
-      cloud(0, { bare: 0.55 - 0.35 * clamp(rise / 0.6), show: 1 - smooth((rise - 2.2) / 0.5) });
+      cloud(0, { bare: 0.55, walls: 1 - smooth(rise / 0.45), show: 1 - smooth((rise - 2.2) / 0.5) });
       if (rise > 0.3) {
         look(0).visible = true;
         for (const o of list) {
           const late = clamp((o.c[2] - 0.1) / 2.4) * 0.35, u = smooth((up - late) / 0.65);
           o.clip.constant = u >= 1 ? 99 : o.front + u * o.deep + (u <= 0 ? -9 : 0);
           o.holder.visible = u > 0;
+          if (u > 0.12) colour(o.id, 0, 0, 0, 2);  // the solid takes the place of its dots
           paint(o, C.pick, 0.85 * (1 - smooth((up - late - 0.45) / 0.4)));
           plain(o);
         }
         shell.visible = floor.visible = true;
+        depthMark(list.find((o) => o.id === 41), rise - 2.1);
       }
       for (const o of list) {
         const a = t - tagAt(o.id), gone = smooth((rise - 0.1) / 0.3);
@@ -308,6 +316,17 @@ function build({ film, pose, arm, cam, clouds }) {
     if (s.show === "again") {  // sweep, dots, boxes, the next one out
       const t0 = B[`look${s.look}`], d = (s.look < 5 ? 0.85 : 1.0) * fps, u = (f - t0) / d, e = -1.05 + 2.1 * smooth(u / 0.3);
       const pick = film.picks[s.look];
+      if (s.look > 1 && e < 1) {  // ahead of the line the wall still is as it was seen last
+        const old = look(s.look - 1);
+        old.visible = true;
+        for (const o of old.userData.items) {
+          plain(o);
+          paint(o, C.pick, 0);
+          o.clip.constant = 99;
+          o.holder.position.set(...o.c);
+          o.holder.visible = o.id !== film.picks[s.look - 1] && (px(o.c)[0] / W) * 2 - 1 >= e;
+        }
+      }
       for (const o of list) {
         const [X] = px(o.c), nx = (X / W) * 2 - 1;
         plain(o);
@@ -321,9 +340,9 @@ function build({ film, pose, arm, cam, clouds }) {
       }
       cloud(s.look, { bare: 0.4, show: 1 - smooth((u - 0.3) / 0.2) , sweep: e });
       if (e < 1) {
-        const X = ((e + 1) / 2) * W;
+        line = ((e + 1) / 2) * W;
         tags.fillStyle = "#ffe2bd";
-        tags.fillRect(X - 2.5, 0, 5, H);
+        tags.fillRect(line - 2.5, 0, 5, H);
       }
       return;
     }
@@ -342,10 +361,30 @@ function build({ film, pose, arm, cam, clouds }) {
     if (s.arm) setArm(f);
     const p = list.find((o) => o.id === s.pick), a = (f - f0) / fps;
     if (p && !s.arm) chip(p.id, faceOf(p), 1.5 * (0.6 + 0.4 * outExpo(a / 0.25)));
-    if (s.pick === 41 && sec("rise") < 4.9) depthMark(p, sec("rise"));
   }
 
-  function depthMark() {}
+  // the guess: an unseen depth is taken as 0.45 m, drawn along the top edge of one box
+  function depthMark(o, t) {
+    if (t <= 0) return;
+    const Q = new THREE.Quaternion(o.q[1], o.q[2], o.q[3], o.q[0]), ax = [0, 1, 2].map((i) => new THREE.Vector3(+(i === 0), +(i === 1), +(i === 2)).applyQuaternion(Q));
+    const deep = ax.reduce((b, a, i) => (Math.abs(a.y) > Math.abs(ax[b].y) ? i : b), 0), top = ax.reduce((b, a, i) => (Math.abs(a.z) > Math.abs(ax[b].z) ? i : b), 0), side = 3 - deep - top;
+    const at = (i, s) => ax[i].clone().multiplyScalar(Math.sign([ax[i].x, ax[i].y, ax[i].z][i === side ? 0 : i === deep ? 1 : 2]) * s * o.size[i] / 2);
+    const mid = new THREE.Vector3(...o.c).add(at(side, 1)).add(at(top, 1)), u = outExpo(t / 0.5);
+    const a = mid.clone().add(at(deep, -1)), b = a.clone().lerp(mid.clone().add(at(deep, 1)), u), A = px(a.toArray()), E = px(b.toArray());
+    tags.strokeStyle = "#ff8a1f";
+    tags.lineWidth = 9;
+    tags.lineCap = "round";
+    tags.beginPath();
+    tags.moveTo(A[0], A[1]);
+    tags.lineTo(E[0], E[1]);
+    tags.stroke();
+  }
+  function tally(f, s) {
+    if (f < B.fast || f >= B.end) return;
+    const done = (s.run && f - s.f0 > 0.6 * (s.f1 - s.f0)) || (!s.run && !s.scan && !s.hand);
+    const v_ = film.score[done ? s.look : s.look - 1];
+    ["n_out", "n_fell", "n_hand"].forEach((id, k) => (document.getElementById(id).textContent = v_[k]));
+  }
   function plain(o) {
     o.mat.opacity = 1;
     o.mat.colorWrite = true;

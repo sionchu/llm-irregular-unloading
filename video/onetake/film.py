@@ -3,6 +3,7 @@
 One camera path runs through the whole film; the renderer of the real wall and three.js get the same path, so both pictures match."""
 import json
 import os
+import re
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -13,6 +14,9 @@ DATA, OUT = os.path.join(HERE, "data"), os.path.join(HERE, "assets")
 FPS, W, H, APERTURE = 30, 1920, 1080, 20.955
 run = json.load(open(f"{DATA}/run.json", encoding="utf8"))
 SENSOR = [-0.8, -3.1, 2.05, 0.02, 0.0, 1.27, 12.55]  # u1_rgbd.EYE, TGT; the photo is 958 px high in this frame
+
+
+PHOTO = -0.9599  # joint 1 while the image is taken
 
 
 class Tape:
@@ -28,6 +32,9 @@ class Tape:
             f = min(e["f"] // 2, len(self.box) - 1)
             if e["ev"] in ("look", "turn"):
                 t, look = e["t"], f
+                if e["ev"] == "look":  # the image is taken once the arm has swung aside
+                    aside = np.flatnonzero(np.abs(self.arm[f:f + 300, 7] - PHOTO) < 0.01)
+                    look = f + int(aside[0]) if len(aside) else f
             elif e["ev"] == "approach":
                 cur = dict(t=t, look=look, item=e["item"], run=e["run"], f0=f)
             elif e["ev"] in ("grip", "held", "miss", "release"):
@@ -60,6 +67,7 @@ C = cell.picks()
 turn = {}
 for p in C:
     turn[p["t"]] = p
+turn[0]["fell_id"] = run["log"][0]["id"]
 mind = {t: Tape(f"mind_{t:03d}") for t in (0, 5) if os.path.exists(f"{DATA}/mind_{t:03d}.npz")}
 
 
@@ -76,7 +84,8 @@ def beat(name):
 
 
 def add(secs, a, b=None, ease=None, **kw):
-    """secs of film; the pose index runs from a to b"""
+    """secs of film; the pose index runs from a to b. keep = (item, i): this item stays where it was at pose i from then on
+    (the simulation takes a picked item off the pad one moment after the pull)"""
     n = int(round(secs * FPS))
     for k in range(n):
         u = k / max(1, n - 1)
@@ -95,7 +104,9 @@ def build():
     p41, p56, p11 = preview(0, 41), preview(5, 56), preview(5, 11)
     # the real wall, and the camera flies to the place where the sensor stands
     beat("in")
-    add(5.6, t0["look"] - 100, t0["look"], w="real", look=0)
+    add(1.3, t0["look"] - 56, w="real", look=0)
+    add(2.5, t0["look"] - 56, t0["look"] + 4, w="real", look=0)
+    add(1.7, t0["look"] + 4, w="real", look=0)
     beat("sweep")
     add(0.9, t0["look"], w="real", look=0)
     beat("points")
@@ -116,24 +127,28 @@ def build():
     add(0.6, p41["rel"], p41["grip"], ease=smooth, w="mind", look=0, tape="mind_000", show="box", pick=41, arm=1)
     # and for real
     beat("real41")
-    n = (t0["rel"] - t0["grip"]) / FPS
-    add(n / 0.8 + 0.0, t0["grip"], t0["rel"], w="real", look=0, pick=41)
+    pull = dict(w="real", look=0, pick=41, keep=(t0["fell_id"], t0["rel"] - 1))
+    add(2.7, t0["grip"], t0["rel"] + 22, **pull)
     beat("fell41")
-    add(1.4, t0["rel"] - 1, w="real", look=0, pick=41)
+    add(1.6, t0["rel"] + 22, t0["rel"] + 62, **pull)
     # look again, five times
     beat("again")
     for t in range(1, 6):
         beat(f"look{t}")
-        add(0.85 if t < 5 else 1.0, 0, w="mind", look=t, tape=None, show="again")
+        n = 0.3 if t == 1 else 0  # the line runs over the real wall first
+        add(n, t0["rel"] + 62, w="mind", look=t, tape=None, show="again", under=pull["keep"])
+        add((0.85 if t < 5 else 1.0) - n, 0, w="mind", look=t, tape=None, show="again")
     # 56: six fall. 11: none.
     beat("try56")
     m = dict(w="mind", look=5, tape="mind_005", show="box")
     add(0.9, p56["f0"], pick=56, **m)
     add(0.6, p56["grip"] - 18, p56["grip"], pick=56, arm=1, **m)
     beat("try56pull")
-    add(2.4, p56["grip"], p56["rel"], pick=56, arm=1, **m)
+    k56 = (56, p56["rel"] - 1)
+    add(2.5, p56["grip"], p56["rel"] + 26, pick=56, arm=1, keep=k56, **m)
+    add(0.7, p56["rel"] + 26, pick=56, arm=1, keep=k56, **m)
     beat("back56")
-    add(0.6, p56["rel"], p56["grip"], ease=smooth, pick=56, arm=1, **m)
+    add(0.6, p56["rel"] + 26, p56["grip"], ease=smooth, pick=56, arm=1, keep=k56, **m)
     beat("try11")
     add(0.8, p11["f0"], pick=11, **m)
     add(0.5, p11["grip"] - 15, p11["grip"], pick=11, arm=1, **m)
@@ -163,17 +178,18 @@ def build():
 
 
 # camera keys: (beat, seconds after it, [eye, target, focal]); a key without a move in between holds
-PULL = [-1.75, -3.55, 2.45, 0.22, 0.0, 1.25, 13.5]
-KEYS = [("in", 0, [-3.0, -7.4, 3.5, 0.1, -1.4, 1.35, 13.0]), ("in", 2.2, [-2.2, -5.4, 2.9, 0.05, -0.6, 1.3, 12.8]),
+PULL = [-1.75, -3.55, 2.45, -0.28, 0.0, 1.2, 13.8]
+KEYS = [("in", 0, [-3.0, -7.4, 3.5, -0.2, -1.4, 1.35, 13.0]), ("in", 2.0, [-2.3, -5.6, 2.9, -0.1, -0.6, 1.3, 12.8]),
         ("sweep", -0.3, SENSOR), ("points", 0.2, SENSOR),
-        ("points", 3.2, [1.75, -2.35, 1.95, -0.1, 0.1, 1.15, 12.5]), ("tag", 0.0, [1.35, -2.75, 1.75, -0.05, 0.1, 1.2, 12.5]),
-        ("tag", 3.6, [-0.15, -3.0, 1.55, 0.0, 0.1, 1.25, 12.5]), ("rise", 0.4, [0.4, -3.1, 1.9, 0.0, 0.1, 1.2, 12.5]),
-        ("rise", 3.2, [2.35, -2.2, 2.75, -0.05, 0.25, 1.1, 12.5]),
-        ("try41", 1.3, PULL), ("fell41", 1.4, PULL),
-        ("look5", 0.9, [-0.5, -3.7, 2.0, 0.0, 0.0, 1.0, 13.0]), ("back56", 0.0, [-0.2, -3.8, 2.0, -0.02, 0.0, 0.95, 13.0]),
-        ("try11pull", 0, [1.55, -3.7, 2.35, -0.2, -0.1, 1.0, 13.5]), ("fast", 0, [1.65, -3.8, 2.4, -0.15, -0.1, 1.0, 13.5]),
-        ("hand", 0.3, [0.9, -3.1, 1.9, 0.1, -0.1, 0.55, 14.5]), ("hand", 2.6, [0.85, -3.0, 1.85, 0.1, -0.1, 0.5, 14.5]),
-        ("end", 0.6, [0.6, -3.4, 1.9, 0.0, 0.0, 0.8, 14.0]), ("end", 7.0, [-2.6, -7.0, 3.3, 0.35, -1.3, 1.35, 13.0]), ("end", 12.6, [-2.7, -7.15, 3.35, 0.35, -1.3, 1.35, 13.0])]
+        ("points", 2.9, [1.75, -2.5, 1.95, -0.55, 0.1, 1.15, 13.0]), ("tag", 0.0, [1.45, -2.75, 1.8, -0.55, 0.1, 1.15, 13.0]),
+        ("tag", 3.4, [-0.1, -3.0, 1.6, -0.5, 0.1, 1.2, 13.0]), ("rise", 0.4, [0.3, -3.05, 1.9, -0.5, 0.1, 1.15, 13.0]),
+        ("rise", 2.6, [2.75, -1.75, 2.6, -0.4, 0.2, 1.1, 14.0]), ("rise", 3.8, [2.75, -1.8, 2.6, -0.4, 0.2, 1.1, 14.0]),
+        ("try41", 1.5, PULL), ("look1", 0.4, PULL),
+        ("try56", 0.3, [-1.5, -3.2, 2.35, -0.45, 0.1, 1.1, 14.5]), ("back56", 0.3, [-1.5, -3.2, 2.35, -0.5, 0.1, 1.1, 14.5]),
+        ("try11pull", 0, [-1.7, -3.35, 2.5, -0.6, 0.0, 1.2, 14.5]), ("fast", 0, [-1.7, -3.35, 2.5, -0.55, 0.0, 1.1, 14.5]),
+        ("turn12", 0, [-1.5, -3.3, 2.4, -0.4, 0.0, 0.85, 14.5]),
+        ("hand", 0.4, [-1.0, -2.75, 1.75, -0.05, -0.1, 0.5, 15.5]), ("hand", 2.6, [-0.95, -2.7, 1.7, -0.05, -0.1, 0.5, 15.5]),
+        ("end", 0.6, [-1.15, -3.1, 1.9, -0.1, 0.0, 0.7, 14.5]), ("end", 6.5, [-2.7, -6.6, 3.2, 0.05, -1.3, 1.3, 13.0]), ("end", 12.6, [-2.8, -6.8, 3.25, 0.05, -1.3, 1.3, 13.0])]
 
 
 def camera(n):
@@ -189,9 +205,9 @@ TEXT = [("in", 0.3, "in", 2.75, "Last time, I was told|where every box was.", ""
         ("tag", 0.2, "tag", 1.75, "*That's* one. *That's* one.", ""), ("tag", 1.9, "rise", 0.1, "Forty-three.", "big"),
         ("rise", 0.3, "rise", 2.0, "I can't see|how deep they go.", ""), ("rise", 2.1, "try41", -0.05, "Say 45 centimetres.", ""),
         ("try41", 0.1, "try41ok", -0.2, "What if I pull *41*?", ""), ("try41ok", -0.1, "real41", -0.02, "Nothing falls.", "cut"),
-        ("real41", 0.1, "real41", 1.2, "So I pull it.", ""), ("fell41", -1.0, "again", 0.0, "_Eleven fall._", "big cut"),
+        ("real41", 0.1, "real41", 1.7, "So I pull it.", ""), ("fell41", -0.35, "again", 0.0, "_Eleven fall._", "big cut"),
         ("again", 0.1, "try56", -0.1, "Look again.", ""),
-        ("try56", 0.1, "try56pull", 0.7, "*56*?", "big"), ("try56pull", 0.8, "back56", 0.0, "_Six fall._ No.", "big"),
+        ("try56", 0.1, "try56pull", 1.4, "*56*?", "big"), ("try56pull", 1.5, "back56", 0.1, "_Six fall._ No.", "big"),
         ("try11", 0.0, "try11pull", 0.7, "*11*?", "big"), ("try11pull", 0.8, "real11", -0.02, "None. Go.", "big cut"),
         ("fast", 0.0, "turn8", 0.0, "Look. Try. Pull.", ""), ("turn8", 0.1, "hand", 0.0, "Again.", ""),
         ("hand", 0.1, "hand", 2.85, "I can't get a grip on *this one*.|A person takes it.", ""),
@@ -211,13 +227,9 @@ def words(s):
     return "<br />".join(" ".join(f'<span class="w{c}">{x}</span>' for x, c in w) for w in out)
 
 
-def red(s):  # _several words_ -> _several_ _words_
-    a, on = [], False
-    for x in s.replace("|", " | ").split(" "):
-        o = x.startswith("_") or on
-        on = o and not x.rstrip(".").endswith("_") and not x.endswith("_")
-        a.append("_" + x.strip("_").replace("_", "") if o else x)
-    return " ".join(a).replace(" | ", "|")
+def red(s):
+    """marks that span several words -> one mark per word"""
+    return re.sub(r"([*_])(.+?)\1", lambda m: " ".join(m[1] + w for w in m[2].split(" ")), s)
 
 
 def page(shots, stand):
@@ -251,12 +263,14 @@ def main():
     pose, arm = np.zeros((n, M, 7), "i2"), np.zeros((n, 8 * 3 + 7), "f4")
     for k, f in enumerate(F):
         if f["w"] == "real":
-            t_ = cell
-            pose[k, :len(run["truth"])] = cell.box[f["i"]]
+            t_, order = cell, [b["id"] for b in run["truth"]]
         else:
-            t_ = mind[f["look"]] if f.get("tape") else None
-            if t_:
-                pose[k, :t_.box.shape[1]] = t_.box[f["i"]]
+            t_, order = (mind[f["look"]], [o["id"] for o in looks[f["look"]]]) if f.get("tape") else (None, None)
+        if t_:
+            pose[k, :t_.box.shape[1]] = t_.box[f["i"]]
+            if f.get("keep") and f["i"] > f["keep"][1]:
+                j = order.index(f["keep"][0])
+                pose[k, j] = t_.box[f["keep"][1], j]
         if t_:
             a = t_.arm[f["i"]]
             arm[k] = np.r_[joints(a).ravel(), a[:7]]
@@ -279,7 +293,7 @@ def main():
             o["q"] = [round(float(v), 4) for v in q[[3, 0, 1, 2]]]
     S = []  # runs of equal state
     for k, f in enumerate(F):
-        s = {x: f.get(x) for x in ("w", "look", "show", "pick", "arm", "hand", "scan", "run") if f.get(x) is not None}
+        s = {x: f.get(x) for x in ("w", "look", "show", "pick", "arm", "hand", "scan", "run", "under") if f.get(x) is not None}
         if not S or S[-1]["s"] != s:
             S.append(dict(f=k, s=s))
     score = []  # after every turn: out, fallen so far, for a person
@@ -294,27 +308,30 @@ def main():
                    fell={"56": preview(5, 56)["fell"], "41r": turn[0]["fell"]}, total=run["total"]), open(f"{OUT}/film.json", "w"), separators=(",", ":"))
     # clips of the real wall: one per unbroken stretch
     shots, k = [], 0
+    shown = lambda f: f["w"] == "real" or "under" in f
     while k < n:
-        if F[k]["w"] != "real":
+        if not shown(F[k]):
             k += 1
             continue
         a = k
-        while k < n and F[k]["w"] == "real":
+        while k < n and shown(F[k]) and (k == a or k not in (B["fast"], B["hand"])):
             k += 1
+        blend = 4 if a == B["fast"] else 1  # the time lapse needs motion blur
         rows, path = [], []
         for j in range(a, k):
             i0, i1 = F[j]["i"], F[j + 1]["i"] if j + 1 < k and F[j + 1]["look"] == F[j]["look"] else F[j]["i"]
-            for u in range(BLEND):
-                rows.append(int(cell_rows[int(round(i0 + (i1 - i0) * u / BLEND))]))
+            for u in range(blend):
+                rows.append(int(cell_rows[int(round(i0 + (i1 - i0) * u / blend))]))
                 path.append([[round(float(v), 4) for v in cam[j][:3]], [round(float(v), 4) for v in cam[j][3:6]], round(float(cam[j][6]), 3)])
-        shots.append(dict(name=f"real_{len(shots)}", start=a, frames=k - a, rows=rows, blend=BLEND, path=path, sub=SUB))
+        keep = sorted({(f_["keep"][0], int(cell_rows[f_["keep"][1]])) for f_ in F[a:k] if f_["w"] == "real" and f_.get("keep")})
+        shots.append(dict(name=f"real_{len(shots)}", start=a, frames=k - a, rows=rows, blend=blend, path=path, keep=keep, sub=SUB))
     json.dump(dict(rec="", out="", shots=shots), open(f"{HERE}/shots.json", "w"), separators=(",", ":"))
     page(shots, not all(os.path.exists(f"{OUT}/{s['name']}.mp4") for s in shots))
     print("frames", n, f"{n / FPS:.1f} s", {k: round(v / FPS, 2) for k, v in B.items() if not k.startswith("turn")})
     print("real", [(s["name"], round(s["start"] / FPS, 2), round(s["frames"] / FPS, 2)) for s in shots], "score", score[-1])
 
 
-BLEND, SUB = 2, 4
+SUB = 4
 cell_rows = np.load(f"{DATA}/cell.npz")["rows"]
 if __name__ == "__main__":
     main()
