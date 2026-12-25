@@ -176,6 +176,7 @@ function build({ film, pose, arm, cam, clouds }) {
     const o = (f * slots + it.j) * 7, k = (f0 * slots + it.j) * 7;
     return Math.hypot(pose[o] - pose[k], pose[o + 1] - pose[k + 1], pose[o + 2] - pose[k + 2]) / 1000;
   };
+  const home = (o) => (o.holder.position.set(...o.c), o.holder.quaternion.set(o.q[1], o.q[2], o.q[3], o.q[0]));  // where the picture had it: a frame must not depend on the one drawn before
   const paint = (it, color, mix) => it.mat.color.copy(it.base).lerp(tmp.set(color), mix);
   const tmp = new THREE.Color();
   const hasClip = new Set((document.body.dataset.clips || "").split(" ").filter(Boolean));
@@ -294,6 +295,7 @@ function build({ film, pose, arm, cam, clouds }) {
       if (rise > 0.3) {
         look(0).visible = true;
         for (const o of list) {
+          home(o);
           const late = clamp((o.c[2] - 0.1) / 2.4) * 0.35, u = smooth((up - late) / 0.65);
           o.clip.constant = u >= 1 ? 99 : o.front + u * o.deep + (u <= 0 ? -9 : 0);
           o.holder.visible = u > 0;
@@ -323,7 +325,7 @@ function build({ film, pose, arm, cam, clouds }) {
           plain(o);
           paint(o, C.pick, 0);
           o.clip.constant = 99;
-          o.holder.position.set(...o.c);
+          home(o);
           o.holder.visible = o.id !== film.picks[s.look - 1] && (px(o.c)[0] / W) * 2 - 1 >= e;
         }
       }
@@ -331,7 +333,7 @@ function build({ film, pose, arm, cam, clouds }) {
         const [X] = px(o.c), nx = (X / W) * 2 - 1;
         plain(o);
         o.clip.constant = 99;
-        o.holder.position.set(...o.c);
+        home(o);
         o.holder.visible = nx < e;
         const out = s.look < 5 && o.id === pick ? smooth((u - 0.5) / 0.5) : 0;
         paint(o, C.pick, s.look < 5 && o.id === pick ? smooth((u - 0.32) / 0.12) : 0.9 * (1 - smooth((e - nx) / 0.5)));
@@ -403,7 +405,7 @@ function build({ film, pose, arm, cam, clouds }) {
     for (const o of g.userData.items) {
       const mine = o.id === s.pick, [X] = px(o.c), nx = (X / W) * 2 - 1;
       o.clip.constant = 99;
-      o.holder.position.set(...o.c);
+      home(o);
       o.holder.visible = nx < e;
       o.mat.color.set(C.pick);
       o.mat.colorWrite = mine;
