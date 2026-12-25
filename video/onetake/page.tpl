@@ -47,6 +47,7 @@
         tl.fromTo(w, { opacity: 0, filter: "blur(7px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.055, ease: "power2.out" }, a);
         if (!el.dataset.cut) tl.to(w, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, a + d - 0.18);
       }
+      for (const el of document.querySelectorAll(".shade")) if (+el.dataset.start > 0) tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.inOut" }, +el.dataset.start);
       window.__timelines["main"] = tl;
     </script>
     <script type="module" src="./film.js"></script>
