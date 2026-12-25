@@ -95,13 +95,13 @@ def build():
     p41, p56, p11 = preview(0, 41), preview(5, 56), preview(5, 11)
     # the real wall, and the camera flies to the place where the sensor stands
     beat("in")
-    add(4.4, t0["look"], w="real", look=0)
+    add(5.6, t0["look"] - 100, t0["look"], w="real", look=0)
     beat("sweep")
     add(0.9, t0["look"], w="real", look=0)
     beat("points")
-    add(5.2, p41["f0"], w="mind", look=0, tape="mind_000", show="points")
+    add(4.8, p41["f0"], w="mind", look=0, tape="mind_000", show="points")
     beat("tag")
-    add(4.8, p41["f0"], w="mind", look=0, tape="mind_000", show="tag")
+    add(4.4, p41["f0"], w="mind", look=0, tape="mind_000", show="tag")
     beat("rise")
     add(4.0, p41["f0"], w="mind", look=0, tape="mind_000", show="rise")
     # try it in the head
@@ -158,13 +158,13 @@ def build():
         a = max(p["f0"], p["grip"] - 12)
         add(0.65 * d if d > 0.5 else d, a, p["rel"] - 1, w="real", look=t, pick=pick, run=1)
     beat("end")
-    add(8.5, len(cell.box) - 1, w="real", look=48)
+    add(12.6, len(cell.box) - 1, w="real", look=48)
     beat("stop")
 
 
 # camera keys: (beat, seconds after it, [eye, target, focal]); a key without a move in between holds
 PULL = [-1.75, -3.55, 2.45, 0.22, 0.0, 1.25, 13.5]
-KEYS = [("in", 0, [-3.0, -7.4, 3.5, 0.1, -1.4, 1.35, 13.0]), ("in", 1.6, [-2.2, -5.4, 2.9, 0.05, -0.6, 1.3, 12.8]),
+KEYS = [("in", 0, [-3.0, -7.4, 3.5, 0.1, -1.4, 1.35, 13.0]), ("in", 2.2, [-2.2, -5.4, 2.9, 0.05, -0.6, 1.3, 12.8]),
         ("sweep", -0.3, SENSOR), ("points", 0.2, SENSOR),
         ("points", 3.2, [1.75, -2.35, 1.95, -0.1, 0.1, 1.15, 12.5]), ("tag", 0.0, [1.35, -2.75, 1.75, -0.05, 0.1, 1.2, 12.5]),
         ("tag", 3.6, [-0.15, -3.0, 1.55, 0.0, 0.1, 1.25, 12.5]), ("rise", 0.4, [0.4, -3.1, 1.9, 0.0, 0.1, 1.2, 12.5]),
@@ -173,7 +173,7 @@ KEYS = [("in", 0, [-3.0, -7.4, 3.5, 0.1, -1.4, 1.35, 13.0]), ("in", 1.6, [-2.2, 
         ("look5", 0.9, [-0.5, -3.7, 2.0, 0.0, 0.0, 1.0, 13.0]), ("back56", 0.0, [-0.2, -3.8, 2.0, -0.02, 0.0, 0.95, 13.0]),
         ("try11pull", 0, [1.55, -3.7, 2.35, -0.2, -0.1, 1.0, 13.5]), ("fast", 0, [1.65, -3.8, 2.4, -0.15, -0.1, 1.0, 13.5]),
         ("hand", 0.3, [0.9, -3.1, 1.9, 0.1, -0.1, 0.55, 14.5]), ("hand", 2.6, [0.85, -3.0, 1.85, 0.1, -0.1, 0.5, 14.5]),
-        ("end", 0.6, [0.6, -3.4, 1.9, 0.0, 0.0, 0.8, 14.0]), ("end", 5.5, [-2.6, -7.0, 3.3, 0.35, -1.3, 1.35, 13.0]), ("end", 8.5, [-2.7, -7.15, 3.35, 0.35, -1.3, 1.35, 13.0])]
+        ("end", 0.6, [0.6, -3.4, 1.9, 0.0, 0.0, 0.8, 14.0]), ("end", 7.0, [-2.6, -7.0, 3.3, 0.35, -1.3, 1.35, 13.0]), ("end", 12.6, [-2.7, -7.15, 3.35, 0.35, -1.3, 1.35, 13.0])]
 
 
 def camera(n):
@@ -183,9 +183,10 @@ def camera(n):
 
 
 # what the robot thinks: (from beat, seconds, to beat, seconds, words, style). *orange* _red_, | = a new line
-TEXT = [("in", 0.5, "sweep", 0.1, "Nobody told me|where the boxes are.", ""),
-        ("points", 0.2, "points", 2.7, "I get one picture.", ""), ("points", 2.8, "tag", 0.0, "And how far away|each dot is.", ""),
-        ("tag", 0.2, "tag", 2.0, "*That's* one. *That's* one.", ""), ("tag", 2.1, "rise", 0.1, "Forty-three.", "big"),
+TEXT = [("in", 0.3, "in", 2.75, "Last time, I was told|where every box was.", ""),
+        ("in", 2.85, "sweep", 0.1, "Now: one camera, a whole arm,|and *Claude Opus 5.6*.", ""),
+        ("points", 0.2, "points", 2.3, "One picture.", ""), ("points", 2.4, "tag", 0.0, "And how far away|each dot is.", ""),
+        ("tag", 0.2, "tag", 1.75, "*That's* one. *That's* one.", ""), ("tag", 1.9, "rise", 0.1, "Forty-three.", "big"),
         ("rise", 0.3, "rise", 2.0, "I can't see|how deep they go.", ""), ("rise", 2.1, "try41", -0.05, "Say 45 centimetres.", ""),
         ("try41", 0.1, "try41ok", -0.2, "What if I pull *41*?", ""), ("try41ok", -0.1, "real41", -0.02, "Nothing falls.", "cut"),
         ("real41", 0.1, "real41", 1.2, "So I pull it.", ""), ("fell41", -1.0, "again", 0.0, "_Eleven fall._", "big cut"),
@@ -194,8 +195,8 @@ TEXT = [("in", 0.5, "sweep", 0.1, "Nobody told me|where the boxes are.", ""),
         ("try11", 0.0, "try11pull", 0.7, "*11*?", "big"), ("try11pull", 0.8, "real11", -0.02, "None. Go.", "big cut"),
         ("fast", 0.0, "turn8", 0.0, "Look. Try. Pull.", ""), ("turn8", 0.1, "hand", 0.0, "Again.", ""),
         ("hand", 0.1, "hand", 2.85, "I can't get a grip on *this one*.|A person takes it.", ""),
-        ("end", 0.4, "end", 4.1, "Forty of forty-four boxes out.|Twenty fell on the way.", ""),
-        ("end", 4.3, "stop", 0.0, "Five walls: *167* of 212.|A fixed rule, as many tries: 140.", "cut")]
+        ("end", 0.3, "end", 3.3, "Same wall last time:|eighteen left to a person.", ""), ("end", 3.4, "end", 5.9, "Today, *two*.", "big"),
+        ("end", 6.0, "end", 8.9, "Five walls with the answers:|175 out, 8 fell.", ""), ("end", 9.0, "stop", 0.0, "With one camera:|*167* out, _66 fell._", "cut")]
 
 
 def words(s):
@@ -232,8 +233,8 @@ def page(shots, stand):
                      f'{" data-cut=1" if "cut" in st else ""}>{words(red(s))}</p>')
     a, b = at("fast", 0.0), at("end", 0.0)
     lines.append(f'      <div id="tally" class="clip tally" data-start="{a}" data-duration="{round(b - a, 3)}" data-track-index="3"><b id="n_out">0</b><span>out</span><b id="n_fell">0</b><span>fell</span><b id="n_hand">0</b><span>for a person</span></div>')
-    t = at("end", 4.6)
-    lines.append(f'      <p id="note" class="clip line small" style="bottom: 52px" data-start="{t}" data-duration="{round(at("stop", 0) - t, 3)}" data-track-index="3" data-cut=1>{words("Simulated. One run per wall.")}</p>')
+    t = at("end", 9.4)
+    lines.append(f'      <p id="note" class="clip line small" style="bottom: 52px" data-start="{t}" data-duration="{round(at("stop", 0) - t, 3)}" data-track-index="3" data-cut=1>{words("Of 212 boxes, one run per wall. Simulated, not yet on a real robot.")}</p>')
     h = open(f"{HERE}/index.tpl.html", encoding="utf8").read()
     for k, v in dict(STAND="1" if stand else "0", DUR=f"{len(F) / FPS:.4f}", CLIPS=clips, SHADES=shades, LINES="\n".join(lines)).items():
         h = h.replace(f"@{k}@", v)
