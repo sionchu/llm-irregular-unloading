@@ -21,7 +21,7 @@
       .line .w { display: inline-block; white-space: pre; }
       .line .pick { color: #ff8a1f; }
       .line .fall { color: #ff5a6c; }
-      .line.big { font-size: 132px; }
+      .line.big { font-size: 122px; }
       .line.ink { color: #1c1712; }  
       .line.ink.big { font-size: 118px; }
       .line.ink .fall { color: #cf1236; }
