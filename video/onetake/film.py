@@ -1,0 +1,319 @@
+"""The film as numbers: which recorded pose, which camera and which state belongs to every frame. python film.py
+  data\\ (export.py)  ->  assets\\film.json, assets\\*.bin (read by film.js)  +  shots.json (real-wall clips for sim\\u1_playback.py)
+One camera path runs through the whole film; the renderer of the real wall and three.js get the same path, so both pictures match."""
+import json
+import os
+
+import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.spatial.transform import Rotation
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA, OUT = os.path.join(HERE, "data"), os.path.join(HERE, "assets")
+FPS, W, H, APERTURE = 30, 1920, 1080, 20.955
+run = json.load(open(f"{DATA}/run.json", encoding="utf8"))
+SENSOR = [-0.8, -3.1, 2.05, 0.02, 0.0, 1.27, 12.55]  # u1_rgbd.EYE, TGT; the photo is 958 px high in this frame
+
+
+class Tape:
+    def __init__(self, name):
+        d = np.load(f"{DATA}/{name}.npz")
+        self.box, self.arm, self.name = d["boxes"], d["arm"], name
+        self.ev = run["ev"][name]
+
+    def picks(self):
+        """Every grasp: dict(item, look (turn), f0, grip, held, rel, f1, result, fell) in 30 Hz poses."""
+        out, cur, t, look = [], None, None, 0
+        for e in self.ev:
+            f = min(e["f"] // 2, len(self.box) - 1)
+            if e["ev"] in ("look", "turn"):
+                t, look = e["t"], f
+            elif e["ev"] == "approach":
+                cur = dict(t=t, look=look, item=e["item"], run=e["run"], f0=f)
+            elif e["ev"] in ("grip", "held", "miss", "release"):
+                cur[{"miss": "held", "release": "rel"}.get(e["ev"], e["ev"])] = f
+            elif e["ev"] == "done":
+                out.append(dict(cur, f1=f, result=e["result"], fell=e["fell"]))
+            elif e["ev"] == "handoff":
+                out.append(dict(t=t, look=look, item=e["item"], run="cell", f0=f, grip=f, held=f, rel=f, f1=f, result="handoff", fell=[]))
+        return out
+
+
+# KR210 joint origins (kr210.urdf), base turned 90 degrees on the platform
+J = [((-0.00262, 0.00097586, 0.33099), "z"), ((0.35277, -0.037476, 0.4192), "y"), ((-9.8483e-05, -0.1475, 1.2499), "y"),
+     ((0.95795, 0.184, -0.055059), "x"), ((0.542, 0, 0), "y"), ((0.1925, 0, 0), "x")]
+
+
+def joints(a):
+    """arm row (pad pose 7, joints 6, base y) -> base, six joints, tool0, as 8 points"""
+    R, p = Rotation.from_euler("z", 90, degrees=True), np.array([0, a[13], 0.62])
+    out = [p]
+    for (o, ax), q in zip(J, a[7:13]):
+        p = p + R.apply(o)
+        R = R * Rotation.from_euler(ax, q)
+        out.append(p)
+    return np.array(out + [p + R.apply([0.0375, 0, 0])])
+
+
+cell = Tape("cell")
+C = cell.picks()
+turn = {}
+for p in C:
+    turn[p["t"]] = p
+mind = {t: Tape(f"mind_{t:03d}") for t in (0, 5) if os.path.exists(f"{DATA}/mind_{t:03d}.npz")}
+
+
+def preview(t, item, n=0):
+    return [p for p in mind[t].picks() if p["item"] == item and p["result"] == "picked"][n]
+
+
+F = []  # one dict per frame: w (real / mind), look, tape, i (pose), + marks
+B = {}  # named beats: frame numbers
+
+
+def beat(name):
+    B[name] = len(F)
+
+
+def add(secs, a, b=None, ease=None, **kw):
+    """secs of film; the pose index runs from a to b"""
+    n = int(round(secs * FPS))
+    for k in range(n):
+        u = k / max(1, n - 1)
+        u = ease(u) if ease else u
+        F.append(dict(kw, i=int(round(a + ((b if b is not None else a) - a) * u))))
+
+
+smooth = lambda u: u * u * (3 - 2 * u)
+
+
+PICKS = [[c["item"] for c in t if c["tool"] != "preview_grasp"][-1] for t in run["turns"]]
+
+
+def build():
+    t0, t5 = turn[0], turn[5]
+    p41, p56, p11 = preview(0, 41), preview(5, 56), preview(5, 11)
+    # the real wall, and the camera flies to the place where the sensor stands
+    beat("in")
+    add(4.4, t0["look"], w="real", look=0)
+    beat("sweep")
+    add(0.9, t0["look"], w="real", look=0)
+    beat("points")
+    add(5.2, p41["f0"], w="mind", look=0, tape="mind_000", show="points")
+    beat("tag")
+    add(4.8, p41["f0"], w="mind", look=0, tape="mind_000", show="tag")
+    beat("rise")
+    add(4.0, p41["f0"], w="mind", look=0, tape="mind_000", show="rise")
+    # try it in the head
+    beat("try41")
+    add(1.0, p41["f0"], w="mind", look=0, tape="mind_000", show="box", pick=41)
+    add(1.5, p41["f0"], p41["grip"], w="mind", look=0, tape="mind_000", show="box", pick=41, arm=1)
+    beat("try41pull")
+    add(2.0, p41["grip"], p41["rel"], w="mind", look=0, tape="mind_000", show="box", pick=41, arm=1)
+    beat("try41ok")
+    add(1.1, p41["rel"], w="mind", look=0, tape="mind_000", show="box", pick=41, arm=1)
+    beat("back41")
+    add(0.6, p41["rel"], p41["grip"], ease=smooth, w="mind", look=0, tape="mind_000", show="box", pick=41, arm=1)
+    # and for real
+    beat("real41")
+    n = (t0["rel"] - t0["grip"]) / FPS
+    add(n / 0.8 + 0.0, t0["grip"], t0["rel"], w="real", look=0, pick=41)
+    beat("fell41")
+    add(1.4, t0["rel"] - 1, w="real", look=0, pick=41)
+    # look again, five times
+    beat("again")
+    for t in range(1, 6):
+        beat(f"look{t}")
+        add(0.85 if t < 5 else 1.0, 0, w="mind", look=t, tape=None, show="again")
+    # 56: six fall. 11: none.
+    beat("try56")
+    m = dict(w="mind", look=5, tape="mind_005", show="box")
+    add(0.9, p56["f0"], pick=56, **m)
+    add(0.6, p56["grip"] - 18, p56["grip"], pick=56, arm=1, **m)
+    beat("try56pull")
+    add(2.4, p56["grip"], p56["rel"], pick=56, arm=1, **m)
+    beat("back56")
+    add(0.6, p56["rel"], p56["grip"], ease=smooth, pick=56, arm=1, **m)
+    beat("try11")
+    add(0.8, p11["f0"], pick=11, **m)
+    add(0.5, p11["grip"] - 15, p11["grip"], pick=11, arm=1, **m)
+    beat("try11pull")
+    add(1.8, p11["grip"], p11["rel"], pick=11, arm=1, **m)
+    beat("real11")
+    add((t5["rel"] - t5["grip"]) / FPS / 1.3, t5["grip"], t5["rel"], w="real", look=5, pick=11)
+    beat("fast")
+    for k, t in enumerate(range(6, 48)):
+        p = turn[t]
+        beat(f"turn{t}")
+        pick = PICKS[t]
+        if p["result"] == "handoff":
+            if t == 43:
+                beat("hand")
+                add(2.6, p["f0"] - 2, w="real", look=t, pick=pick, hand=1)
+            add(0.3, p["f0"] + 2, min(p["f0"] + 12, len(cell.box) - 1), w="real", look=t)
+            continue
+        d = max(0.17, 1.5 * 0.80 ** k)
+        if d > 0.5:
+            add(0.35 * d, p["look"], w="real", look=t, pick=pick, scan=1)
+        a = max(p["f0"], p["grip"] - 12)
+        add(0.65 * d if d > 0.5 else d, a, p["rel"] - 1, w="real", look=t, pick=pick, run=1)
+    beat("end")
+    add(8.5, len(cell.box) - 1, w="real", look=48)
+    beat("stop")
+
+
+# camera keys: (beat, seconds after it, [eye, target, focal]); a key without a move in between holds
+PULL = [-1.75, -3.55, 2.45, 0.22, 0.0, 1.25, 13.5]
+KEYS = [("in", 0, [-3.0, -7.4, 3.5, 0.1, -1.4, 1.35, 13.0]), ("in", 1.6, [-2.2, -5.4, 2.9, 0.05, -0.6, 1.3, 12.8]),
+        ("sweep", -0.3, SENSOR), ("points", 0.2, SENSOR),
+        ("points", 3.2, [1.75, -2.35, 1.95, -0.1, 0.1, 1.15, 12.5]), ("tag", 0.0, [1.35, -2.75, 1.75, -0.05, 0.1, 1.2, 12.5]),
+        ("tag", 3.6, [-0.15, -3.0, 1.55, 0.0, 0.1, 1.25, 12.5]), ("rise", 0.4, [0.4, -3.1, 1.9, 0.0, 0.1, 1.2, 12.5]),
+        ("rise", 3.2, [2.35, -2.2, 2.75, -0.05, 0.25, 1.1, 12.5]),
+        ("try41", 1.3, PULL), ("fell41", 1.4, PULL),
+        ("look5", 0.9, [-0.5, -3.7, 2.0, 0.0, 0.0, 1.0, 13.0]), ("back56", 0.0, [-0.2, -3.8, 2.0, -0.02, 0.0, 0.95, 13.0]),
+        ("try11pull", 0, [1.55, -3.7, 2.35, -0.2, -0.1, 1.0, 13.5]), ("fast", 0, [1.65, -3.8, 2.4, -0.15, -0.1, 1.0, 13.5]),
+        ("hand", 0.3, [0.9, -3.1, 1.9, 0.1, -0.1, 0.55, 14.5]), ("hand", 2.6, [0.85, -3.0, 1.85, 0.1, -0.1, 0.5, 14.5]),
+        ("end", 0.6, [0.6, -3.4, 1.9, 0.0, 0.0, 0.8, 14.0]), ("end", 5.5, [-2.6, -7.0, 3.3, 0.35, -1.3, 1.35, 13.0]), ("end", 8.5, [-2.7, -7.15, 3.35, 0.35, -1.3, 1.35, 13.0])]
+
+
+def camera(n):
+    f = np.array([B[b] + s * FPS for b, s, _ in KEYS])
+    assert (np.diff(f) > 0).all(), [(k[0], x) for k, x in zip(KEYS, f)]
+    return PchipInterpolator(f, np.array([k[2] for k in KEYS], float), axis=0)(np.clip(np.arange(n), 0, f[-1]))
+
+
+# what the robot thinks: (from beat, seconds, to beat, seconds, words, style). *orange* _red_, | = a new line
+TEXT = [("in", 0.5, "sweep", 0.1, "Nobody told me|where the boxes are.", ""),
+        ("points", 0.2, "points", 2.7, "I get one picture.", ""), ("points", 2.8, "tag", 0.0, "And how far away|each dot is.", ""),
+        ("tag", 0.2, "tag", 2.0, "*That's* one. *That's* one.", ""), ("tag", 2.1, "rise", 0.1, "Forty-three.", "big"),
+        ("rise", 0.3, "rise", 2.0, "I can't see|how deep they go.", ""), ("rise", 2.1, "try41", -0.05, "Say 45 centimetres.", ""),
+        ("try41", 0.1, "try41ok", -0.2, "What if I pull *41*?", ""), ("try41ok", -0.1, "real41", -0.02, "Nothing falls.", "cut"),
+        ("real41", 0.1, "real41", 1.2, "So I pull it.", ""), ("fell41", -1.0, "again", 0.0, "_Eleven fall._", "big cut"),
+        ("again", 0.1, "try56", -0.1, "Look again.", ""),
+        ("try56", 0.1, "try56pull", 0.7, "*56*?", "big"), ("try56pull", 0.8, "back56", 0.0, "_Six fall._ No.", "big"),
+        ("try11", 0.0, "try11pull", 0.7, "*11*?", "big"), ("try11pull", 0.8, "real11", -0.02, "None. Go.", "big cut"),
+        ("fast", 0.0, "turn8", 0.0, "Look. Try. Pull.", ""), ("turn8", 0.1, "hand", 0.0, "Again.", ""),
+        ("hand", 0.1, "hand", 2.85, "I can't get a grip on *this one*.|A person takes it.", ""),
+        ("end", 0.4, "end", 4.1, "Forty of forty-four boxes out.|Twenty fell on the way.", ""),
+        ("end", 4.3, "stop", 0.0, "Five walls: *167* of 212.|A fixed rule, as many tries: 140.", "cut")]
+
+
+def words(s):
+    """'*41*?' -> spans; every word enters on its own"""
+    out = []
+    for part in s.split("|"):
+        w = []
+        for x in part.split(" "):
+            c = {"*": " pick", "_": " fall"}.get(x[0], "")
+            w.append((x.replace("*", "").replace("_", ""), c))
+        out.append(w)
+    return "<br />".join(" ".join(f'<span class="w{c}">{x}</span>' for x, c in w) for w in out)
+
+
+def red(s):  # _several words_ -> _several_ _words_
+    a, on = [], False
+    for x in s.replace("|", " | ").split(" "):
+        o = x.startswith("_") or on
+        on = o and not x.rstrip(".").endswith("_") and not x.endswith("_")
+        a.append("_" + x.strip("_").replace("_", "") if o else x)
+    return " ".join(a).replace(" | ", "|")
+
+
+def page(shots, stand):
+    at = lambda b, s: round(B[b] / FPS + s, 3)
+    clips = "\n".join(f'      <video id="{s["name"]}" class="clip real" src="assets/{s["name"]}.mp4" data-start="{s["start"] / FPS:.4f}" data-duration="{s["frames"] / FPS:.4f}" '
+                      f'data-track-index="0" muted playsinline></video>' for s in shots) if not stand else ""
+    shades = "\n".join(f'      <div id="shade_{k}" class="clip shade" data-start="{s["start"] / FPS:.4f}" data-duration="{s["frames"] / FPS:.4f}" data-track-index="1"></div>' for k, s in enumerate(shots))
+    lines = []
+    for k, (a, x, b, y, s, st) in enumerate(TEXT):
+        t0, t1 = at(a, x), at(b, y)
+        assert t1 - t0 > 0.5, (s, t0, t1)
+        lines.append(f'      <p id="line_{k}" class="clip line {st.replace("cut", "").strip()}" data-start="{t0}" data-duration="{round(t1 - t0, 3)}" data-track-index="2"'
+                     f'{" data-cut=1" if "cut" in st else ""}>{words(red(s))}</p>')
+    a, b = at("fast", 0.0), at("end", 0.0)
+    lines.append(f'      <div id="tally" class="clip tally" data-start="{a}" data-duration="{round(b - a, 3)}" data-track-index="3"><b id="n_out">0</b><span>out</span><b id="n_fell">0</b><span>fell</span><b id="n_hand">0</b><span>for a person</span></div>')
+    t = at("end", 4.6)
+    lines.append(f'      <p id="note" class="clip line small" style="bottom: 52px" data-start="{t}" data-duration="{round(at("stop", 0) - t, 3)}" data-track-index="3" data-cut=1>{words("Simulated. One run per wall.")}</p>')
+    h = open(f"{HERE}/index.tpl.html", encoding="utf8").read()
+    for k, v in dict(STAND="1" if stand else "0", DUR=f"{len(F) / FPS:.4f}", CLIPS=clips, SHADES=shades, LINES="\n".join(lines)).items():
+        h = h.replace(f"@{k}@", v)
+    open(f"{HERE}/index.html", "w", encoding="utf8").write(h)
+
+
+def main():
+    build()
+    n = len(F)
+    cam = camera(n)
+    os.makedirs(OUT, exist_ok=True)
+    looks = {int(k): v for k, v in run["looks"].items()}
+    M = 48  # item slots per frame
+    pose, arm = np.zeros((n, M, 7), "i2"), np.zeros((n, 8 * 3 + 7), "f4")
+    for k, f in enumerate(F):
+        if f["w"] == "real":
+            t_ = cell
+            pose[k, :len(run["truth"])] = cell.box[f["i"]]
+        else:
+            t_ = mind[f["look"]] if f.get("tape") else None
+            if t_:
+                pose[k, :t_.box.shape[1]] = t_.box[f["i"]]
+        if t_:
+            a = t_.arm[f["i"]]
+            arm[k] = np.r_[joints(a).ravel(), a[:7]]
+    pose.tofile(f"{OUT}/pose.bin")
+    arm.astype("f4").tofile(f"{OUT}/arm.bin")
+    cam.astype("f4").tofile(f"{OUT}/cam.bin")
+    for t in range(6):
+        if os.path.exists(f"{DATA}/look_{t:03d}.npz"):
+            d = np.load(f"{DATA}/look_{t:03d}.npz")
+            L = (d["rgb"].astype(float) @ [0.299, 0.587, 0.114]).round().astype("u1")
+            np.concatenate([d["p"].astype("<i2").view("u1").reshape(-1, 6), L[:, None], d["item"][:, None]], 1).tofile(f"{OUT}/look_{t}.bin")
+    for t, L in looks.items():
+        for o in L:
+            R, (w, d_, h) = np.array(o.pop("R")), o["size"]
+            if o["kind"] == "tube":  # as u1_sim_cl.build_twin: long axis along z when it stands, along y when it lies
+                o["kind"] = "cyl_v"
+                if abs(R[2, 2]) < 0.7:
+                    R, o["size"], o["kind"] = np.column_stack([R[:, 0], R[:, 2], -R[:, 1]]), [w, h, w], "cyl_h"
+            q = Rotation.from_matrix(R).as_quat()
+            o["q"] = [round(float(v), 4) for v in q[[3, 0, 1, 2]]]
+    S = []  # runs of equal state
+    for k, f in enumerate(F):
+        s = {x: f.get(x) for x in ("w", "look", "show", "pick", "arm", "hand", "scan", "run") if f.get(x) is not None}
+        if not S or S[-1]["s"] != s:
+            S.append(dict(f=k, s=s))
+    score = []  # after every turn: out, fallen so far, for a person
+    out, fell, hand = 0, set(), 0
+    for t in range(48):
+        for e in [e for e in run["log"] if e.get("t") == t]:
+            out += e["result"] == "picked"
+            hand += e["result"] == "handoff"
+            fell |= set(e.get("fell") or []) | set(e.get("fell_after") or [])
+        score.append([out, len(fell), hand])
+    json.dump(dict(fps=FPS, n=n, slots=M, beats=B, states=S, truth=run["truth"], looks=looks, score=score, picks=PICKS,
+                   fell={"56": preview(5, 56)["fell"], "41r": turn[0]["fell"]}, total=run["total"]), open(f"{OUT}/film.json", "w"), separators=(",", ":"))
+    # clips of the real wall: one per unbroken stretch
+    shots, k = [], 0
+    while k < n:
+        if F[k]["w"] != "real":
+            k += 1
+            continue
+        a = k
+        while k < n and F[k]["w"] == "real":
+            k += 1
+        rows, path = [], []
+        for j in range(a, k):
+            i0, i1 = F[j]["i"], F[j + 1]["i"] if j + 1 < k and F[j + 1]["look"] == F[j]["look"] else F[j]["i"]
+            for u in range(BLEND):
+                rows.append(int(cell_rows[int(round(i0 + (i1 - i0) * u / BLEND))]))
+                path.append([[round(float(v), 4) for v in cam[j][:3]], [round(float(v), 4) for v in cam[j][3:6]], round(float(cam[j][6]), 3)])
+        shots.append(dict(name=f"real_{len(shots)}", start=a, frames=k - a, rows=rows, blend=BLEND, path=path, sub=SUB))
+    json.dump(dict(rec="", out="", shots=shots), open(f"{HERE}/shots.json", "w"), separators=(",", ":"))
+    page(shots, not all(os.path.exists(f"{OUT}/{s['name']}.mp4") for s in shots))
+    print("frames", n, f"{n / FPS:.1f} s", {k: round(v / FPS, 2) for k, v in B.items() if not k.startswith("turn")})
+    print("real", [(s["name"], round(s["start"] / FPS, 2), round(s["frames"] / FPS, 2)) for s in shots], "score", score[-1])
+
+
+BLEND, SUB = 2, 4
+cell_rows = np.load(f"{DATA}/cell.npz")["rows"]
+if __name__ == "__main__":
+    main()

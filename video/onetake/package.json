@@ -1,0 +1,6 @@
+{
+  "name": "one-thought",
+  "private": true,
+  "scripts": { "setup": "node setup.mjs" },
+  "dependencies": { "@fontsource/barlow-semi-condensed": "5.3.1", "gsap": "3.15.1", "three": "0.188.0" }
+}

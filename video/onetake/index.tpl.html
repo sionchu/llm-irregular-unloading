@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>One thought</title>
+    <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+    <script src="./lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Barlow"; font-weight: 500; src: url("assets/fonts/barlow-500.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow"; font-weight: 600; src: url("assets/fonts/barlow-600.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow"; font-weight: 700; src: url("assets/fonts/barlow-700.woff2") format("woff2"); }
+      html, body { margin: 0; background: #14110d; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #14110d; font-family: "Barlow", sans-serif; }
+      #ground { position: absolute; inset: 0; background: #14110d; }
+      .real { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      #mind, #tags { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+      .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(to top, rgba(20, 17, 13, 0.82), rgba(20, 17, 13, 0.5) 45%, rgba(20, 17, 13, 0)); }
+      .line { position: absolute; left: 112px; bottom: 100px; margin: 0; color: #fbf5ea; font-weight: 600; font-size: 84px; line-height: 0.98; letter-spacing: -0.012em; white-space: nowrap; }
+      .line .w { display: inline-block; white-space: pre; }
+      .line .pick { color: #ff8a1f; }
+      .line .fall { color: #ff5a6c; }
+      .line.big { font-size: 132px; }
+      .line.small { font-size: 34px; font-weight: 500; letter-spacing: 0; color: #d9cfbd; }
+      .tally { position: absolute; right: 112px; bottom: 100px; margin: 0; display: grid; grid-template-columns: auto auto; column-gap: 22px; row-gap: 2px; color: #fbf5ea; font-size: 46px; font-weight: 600; line-height: 1.02; }
+      .tally b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body data-stand="@STAND@">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="@DUR@" data-width="1920" data-height="1080">
+      <div id="ground"></div>
+@CLIPS@
+      <canvas id="mind" width="1920" height="1080" data-layout-ignore></canvas>
+@SHADES@
+      <canvas id="tags" width="1920" height="1080" data-layout-ignore></canvas>
+@LINES@
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      for (const el of document.querySelectorAll(".line")) {
+        const a = +el.dataset.start, d = +el.dataset.duration, w = el.querySelectorAll(".w");
+        tl.fromTo(w, { opacity: 0, filter: "blur(7px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.055, ease: "power2.out" }, a);
+        if (!el.dataset.cut) tl.to(w, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, a + d - 0.18);
+      }
+      window.__timelines["main"] = tl;
+    </script>
+    <script type="module" src="./film.js"></script>
+  </body>
+</html>

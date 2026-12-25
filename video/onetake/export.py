@@ -46,7 +46,8 @@ def cloud(t, step):
         d = [np.linalg.norm(np.subtract(k["face"], o["face"])) for k in known]
         i = int(np.argmin(d))
         assert d[i] < 0.1, (t, d[i])
-        lab[o["mask"]] = known[i]["id"]
+        n = lab.shape[0] // o["mask"].shape[0]  # masks come at half the image size
+        lab[np.repeat(np.repeat(o["mask"], n, 0), n, 1)] = known[i]["id"]
     sensor = str(z["sensor"])
     P = u1_rgbd.cloud(z["depth"] * a["scale"], u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))
     s = (slice(step // 2, None, step),) * 2
