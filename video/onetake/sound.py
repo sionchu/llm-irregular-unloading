@@ -45,9 +45,15 @@ def hits(a, b):
     return sorted(out)
 
 
-thud, soft, tick, pop, key = load("impact-bass-1"), load("impact-bass-1", 220), load("click-soft"), load("pop"), load("key-press")
+def short(x, tau):
+    """the long bass note becomes a knock"""
+    return x * np.exp(-np.arange(len(x)) / SR / tau)
+
+
+thud, soft = short(load("impact-bass-1"), 0.07), short(load("impact-bass-1", 220), 0.16)
+tick, pop, key = load("click-soft"), load("pop"), load("key-press")
 sweep = load("whoosh-short")
-put(B["sweep"] + 0.12, sweep, 0.35)
+put(B["sweep"] + 0.12, sweep, 0.5)
 for k, t in enumerate((0.02, 0.62)):  # "That's one. That's one."
     put(B["tag"] + t, pop, 0.22, rate=1.0 + 0.12 * k)
 put(B["tag"] + 1.95, pop, 0.4, rate=0.85)
@@ -58,24 +64,24 @@ print("hits", [(round(t, 2), round(v, 1)) for t, v, _ in H])
 last = -1
 for t, v, x in H:
     if t - last > 0.07:
-        put(t, thud, 0.16 * v ** 0.8, pan=float(np.clip(x, -0.5, 0.5)), rate=0.9 + 0.08 * (len(H) and (H.index((t, v, x)) % 4)))
+        put(t, thud, 0.3 * v ** 0.8, pan=float(np.clip(x, -0.5, 0.5)), rate=0.9 + 0.08 * (len(H) and (H.index((t, v, x)) % 4)))
         last = t
 for k in range(1, 6):
-    put(B[f"look{k}"] + 0.05, key, 0.22, rate=1 + 0.06 * k)
-put(B["try56pull"] + 1.5, soft, 0.5)
+    put(B[f"look{k}"] + 0.05, key, 0.36, rate=1 + 0.06 * k)
+put(B["try56pull"] + 1.5, soft, 0.8)
 put(B["try11pull"] + 0.8, pop, 0.22)
 score = [s[0] for s in film["score"]]
 for t in range(5, 48):  # every box that leaves the wall
     if score[t] > (score[t - 1] if t else 0) and (f"turn{t}" in B or t == 5):
         a = B["real11"] if t == 5 else B[f"turn{t}"]
         b = min((v for v in B.values() if v > a + 1e-6), default=a + 0.3)
-        put(a + 0.62 * (b - a), [tick, key][t % 2], 0.26, pan=0.25, rate=[1.0, 1.1, 0.94][t % 3])
+        put(a + 0.62 * (b - a), [tick, key][t % 2], 0.42, pan=0.25, rate=[1.0, 1.1, 0.94][t % 3])
 for t, v, x in [h for h in hits(B["fast"], B["hand"]) if h[1] > 2.5][:4]:
-    put(t, thud, 0.2)
+    put(t, thud, 0.5)
 put(B["hand"] + 0.12, pop, 0.3)
 put(B["end"] + 3.22, pop, 0.4, rate=0.85)
 put(B["end"] + 5.12, pop, 0.25)
-put(B["end"] + 10.75, soft, 0.5)
+put(B["end"] + 10.75, soft, 0.8)
 peak = np.abs(mix).max()
 print("peak", round(float(peak), 2))
 mix = np.tanh(mix / max(1.0, peak * 0.8)) * 0.85
