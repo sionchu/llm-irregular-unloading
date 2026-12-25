@@ -41,6 +41,7 @@
       .line.ink { color: #1c1712; }  
       .line.ink.big { font-size: 118px; }
       .line.ink .fall { color: #cf1236; }
+      .line.ink .pick { color: #b84a00; }
       .line.top { bottom: auto; top: 54px; }
       .line.over { bottom: 338px; }
       .line.small { bottom: 44px; font-size: 41px; font-weight: 500; letter-spacing: 0; color: #d9cfbd; }
