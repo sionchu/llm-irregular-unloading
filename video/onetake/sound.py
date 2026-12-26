@@ -53,16 +53,26 @@ def short(x, tau):
 thud, soft = short(load("impact-bass-1"), 0.07), short(load("impact-bass-1", 220), 0.16)
 tick, pop, key = load("click-soft"), load("pop"), load("key-press")
 sweep = load("whoosh-short")
-# the opening: a tick for every tenth box out of the ten walls, a knock when one step drops five or more
+# the written program: suction on every grip, a carton fewer; then the load changes and the pad closes on air
+beat = film["plan"]["beat"] / film["fps"]
+for k in range(4):
+    put(B["why"] + (k + 0.4) * beat, key, 0.34, rate=0.95 + 0.04 * k)
+put(B["mess"] + 0.05, sweep, 0.55, rate=0.75)
+for k in range(7):
+    put(B["mess"] + 0.45 + 0.09 * k + 0.02 * (k % 3), short(thud, 0.03), 0.16 + 0.03 * (k % 2), pan=0.3 * (-1) ** k, rate=1.2 + 0.1 * (k % 4))
+for k in range(2):
+    put(B["miss"] + (k + 0.4) * beat, soft, 0.6)
+put(B["person"] + 0.05, pop, 0.35, rate=0.85)
+# ten walls: a tick for every tenth box out of the ten walls, a knock when one step drops five or more
 R = np.array(film["race"])  # row, wall, frame, (out, fell, person)
 tens = R[..., 0].sum((0, 1)) // 10
 for k in np.flatnonzero(np.diff(tens) > 0) + 1:
-    put(k / film["fps"], [tick, key][k % 2], 0.2, rate=0.9 + 0.35 * k / len(tens))
+    put(B["race"] + k / film["fps"], [tick, key][k % 2], 0.2, rate=0.9 + 0.35 * k / len(tens))
 last = -1
 for r, w, k in sorted(np.argwhere(np.diff(R[..., 1]) >= 5).tolist(), key=lambda x: x[2]):
     if (k + 1) / film["fps"] - last > 0.1:
         last = (k + 1) / film["fps"]
-        put(last, thud, 0.03 * min(12, int(R[r, w, k + 1, 1] - R[r, w, k, 1])) + 0.1, pan=(w - 2) * 0.2)
+        put(B["race"] + last, thud, 0.03 * min(12, int(R[r, w, k + 1, 1] - R[r, w, k, 1])) + 0.1, pan=(w - 2) * 0.2)
 put(B["result"] + 0.12, pop, 0.4, rate=0.85)
 for k in range(10):  # back to the start
     put(B["rewind"] + 0.085 * k, tick, 0.16, rate=1.3 - 0.05 * k)
@@ -76,7 +86,8 @@ for k in range(len(film["rule0"])):  # the rule goes down its list (times as in 
 put(B["mine41"], pop, 0.3)
 put(B["try41"] + 0.72, key, 0.25)
 put(B["real41"] + 0.2, tick, 0.35)
-H = hits(B["real41"], B["again"])
+put(B["rule13"] + 0.05, tick, 0.35)
+H = hits(B["real41"], B["rule13"]) + hits(B["rule13"], B["again"])
 print("hits", [(round(t, 2), round(v, 1)) for t, v, _ in H])
 last = -1
 for t, v, x in H:
@@ -90,12 +101,19 @@ put(B["try21"], pop, 0.22, rate=0.9)
 put(B["try21"] + 0.57, soft, 0.45)
 put(B["try11pull"] + 0.8, pop, 0.22)
 score = [s[0] for s in film["score"]]
-for t in range(5, 48):  # every box that leaves the wall
+for t in [t for t in range(5, 48) if t != 38]:  # every box that leaves the wall
     if score[t] > (score[t - 1] if t else 0) and (f"turn{t}" in B or t == 5):
         a = B["real11"] if t == 5 else B[f"turn{t}"]
         b = min((v for v in B.values() if v > a + 1e-6), default=a + 0.3)
         put(a + 0.62 * (b - a), [tick, key][t % 2], 0.42, pan=0.25, rate=[1.0, 1.1, 0.94][t % 3])
-for t, v, x in [h for h in hits(B["fast"], B["hand"]) if h[1] > 2.5][:4]:
+for key_, start in (("rule", "five"), ("opus", "seven")):  # the tube: one place for the pad after the other
+    a = film["pair"][key_]
+    for k in range(len(a["aims"])):
+        put(B[start] + (3 + k * a["every"]) / film["fps"], tick, 0.4, pan=-0.4 if key_ == "rule" else 0.4, rate=1.0 if key_ == "rule" else 1.0 + 0.05 * k)
+put(B["left"] + 0.05, soft, 0.6, pan=-0.4)
+put(B["yes"] + 0.05, pop, 0.4, pan=0.4)
+put(B["sum"] + 0.05, pop, 0.35, rate=0.85)
+for t, v, x in [h for h in hits(B["fast"], B["tube"]) + hits(B["turn39"], B["hand"]) if h[1] > 2.5][:4]:
     put(t, thud, 0.5)
 put(B["hand"] + 0.12, pop, 0.3)
 put(B["end"] + 3.22, pop, 0.4, rate=0.85)

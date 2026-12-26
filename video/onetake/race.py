@@ -53,7 +53,7 @@ def grid(out):
     f += ["".join(f"[t{i}]" for i in range(10)) + "xstack=inputs=10:fill=0x14110d:layout=" + "|".join(f"{i % 5 * (w + gx)}_{i // 5 * (h + gy)}" for i in range(10)) + ",split[a][b]"]
     back, hold = B["dive"] - B["rewind"], B["in"] - B["dive"]
     f += [f"[a]tpad=stop_mode=clone:stop_duration={B['rewind'] - B['result']}[f]", f"[b]reverse,setpts=PTS*{back * fps / film.RACE},fps={fps},tpad=stop_mode=clone:stop_duration={hold + 0.2}[r]",
-          f"[f][r]concat,trim=end_frame={film.B['in']}[o]"]
+          f"[f][r]concat,trim=end_frame={film.B['in'] - film.B['race']}[o]"]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *[x for n in names for x in ("-i", n)], "-filter_complex", ";".join(f), "-map", "[o]", "-r", str(fps),
                     "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-pix_fmt", "yuv420p", f"{film.OUT}/race.mp4"], check=True)
     print("race.mp4")

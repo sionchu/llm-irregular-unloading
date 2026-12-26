@@ -13,11 +13,15 @@ node setup.mjs
 python film.py 2>&1 | % { L "$_" }
 Pop-Location
 python "$PSScriptRoot\shots.py" $out $Sub $Only 2>&1 | % { L "$_" }
-$env:PYTHONIOENCODING = 'utf-8'; $env:U1_SC = 'irregular'; $env:U1_RES = "$(1920 / $Scale)x$(1080 / $Scale)"; $env:U1_PLAY = "$repo\video\rec\shots_onetake.json"
+$env:PYTHONIOENCODING = 'utf-8'; $env:U1_SC = 'irregular'
 foreach ($k in 'U1_ARM', 'U1_REC', 'U1_VISION', 'U1_REPLAY', 'U1_ROLE', 'U1_TAPE', 'U1_IO', 'U1_SEE') { Remove-Item "Env:$k" -ErrorAction SilentlyContinue }
 L "start scale $Scale"
-& $Isaac "$repo\sim\u1_sim_cl.py" --seed 300 --show $out 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
-Copy-Item "$out\real_*.mp4" "$PSScriptRoot\assets\" -Force
+foreach ($kind in 'shots', 'pairs') { foreach ($rec in 'see', 'rule') {  # full frames and halves (960 px wide), from the recordings of both runs
+  $env:U1_PLAY = "$repo\video\rec\shots_onetake_${kind}_$rec.json"; $env:U1_RES = "$($(if ($kind -eq 'pairs') { 960 } else { 1920 }) / $Scale)x$(1080 / $Scale)"
+  if (-not ((Get-Content $env:U1_PLAY -Raw | ConvertFrom-Json).shots | ? { -not (Test-Path "$out\$($_.name).mp4") })) { continue }
+  & $Isaac "$repo\sim\u1_sim_cl.py" --seed 300 --show $out 2>&1 | Select-String -Pattern '\[u1\]|Traceback|Error' | % { Add-Content $log ("  " + $_.Line) }
+} }
+Copy-Item "$out\real_*.mp4", "$out\pair_*.mp4" "$PSScriptRoot\assets\" -Force
 Push-Location $PSScriptRoot
 $race = "$repo\video\clips\race"; $env:U1_RES = '504x776'
 python race.py shots $race 2>&1 | % { L "$_" }

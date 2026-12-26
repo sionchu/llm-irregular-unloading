@@ -124,7 +124,7 @@ function build({ film, pose, arm, cam, clouds }) {
   }
   const looks = {};
   const look = (t) => (looks[t] ??= film.looks[t] ? solids(film.looks[t]) : new THREE.Group());
-  const real = solids(film.truth);
+  const real = solids(film.truth), P = film.plan, neat = solids(P.at.map((_, k) => ({ id: k, kind: "box", size: P.size })));
 
   // ---- container (inside 2.3 x 2.69 m, back wall at 0.67 m), drawn as lines
   const x = 1.15, y0 = -0.8, y1 = 0.67, z = 2.69, q = [];
@@ -238,9 +238,12 @@ function build({ film, pose, arm, cam, clouds }) {
     real.visible = armG.visible = shell.visible = floor.visible = false;
     canvas.style.clipPath = "none";
     const isReal = s.w === "real", clipName = document.body.dataset.stand === "1" ? null : "x";
-    R.setClearColor(C.ground, isReal || s.w === "race" ? 0 : 1);
-    if (f < B.in) race(f);
-    if (s.w === "race") return R.render(scene, eye);
+    R.setClearColor(C.ground, isReal || s.w === "race" || s.w === "pair" ? 0 : 1);
+    neat.visible = path.visible = false;
+    if (s.w === "plan") return plan(f, s), R.render(scene, eye);
+    if (f >= B.race && f < B.in) race(f);
+    if (s.w === "pair") pair(f);
+    if (s.w === "race" || s.w === "pair") return R.render(scene, eye);
 
     if (isReal && !clipName) {  // stand-in while the clip of the real wall is not rendered yet
       R.setClearColor(0x8a8f94, 1);
@@ -264,11 +267,74 @@ function build({ film, pose, arm, cam, clouds }) {
     R.render(scene, eye);
   }
 
+  // the first picture: a program for boxes in their places. A box keeps its slot while it becomes one of the real wall
+  const path = lines(P.at.slice(0, -1).flatMap((a, k) => [a[0], P.front - 0.01, a[2], P.at[k + 1][0], P.front - 0.01, P.at[k + 1][2]]), C.pick, 5);
+  path.material.depthTest = false;
+  path.frustumCulled = false;
+  scene.add(path);
+  function plan(f, s) {
+    const u = s.mess ? smooth((f - B.mess) / 34) : 0, now = u > 0.5, k = Math.min(5, Math.floor(f0_(f) / P.beat)), on = f0_(f) % P.beat;
+    shell.visible = floor.visible = path.visible = armG.visible = true;
+    neat.visible = !now;
+    real.visible = now;
+    for (const o of neat.userData.items) {
+      setPose(o, f);
+      plain(o);
+      paint(o, C.pick, !s.mess && o.id === k ? 1 : 0);
+      o.clip.constant = 99;
+      if (o.id >= P.gone) grow(o, real.userData.items.find((r) => r.id === P.to[o.id - P.gone]).size, u);
+    }
+    for (const o of real.userData.items) {
+      setPose({ holder: o.holder, j: P.gone + P.to.indexOf(o.id) }, f);
+      plain(o);
+      paint(o, C.pick, 0);
+      o.clip.constant = 99;
+      grow(o, P.size, 1 - u);
+    }
+    path.material.opacity = 0.9;
+    setArm(f);
+    P.at.forEach((a, j) => {  // the written grips; red where the pad would no longer lie on a box
+      if (j < P.gone && s.mess) return;
+      const bad = f >= B.miss && !P.fits[j], q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => px([a[0] + x * 0.09, P.front - 0.01, a[2] + z * 0.075]));
+      poly(q, bad ? "#ff2f47" : "#ff8a1f", 4, bad && f >= B.miss && j === k && on >= 7 ? 0.8 : 0);
+    });
+  }
+  const f0_ = (f) => (f < B.mess ? f : f < B.miss ? B.mess - 1 : Math.min(6 * P.beat - 1, f - B.miss + P.gone * P.beat));
+  const grow = (o, to, u) => {  // the mesh of an item on its way to another size
+    const [w, d, h] = o.size.map((a, i) => a + (to[i] - a) * u), i = o.mesh.parent.scale;
+    o.kind.startsWith("cyl") ? i.set(w, o.kind === "cyl_v" ? h : d, w) : i.set(w, d, h);
+  };
+  function poly(q, color, width, fill = 0) {
+    tags.beginPath();
+    q.forEach(([x, y], i) => (i ? tags.lineTo(x, y) : tags.moveTo(x, y)));
+    tags.closePath();
+    tags.lineJoin = "round";
+    if (fill) (tags.globalAlpha = fill), (tags.fillStyle = color), tags.fill();
+    tags.globalAlpha = 1;
+    tags.strokeStyle = color;
+    tags.lineWidth = width;
+    tags.stroke();
+  }
+
+  // one tube, two deciders: where they tried to put the pad, one place after the other
+  function pair(f) {
+    ["rule", "opus"].forEach((key, side) => {
+      const { aims, every } = film.pair[key], a = B[side ? "seven" : "five"], end = side ? B.yes + 26 : B.left, k = Math.min(aims.length - 1, Math.floor((f - a - 3) / every));
+      if (stand) (tags.fillStyle = side ? "#8a8f94" : "#7d8287"), tags.fillRect(side * W / 2, 0, W / 2, H);
+      if (f < a + 3 || f >= end) return;
+      const good = side && k === aims.length - 1, at = (q) => q.map(([x, y]) => [x + side * W / 2, y]);
+      if (!good) for (let j = 0; j < k; j++) poly(at(aims[j]), "rgba(224, 26, 60, 0.55)", 3);
+      poly(at(aims[k]), good ? "#ff8a1f" : "#e01a3c", 9, good ? 0.45 : 0.18);
+    });
+    tags.fillStyle = "#14110d";
+    tags.fillRect(W / 2 - 4, 0, 8, H);
+  }
+
   // the opening: the counts beside and on the ten walls. Without race.mp4 (not rendered yet) the walls are plain fields
   const out = [], stand = !document.getElementById("race");
   ["rule", "opus"].forEach((key, r) => out.push({ side: [...document.getElementById("side_" + key).querySelectorAll("b")], wall: film.race[r].map((_, j) => document.getElementById(`wall_${key}_${j}`).firstElementChild) }));
   function race(f) {
-    const k = film.frame[Math.min(f, B.dive - 1)], [gx, gy, w, h, dx, dy] = film.tile;
+    const k = film.frame[Math.min(f, B.dive - 1) - B.race], [gx, gy, w, h, dx, dy] = film.tile;
     out.forEach((o, r) => {
       const v_ = film.race[r].map((c) => c[k]);
       o.side.forEach((e, i) => (e.textContent = v_.reduce((a, c) => a + c[i], 0)));
@@ -445,7 +511,6 @@ function build({ film, pose, arm, cam, clouds }) {
       o.mat.opacity = mine ? (s.run ? 0.55 * (1 - smooth(u / 0.45)) : 0.55 * smooth(s.hand ? (u - 0.1) / 0.1 : (u - 0.6) / 0.2)) : 1;
       o.edge.material.color.set(mine ? C.pick : 0xffffff);
       o.edge.material.linewidth = mine ? 5 : 2;
-      if (s.risk?.includes(o.id)) o.edge.material.color.set(o.id === s.risk[0] ? C.pick : C.fall), (o.edge.material.linewidth = 5);
       o.edge.material.opacity = s.run ? (mine ? 1 : 0.6) * (1 - smooth((u - 0.1) / 0.4)) : mine ? 1 : 0.75;
     }
     if (s.scan && e < 1) {
