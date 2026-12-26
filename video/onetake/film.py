@@ -238,7 +238,7 @@ def build():
     add(2 * BEAT / FPS, PULLS * BEAT, 6 * BEAT - 1, w="plan", mess=1)
     add(0.9, 6 * BEAT - 1, w="plan", mess=1)
     beat("person")
-    add(2.6, 6 * BEAT - 1, w="plan", mess=1)
+    add(2.8, 6 * BEAT - 1, w="plan", mess=1)
     # who decides better? ten walls at once, then back to the start and into one of them
     beat("race")
     add(RACE / FPS, 0, RACE - 1, w="race")
@@ -290,9 +290,9 @@ def build():
     beat("rule13")
     r1 = rule.picks()[1]
     also = dict(w="real", tape="rule", look=0, keep=(t0["fell_id"], r1["rel"] - 1))
-    add(1.6, r1["grip"] + 4, r1["rel"] + 18, **also)
+    add(1.8, r1["grip"] + 4, r1["rel"] + 18, **also)
     beat("rule13fell")
-    add(2.0, r1["rel"] + 18, r1["rel"] + 78, **also)
+    add(1.8, r1["rel"] + 18, r1["rel"] + 78, **also)
     # look again, five times
     beat("again")
     for t in range(1, 6):
@@ -341,9 +341,9 @@ def build():
             beat("seven")
             both(PAIR["opus"]["every"] * 6 / FPS + 0.6, wait, gone)
             beat("yes")
-            both(2.0, (p["grip"] - 34, p["rel"] - 1), gone)
+            both(1.9, (p["grip"] - 34, p["rel"] - 1), gone)
             beat("sum")
-            both(2.9, (p["rel"] - 1,) * 2, gone)
+            both(3.0, (p["rel"] - 1,) * 2, gone)
             continue
         if p["result"] == "handoff":
             if t == 43:
@@ -385,7 +385,7 @@ def camera(n):
 
 
 # what the robot thinks: (from beat, seconds, to beat, seconds, words, style). *orange* _red_, | = a new line
-TEXT = [("why", 0.1, "mess", -0.05, "Same boxes, same places:|*write the path once*.", ""), ("mess", 0.1, "miss", -0.05, "Then a truck comes like this:|mixed, loose, shifted.", ""),
+TEXT = [("why", 0.1, "mess", -0.05, "Same boxes, same places:|*write the path once*.", ""), ("mess", 0.1, "miss", -0.05, "Then a truck comes:|mixed, loose, shifted.", ""),
         ("miss", 0.0, "person", -0.05, "The written path|_grips air_.", ""), ("person", 0.0, "race", 0.0, "So a person steps in.", "cut"),
         ("race", 0.1, "race", 2.4, "Can the robot decide on its own?", "top"), ("race", 2.5, "race", 4.8, "Five walls. None alike. 212 boxes.", "top"),
         ("race", 4.9, "result", -0.05, "Same arm. Only who decides is different.", "top"), ("result", 0.0, "rewind", -0.4, "*27* more out. More on every wall.", "top"),
@@ -401,7 +401,7 @@ TEXT = [("why", 0.1, "mess", -0.05, "Same boxes, same places:|*write the path on
         ("try41", 0.1, "try41ok", -0.2, "What if I pull *41*?", ""), ("try41ok", -0.1, "real41", -0.02, "Nothing falls.", "cut"),
         ("real41", 0.1, "real41", 1.7, "So I pull it.", "ink"), ("fell41", -0.35, "wrong", 0.0, "_Eleven fall._", "big ink cut"),
         ("wrong", 0.05, "rule13", 0.0, "In my head,|none did.", "ink cut"),
-        ("rule13", 0.05, "rule13fell", -0.02, "The rule pulls it too,|one box later.", "ink cut"), ("rule13fell", 0.0, "again", 0.0, "_Thirteen fall._", "big ink cut"),
+        ("rule13", 0.05, "rule13fell", -0.02, "The rule|pulls it too.", "ink cut"), ("rule13fell", 0.0, "again", 0.0, "_Thirteen_|_fall._", "big ink cut"),
         ("again", 0.1, "try56", -0.1, "Look again.", ""),
         ("try56", 0.1, "try56pull", 1.4, "*56*?", "big"), ("try56pull", 1.5, "back56", 0.1, "_Six fall._ No.", "big"),
         ("try21", -0.1, "try11", -0.1, "*21*? No way through.", ""),
@@ -416,7 +416,7 @@ TEXT = [("why", 0.1, "mess", -0.05, "Same boxes, same places:|*write the path on
         ("end", 5.1, "end", 7.6, "And *two* rolled away,|out of my sight.", ""),
         ("end", 7.7, "end", 10.4, "Five walls with the answers:|175 out, 8 fell.", ""), ("end", 10.5, "stop", 0.0, "With one camera:", "over cut")]
 # the line under a line: whose numbers these are
-NOTES = [("person", 0.2, "race", 0.0, "KUKA, 2026: when a load has shifted a lot, a person may have to correct it."), ("race", 0.6, "rewind", 0.0, "Both may try a pull in their head first: @tries@ tries. One run per wall, simulated."),
+NOTES = [("person", 0.05, "race", 0.0, "KUKA, 2026: a badly shifted load may need a person."), ("race", 0.6, "rewind", 0.0, "Both may try a pull in their head first: @tries@ tries. One run per wall, simulated."),
          ("end", 0.7, "end", 3.1, "Claude Opus 5.5: 25 out, 6 fell."), ("end", 3.5, "end", 5.0, "40 out, 20 fell."),
          ("end", 8.1, "end", 10.4, "GPT-6 Astra, 212 boxes."), ("end", 12.4, "stop", 0.0, "212 boxes. One run per wall, simulated, not yet on a real robot.")]
 # the last picture: one thing added at a time
@@ -452,8 +452,8 @@ def page(shots, stand):
     if not stand:
         clips += [f'      {video(f"pair_{k}", B["tube"], B["turn39"] - B["tube"], 6 + j, f"half {k}")}' for j, k in enumerate(PAIR)]
     clips = "\n".join(clips)
-    shades = "\n".join(f'      <div id="shade_{k}" class="clip shade {side}" data-start="{at(a, x)}" data-duration="{round(at(b, 0) - at(a, x), 3)}" data-track-index="{track}"></div>'
-                       for k, (a, x, b, side, track) in enumerate((("in", 0, "points", "left wide", 1), ("turn14", 0, "end", "left", 1), ("end", 0, "stop", "left wide", 1), ("fast", 0, "end", "right", 4), ("end", 10.4, "stop", "low", 6), ("tube", 0, "turn39", "low", 9))))
+    shades = "\n".join(f'      <div id="shade_{k}" class="clip shade {side}" data-start="{at(a, x)}" data-duration="{round(at(b, 0) - at(a, x), 3)}" data-track-index="{track}"{" data-cut=1" if a in ("tube", "turn39") else ""}></div>'
+                       for k, (a, x, b, side, track) in enumerate((("in", 0, "points", "left wide", 1), ("turn14", 0, "tube", "left", 1), ("turn39", 0, "end", "left", 1), ("end", 0, "stop", "left wide", 1), ("fast", 0, "tube", "right", 4), ("turn39", 0, "end", "right", 4), ("end", 10.4, "stop", "low", 6), ("tube", 0, "turn39", "foot", 9))))
     lines = []
     for k, (a, x, b, y, s, st) in enumerate(TEXT):
         t0, t1 = at(a, x), at(b, y)

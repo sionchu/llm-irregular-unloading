@@ -19,13 +19,14 @@
       .right { background: radial-gradient(ellipse 900px 560px at 100% 100%, rgba(20, 17, 13, 0.86), rgba(20, 17, 13, 0.6) 46%, rgba(20, 17, 13, 0.18) 78%, rgba(20, 17, 13, 0)); }
       .left.wide { background: radial-gradient(ellipse 2050px 860px at 0% 100%, rgba(20, 17, 13, 0.92), rgba(20, 17, 13, 0.76) 46%, rgba(20, 17, 13, 0.3) 78%, rgba(20, 17, 13, 0)); }
       .low { background: linear-gradient(to top, rgba(20, 17, 13, 0.94), rgba(20, 17, 13, 0.88) 34%, rgba(20, 17, 13, 0) 60%); }
+      .foot { background: linear-gradient(to top, rgba(20, 17, 13, 0.92), rgba(20, 17, 13, 0.8) 21%, rgba(20, 17, 13, 0) 36%); }
       #dive { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
       .race { position: absolute; left: @GX@px; top: @GY@px; width: @GW@px; height: @GH@px; filter: brightness(0.94) contrast(1.05); }
       .half { position: absolute; top: 0; width: 960px; height: 1080px; }
       .rule { left: 0; }
       .opus { left: 960px; }
       video.half { filter: brightness(0.94) contrast(1.05); }
-      h2.half { box-sizing: border-box; height: 190px; margin: 0; padding: 54px 0 0 112px; background: linear-gradient(rgba(20, 17, 13, 0.8), rgba(20, 17, 13, 0)); color: #fbf5ea; font-size: 64px; font-weight: 600; line-height: 1; }
+      h2.half { box-sizing: border-box; height: 220px; margin: 0; padding: 54px 0 0 112px; background: linear-gradient(rgba(20, 17, 13, 0.92), rgba(20, 17, 13, 0.8) 56%, rgba(20, 17, 13, 0)); color: #fbf5ea; font-size: 64px; font-weight: 600; line-height: 1; }
       h2.half.opus { padding-left: 64px; color: #ff8a1f; }
       .line.half { left: 1024px; top: auto; width: auto; height: auto; }
       .side { position: absolute; left: 112px; color: #fbf5ea; font-size: 44px; font-weight: 600; line-height: 1; }
@@ -73,7 +74,7 @@
         tl.fromTo(w, { opacity: 0, filter: "blur(7px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.055, ease: "power2.out" }, a);
         if (!el.dataset.cut) tl.to(w, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, a + d - 0.18);
       }
-      for (const el of document.querySelectorAll(".shade")) if (+el.dataset.start > 0) tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.inOut" }, +el.dataset.start);
+      for (const el of document.querySelectorAll(".shade")) if (+el.dataset.start > 0 && !el.dataset.cut) tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.inOut" }, +el.dataset.start);
       const at = @AT@, s = @TH@ / 1080, side = (1920 - @TW@ / s) / 2;  // the tile is the middle of the full frame
       if (document.getElementById("dive")) tl.fromTo("#dive", { x: @GX@ - side * s, y: @DY@, scale: s, clipPath: `inset(0px ${side}px 0px ${side}px)` },
         { x: 0, y: 0, scale: 1, clipPath: "inset(0px 0px 0px 0px)", duration: at.in - at.dive, ease: "power2.inOut" }, at.dive);

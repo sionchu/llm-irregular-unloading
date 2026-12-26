@@ -8,7 +8,7 @@ LOOK
 - Real wall: rendered by Isaac Sim from the recorded run, bright grey dock, orange arm.
 - Head: warm near-black ground `#14110D`, cardboard paper `#E9DFCD`, ink edges 2.2 px. The wall fills 60-90 % of the frame height, never a small object in a void.
 - Accent `#FF8A1F` = the item the thought is about. Second accent `#FF2F47` = falls. Nothing else is coloured.
-- Type: Barlow Semi Condensed 600, 84 px (7.8 % of the height), hero words 122 px, one line of thought at a time, always at the lower left (112, 980); dark ink on the white wall of the dock, cream elsewhere. A small line under it only says whose numbers these are.
+- Type: Barlow Semi Condensed 600, 84 px (7.8 % of the height), hero words 122 px, one line of thought at a time, at the lower left (112, 980; over the ten walls at the top, in the split picture in its half); dark ink on the white wall of the dock, cream elsewhere. A small line under it only says whose numbers these are.
 
 OBJECTS (recorded, not drawn by hand, except the first)
 - neat wall = 48 equal cartons and a path for them, drawn for the film; the arm follows it by inverse kinematics of the KR210. The 44 that are left become the 44 boxes of the recorded wall 300. A written grip is red where less than half of the pad would lie on a box (2 cm).
