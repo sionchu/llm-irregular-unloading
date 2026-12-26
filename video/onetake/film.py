@@ -171,7 +171,7 @@ def load_change():
 
 
 # one tube, two deciders: the places for the pad they tried, in their order (rule: turn 19, model: turn 38; sim\\u1_sim_cl.py ruleprev_decide and the logged calls)
-PAIR_CAM = [-0.55, -2.35, 1.45, 0.62, 0.1, 0.62, 19.0]  # of a full frame; each half shows its middle
+PAIR_CAM = [-0.6, -2.5, 1.45, 0.78, 0.1, 0.52, 17.5]  # of a full frame; each half shows its middle
 PAIR = dict(rule=dict(turn=19, aims=[("front", 0, 0), ("front", 0, 0.09), ("front", 0, -0.09), ("front", 0.09, 0), ("top", 0, 0)], every=11),
             opus=dict(turn=38, aims=[("front", 0, 0), ("top", 0, 0), ("front", -0.05, 0), ("front", 0.05, 0), ("front", -0.05, 0.1), ("front", -0.03, 0.05), ("front", -0.06, 0.14)], every=9))
 
