@@ -385,7 +385,7 @@ def camera(n):
 
 
 # what the robot thinks: (from beat, seconds, to beat, seconds, words, style). *orange* _red_, | = a new line
-TEXT = [("why", 0.1, "mess", -0.05, "Same boxes, same places:|*write the path once*.", ""), ("mess", 0.1, "miss", -0.05, "Trucks come like this:|mixed, loose, shifted.", ""),
+TEXT = [("why", 0.1, "mess", -0.05, "Same boxes, same places:|*write the path once*.", ""), ("mess", 0.1, "miss", -0.05, "Then a truck comes like this:|mixed, loose, shifted.", ""),
         ("miss", 0.0, "person", -0.05, "The written path|_grips air_.", ""), ("person", 0.0, "race", 0.0, "So a person steps in.", "cut"),
         ("race", 0.1, "race", 2.4, "Can the robot decide on its own?", "top"), ("race", 2.5, "race", 4.8, "Five walls. None alike. 212 boxes.", "top"),
         ("race", 4.9, "result", -0.05, "Same arm. Only who decides is different.", "top"), ("result", 0.0, "rewind", -0.4, "*27* more out. More on every wall.", "top"),
