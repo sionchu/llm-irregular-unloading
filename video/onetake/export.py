@@ -4,6 +4,7 @@
   mind_NNN.npz the same for the previews made on image NNN, in the wall rebuilt from that image (only the images in MINDS)
   look_NNN.npz point cloud of image NNN: p int16 mm, rgb, item (id, 0 = none)
   rule0.json   the tries of the rule before its first pull on the same wall
+  rule.npz     like cell.npz: the same wall unloaded by the rule (its events are in run.json)
   run.json     true items, items found in every image, events, decisions with their previews"""
 import glob
 import json
@@ -85,6 +86,8 @@ def main():
     out = dict(seed=int(SEED), run=RUN, truth=[dict(id=b["id"], kind=b["kind"], size=r3(b["size"])) for b in load(f"{TAPE}/t000_truth.json")], looks=looks,
                turns=turns, log=res["log"], total={k: v for k, v in res.items() if k != "log"}, ev=dict(cell=load(f"{REC}/see{SEED}_cell_events.json")))
     print("cell", poses(f"{REC}/see{SEED}_cell.npz", f"{OUT}/cell.npz"))
+    print("rule", poses(f"{REC}/rule{SEED}_cell.npz", f"{OUT}/rule.npz"))
+    out["ev"]["rule"] = load(f"{REC}/rule{SEED}_cell_events.json")
     for t in MINDS:
         f = f"{REC}/see{SEED}_mind_{t:03d}"
         if os.path.exists(f + ".npz"):
