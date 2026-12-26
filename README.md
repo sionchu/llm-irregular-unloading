@@ -53,6 +53,8 @@ A third one rebuilds the wall from those estimates before every decision, and ch
 
 ![photo, depth and estimated items](media/camera_only.jpg)
 
+[Film of wall 300](media/one_thought.mp4) (131 s): why a written path is not enough for a loose load, the rule and Opus on all five walls at once, then wall 300 from the inside: what the robot sees, guesses and tries before each pull, all 48 decisions, and one tube the rule gives to a person and Opus takes out. Every movement of the runs is replayed from the logs; the neat wall of the first seconds is drawn, not simulated.
+
 Same 5 walls, 212 items, one run each. The depth camera is a model of an industrial one (3 mm accuracy at 3 m, class of the Mech-Eye DEEP-GL):
 
 | Decider, physical arm | Positions from | Picked | Fell | Hand-offs |
@@ -108,7 +110,7 @@ Limits: simulation only, most results use positions from the simulator (see "Cam
 - `sim/` Isaac Sim code: `u1_sim_cl.py` (sim, tools, decision loops, replay), `u1_mcp.py` (tools for the LLM), `u1_rgbd.py` (camera models), `u1_see.py` (items from photo and depth), `u1_cell.py` (link between the real and the rebuilt wall), `u1_planners.py` and `u1_rule.py` (rules), `u1_walls*.py` (wall generators), `u1_llm_prompt.py` and `u1_qwen.py` (image-only VLM baseline). `run.ps1` runs every experiment.
 - `sim/analysis/` summary tables from the results. No Isaac Sim needed.
 - `data/` walls, plans, results and summaries. `agent_*_trace.json` holds every decision and tool call.
-- `video/` Remotion 4 project for the KO/EN explainer video, plus the scripts that record its clips.
+- `video/` Remotion 4 project for the KO/EN explainer video, plus the scripts that record its clips. `video/onetake/` the camera-only run as one continuous shot ([HyperFrames](https://github.com/heygen-com/hyperframes) page, `SPEC.md`).
 - `media/` stills and the physical-arm video.
 
 ## Running
@@ -127,6 +129,10 @@ $env:U1_SC = 'irregular'; python sim\analysis\u1_summary.py
 powershell -File video\render_clips.ps1
 # physical-arm video: re-run the logged runs with physics, record every pose, render the recording
 powershell -File video\render_arm.ps1
+# camera-only film: replay the logged run from its saved messages, record every pose, render the film
+powershell -File video\record_see.ps1 -To 8
+powershell -Command "& video\record_see.ps1 -Seeds 301,302,303,304 -Roles cell; & video\record_see.ps1 -Seeds 300,301,302,303,304 -Roles cell -Run agent_ruleprev_seefull -Name rule"
+powershell -File video\onetake\render.ps1
 ```
 
 Results already in `data/` are skipped: use another `-Tag` or `-Seeds` to run again.

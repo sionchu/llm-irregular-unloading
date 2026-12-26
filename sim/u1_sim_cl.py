@@ -827,7 +827,7 @@ def step(n=1, target=None, arm_to=None):
                 if PUSH[0]:
                     PUSH[0]()
                 SimulationManager.step()
-            if REC:
+            if REC and boxes is not None:
                 v_ = ARM.art.get_dof_positions().numpy()[0][ARM.idx]
                 REC.row(boxes, eoat, v_[:6], ARM.y0 + v_[6])
         else:
@@ -1797,20 +1797,21 @@ def _agp0():
 
 def run_cell(name):
     """The real container of a camera-only run: do what the twin asks, answer with what a real cell knows, keep the score."""
-    link, d = Link(os.environ["U1_IO"]), os.environ["U1_IO"]
+    io, d = link(), os.environ["U1_IO"]
     while True:
-        m = link.wait()
+        m = io.wait()
         if m["cmd"] == "look":
+            rec_ev("look", t=m["t"])
             dump_rgbd(m["t"], d)
             q, y = ARM.state()
-            link.reply(obs=os.path.join(d, f"t{m['t']:03d}.npz"), q=q, y=y)
+            io.reply(obs=os.path.join(d, f"t{m['t']:03d}.npz"), q=q, y=y)
         elif m["cmd"] == "pick":
             pl = m["plan"]
             pl = dict(pre=[np.array(a) for a in pl["pre"]], segs=[np.array(a) for a in pl["segs"]], base=pl["base"] and (pl["base"][0], np.array(pl["base"][1])))
             pick_g(dict(k=None, face=m["face"], du=m["du"], dv=m["dv"], base_y=m["base_y"], R=Rotation.from_quat(m["R"]), plan=pl,
                         path=[np.array(p) for p in m["path"]], retreat=[np.array(p) for p in m["retreat"]]), name)
             LOG[-1].update(t=m["t"], aim=m["aim"])
-            link.reply(result=LOG[-1]["result"], motion_s=LOG[-1]["motion_s"])
+            io.reply(result=LOG[-1]["result"], motion_s=LOG[-1]["motion_s"])
         elif m["cmd"] == "hand_off":  # a person takes the item pointed at
             P = np.array(m["point"])
             left = [k for k in range(len(ids)) if in_wall(k) and ids[k] not in HANDED]
@@ -1819,10 +1820,10 @@ def run_cell(name):
             if k is not None and far[k] < 0.15:
                 handoff(ids[k], m["reason"])
                 LOG[-1].update(t=m["t"])
-            link.reply(ok=k is not None and far[k] < 0.15)
+            io.reply(ok=k is not None and far[k] < 0.15)
         elif m["cmd"] == "finish":
             finish(name, m["extra"])
-            link.reply()
+            io.reply()
             return
 
 
@@ -1961,6 +1962,8 @@ def settle_twin(items, q, y):
 def twin_look(t):
     """Photo from the cell -> items -> rebuilt wall. False when the camera sees no item any more."""
     global OBS
+    if REC:
+        REC.part(None)
     r = LINK.ask("look", t=t)
     z = np.load(r["obs"])
     rgb_, D, sensor = z["rgb"], z["depth"], str(z["sensor"])
@@ -1971,6 +1974,8 @@ def twin_look(t):
     items = MEM.update(seen, D * a["scale"], u1_rgbd.intrinsics(sensor), u1_rgbd.look_at(u1_rgbd.EYE, u1_rgbd.TGT))
     t1_ = time.perf_counter()
     s = settle_twin(items, np.array(r["q"]), r["y"])
+    if REC:
+        REC.part(t)
     PREV_REF[0] = None
     OBS = dict(rgb=rgb_, items=items)
     json.dump(dict(items=[{k: v for k, v in o.items() if k not in ("mask", "pts")} for o in items], settle=s, unexplained_px=left),
@@ -2013,7 +2018,7 @@ if CELL or TWIN:
     import sys as _sys0
 
     _sys0.path.insert(0, HERE)
-    from u1_cell import Link, Memory, loosened, overlap
+    from u1_cell import Memory, link, loosened, overlap
 SEE_RNG = np.random.default_rng(args.seed * 101 + 17)
 SEE_BIAS = u1_rgbd.SENSORS[SEE]["scale"] * float(SEE_RNG.normal()) if SEE else 0.0  # scale error of this camera, same all run
 PREVIEW = os.environ.get("U1_PREVIEW", "") == "1"
@@ -2267,13 +2272,15 @@ if args.agent:
         wait_still(None)
     if CELL:
         run_cell(os.environ["U1_NAME"])
+        if REC:
+            REC.save()
         app_utils.stop()
         app.close()
         raise SystemExit
     if TWIN:
         import u1_rgbd
 
-        LINK, EYES, MEM = Link(os.environ["U1_IO"]), Link(os.path.join(os.environ["U1_IO"], "see")), Memory()
+        LINK, EYES, MEM = link(), link("see"), Memory()
     for t in range(args.max_picks or 160):
         if TWIN and not twin_look(t):
             break

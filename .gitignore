@@ -19,3 +19,11 @@ data/agent_img/
 video/rec/
 data/rgbd/
 data/cell/
+video/onetake/lib/
+video/onetake/assets/fonts/
+video/onetake/renders/
+video/onetake/snapshots/
+video/onetake/index.html
+video/onetake/shots.json
+video/onetake/assets/
+video/onetake/.hyperframes/

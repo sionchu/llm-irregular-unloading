@@ -10,7 +10,7 @@ class Rec:
     """One row per 1/60 s: item poses, pad pose, arm joints, base y. Events carry the row they happened at."""
 
     def __init__(self, path):
-        self.path, self.rows, self.ev = path, [], []
+        self.path, self.rows, self.ev, self.n = path, [], [], None
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
 
     def row(self, boxes, eoat, q, y):
@@ -21,9 +21,19 @@ class Rec:
     def event(self, name, **kw):
         self.ev.append(dict(f=len(self.rows), ev=name, **kw))
 
+    def part(self, n):
+        """The list of items changes here (twin, new image n): one file per image, <path>_NNN.npz."""
+        if self.rows and self.n is not None:
+            self.save()
+        self.rows, self.ev, self.n = [], [], n
+
     def save(self):
-        np.savez_compressed(self.path, boxes=np.stack([r[0] for r in self.rows]), arm=np.stack([r[1] for r in self.rows]))
-        json.dump(self.ev, open(os.path.splitext(self.path)[0] + "_events.json", "w"), indent=0)
+        if not self.rows:
+            return
+        root, x = os.path.splitext(self.path)
+        root += "" if self.n is None else f"_{self.n:03d}"
+        np.savez_compressed(root + x, boxes=np.stack([r[0] for r in self.rows]), arm=np.stack([r[1] for r in self.rows]))
+        json.dump(self.ev, open(root + "_events.json", "w"), indent=0)
 
 
 def _mat(p, q_wxyz):
@@ -46,7 +56,8 @@ def _look(eye, tgt):
 
 def play(st, app, items, SHOW, leds, led_mats, res):
     """Render the shots listed in the U1_PLAY json: {"rec": npz, "out": dir, "shots": [{"name", "rows": [..], "blend": n (average n
-    rows into one frame, for time lapses), "cam": [[eye xyz, target xyz, focal], ..] (one, or two for a slow move), "marks": [item ids], "sub"}]}.
+    rows into one frame, for time lapses), "cam": [[eye xyz, target xyz, focal], ..] (one, or two for a slow move) or "path": the same for every
+    row, "marks": [item ids], "keep": [[item id, row], ..] (from that row on the item stays where it is then), "sub"}]}.
     Writes <out>/<name>.mp4 (30 fps) and <name>.json (row of every frame, pixel corners of the marked items)."""
     import shutil
     import subprocess
@@ -105,8 +116,10 @@ def play(st, app, items, SHOW, leds, led_mats, res):
             seek_rows[a["f"]:b["f"]] = True
     last_led = [None]
 
+    kept = {}  # item index -> last row it moves in
+
     def pose(f):
-        for o, b in zip(b_op, BX[f]):
+        for o, b in zip(b_op, (BX[min(f, kept.get(j, f))][j] for j in range(BX.shape[1]))):
             put(o, _mat(b[:3] if b[0] < 4 else [0, 0, -50], b[3:]))
         a = AR[f]
         put(e_op, _mat(a[:3], a[3:7]))
@@ -128,15 +141,17 @@ def play(st, app, items, SHOW, leds, led_mats, res):
             continue
         rows, bl = sh["rows"], int(sh.get("blend", 1))
         acc = np.zeros((res[1], res[0], 3), "u2")
-        cams = sh["cam"]
+        path, cams = sh.get("path"), sh.get("cam")
         out = os.path.join(spec["out"], sh["name"])
+        kept.clear()
+        kept.update({[b["id"] for b in items].index(i): r for i, r in sh.get("keep", [])})
         px = {i: [] for i in sh.get("marks", [])}
         ff = subprocess.Popen([shutil.which("ffmpeg"), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{res[0]}x{res[1]}",
                                "-r", "30", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p", out + ".tmp.mp4"], stdin=subprocess.PIPE)
         for n, f in enumerate(rows):
             u = n / max(1, len(rows) - 1)
             u = u * u * (3 - 2 * u)
-            c = [np.asarray(cams[0][i], float) * (1 - u) + np.asarray(cams[-1][i], float) * u for i in range(3)]
+            c = path[n] if path else [np.asarray(cams[0][i], float) * (1 - u) + np.asarray(cams[-1][i], float) * u for i in range(3)]
             C = _look(c[0], c[1])
             put(c_op, C)
             foc.Set(float(c[2]))

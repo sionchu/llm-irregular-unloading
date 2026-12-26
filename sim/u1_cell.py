@@ -54,6 +54,30 @@ class Link:
         self.n += 1
 
 
+class Tape(Link):
+    """One side of a finished run again, without the other (U1_TAPE = its folder): the messages come from the files of that run.
+    New files go to `folder`."""
+
+    def __init__(self, folder, tape):
+        super().__init__(folder)
+        self.tape = tape
+
+    def ask(self, cmd, **kw):
+        self.n += 1
+        return _get(os.path.join(self.tape, f"rep_{self.n - 1:04d}.json"), 5)
+
+    def wait(self):
+        return _get(os.path.join(self.tape, f"cmd_{self.n:04d}.json"), 5)
+
+    def reply(self, **kw):
+        self.n += 1
+
+
+def link(*sub):
+    d, t = os.environ["U1_IO"], os.environ.get("U1_TAPE")
+    return Tape(os.path.join(d, *sub), os.path.join(t, *sub)) if t else Link(os.path.join(d, *sub))
+
+
 # ---- memory of items ----
 def _inside(p, o, m=0.0):
     return np.all(np.abs((np.atleast_2d(p) - o["c"]) @ o["R"]) < o["size"] / 2 + m, axis=1)
